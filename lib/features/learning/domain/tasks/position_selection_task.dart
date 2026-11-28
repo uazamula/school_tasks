@@ -1,4 +1,5 @@
 import 'package:school_tasks/features/learning/domain/grid_position.dart';
+import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/content_grid.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_interaction.dart';
@@ -17,6 +18,7 @@ class PositionSelectionTask
     required List<GridPosition> correctPositions,
     required this.mode,
     this.requiresConfirmation = false,
+    this.dragMode = PositionDragMode.none,
   }) : _correctPositions = correctPositions,
        super(
          interaction: SelectionInteraction(
@@ -37,6 +39,7 @@ class PositionSelectionTask
 
   final SelectionMode mode;
   final bool requiresConfirmation;
+  final PositionDragMode dragMode;
 
   List<GridPosition> get correctPositions =>
       List.unmodifiable(_correctPositions);

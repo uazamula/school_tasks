@@ -68,6 +68,7 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
     List<String>? fillerAlphabet,
     this.promptText = 'Знайди заховане слово',
     this.printDiagnostics = true,
+    this.dragMode = PositionDragMode.line,
     Random? random,
   }) : fillerAlphabet = fillerAlphabet == null
            ? null
@@ -113,6 +114,7 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
 
   final String promptText;
   final bool printDiagnostics;
+  final PositionDragMode dragMode;
 
   Language get _hintLang => hintLanguage ?? language;
 
@@ -224,6 +226,7 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
       correctPositions: grid.positions,
       selectionMode: SelectionMode.multiple,
       requiresConfirmation: true,
+      dragMode: dragMode,
     );
   }
 

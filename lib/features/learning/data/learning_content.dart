@@ -8,6 +8,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_memory_demo.dar
 import 'package:school_tasks/features/learning/data/topics/topic_mult_sel.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_multiplication_table.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_percents.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_position_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test_audio.dart';
 import 'package:school_tasks/features/learning/domain/learning_node.dart';
@@ -59,6 +60,21 @@ abstract final class LearningContent {
               id: 'test_audio_content',
               titleKey: 'Test Audio Content',
               type: LearningNodeType.topic,
+            ),
+          ],
+        ),
+        LearningNode(
+          id: 'position_selection',
+          titleKey: 'Position Selection',
+          type: LearningNodeType.section,
+          children: [
+            LearningNode(
+              id: 'position_selection_generators',
+              titleKey: 'Find items',
+              type: LearningNodeType.topic,
+              titleContent: [
+                TextContent('БРКІТН'),
+              ],
             ),
           ],
         ),
@@ -173,6 +189,7 @@ abstract final class LearningContent {
     'matching_syllables': MatchingSyllablesGeneratorDemo.topic,
     'languages_memory': MemoryLanguagesDemo.topic,
     'test_audio_content': TopicAudioContentTest.topic,
+    'position_selection_generators': TopicPositionSelection.topic,
   };
 
   static Topic getTopic(String topicId) {

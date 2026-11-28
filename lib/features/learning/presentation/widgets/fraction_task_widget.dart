@@ -7,6 +7,7 @@ import 'package:school_tasks/features/learning/domain/task_data/fraction_task_da
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/fraction_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/immediate_pan_recognizer.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 
 class FractionTaskWidget extends StatefulWidget {
@@ -131,9 +132,9 @@ class _FractionTaskWidgetState extends State<FractionTaskWidget> {
                     },
                   ),
             if (canDrag)
-              _ImmediatePanRecognizer:
-                  GestureRecognizerFactoryWithHandlers<_ImmediatePanRecognizer>(
-                    () => _ImmediatePanRecognizer(),
+              ImmediatePanRecognizer:
+                  GestureRecognizerFactoryWithHandlers<ImmediatePanRecognizer>(
+                    () => ImmediatePanRecognizer(),
                     (recognizer) {
                       recognizer.dragStartBehavior = DragStartBehavior.down;
                       recognizer.onStart = (details) {
@@ -445,16 +446,6 @@ class _CakeGeometry {
 
     return row * columns + column;
   }
-}
-
-/// Pan, що виграє арену жестів після першого ж руху, тому батьківський
-/// скрол не перехоплює вертикальне перетягування по торту.
-class _ImmediatePanRecognizer extends PanGestureRecognizer {
-  @override
-  bool hasSufficientGlobalDistanceToAccept(
-    PointerDeviceKind pointerDeviceKind,
-    double? deviceTouchSlop,
-  ) => true;
 }
 
 /// Малює посипку: по одному штриху в кожній підкомірці з випадковим

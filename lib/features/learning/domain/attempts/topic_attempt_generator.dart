@@ -273,6 +273,7 @@ class TopicAttemptGenerator {
         correctPositions: data.correctPositions,
         mode: data.selectionMode,
         requiresConfirmation: data.requiresConfirmation,
+        dragMode: data.dragMode,
       ),
     );
   }

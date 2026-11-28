@@ -1,11 +1,16 @@
+import 'dart:math';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'package:school_tasks/features/learning/domain/grid_position.dart';
+import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_interaction.dart';
 import 'package:school_tasks/features/learning/domain/tasks/position_selection_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/immediate_pan_recognizer.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 
 class PositionSelectionTaskWidget extends StatefulWidget {
@@ -33,6 +38,27 @@ class PositionSelectionTaskWidget extends StatefulWidget {
 class _PositionSelectionTaskWidgetState
     extends State<PositionSelectionTaskWidget> {
   final List<GridPosition> _selectedPositions = [];
+  GridPosition? _dragStart;
+  Offset? _dragOrigin;
+  bool _dragActive = false;
+
+// Мінімальний рух (логічні пікселі), після якого жест є перетягуванням.
+  static const double _dragThreshold = 10;
+
+// Мертва зона (у клітинках): поки палець біля початкової клітинки, вибрана лише вона.
+  static const double _deadZone = 0.6;
+
+// 8 напрямків за кутом atan2(рядок, стовпець), крок 45°: вправо, вниз-вправо, ...
+  static const List<(int, int)> _directions = [
+    (0, 1),
+    (1, 1),
+    (1, 0),
+    (1, -1),
+    (0, -1),
+    (-1, -1),
+    (-1, 0),
+    (-1, 1),
+  ];
 
   SelectionInteraction get _interaction =>
       widget.task.interaction as SelectionInteraction;
@@ -49,6 +75,7 @@ class _PositionSelectionTaskWidgetState
 
     if (oldWidget.task != widget.task) {
       _selectedPositions.clear();
+      _resetDrag();
     }
   }
 
@@ -99,29 +126,77 @@ class _PositionSelectionTaskWidgetState
 
         final height = size * rows + verticalSpacing;
 
-        return SizedBox(
-          width: width,
-          height: height,
-          child: GridView.builder(
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              crossAxisSpacing: spacing,
-              mainAxisSpacing: spacing,
-              childAspectRatio: 1,
-            ),
-            itemCount: rows * columns,
-            itemBuilder: (context, index) {
-              final row = index ~/ columns;
-              final column = index % columns;
+        final geometry = _GridGeometry(
+          rows: rows,
+          columns: columns,
+          cellSize: size,
+          spacing: spacing,
+        );
 
-              return _buildCell(
-                GridPosition(row: row + 1, column: column + 1),
-                widget.task.grid.cells[row][column],
-                size,
-              );
-            },
+        final canTap = !_isAnswered;
+        final canDrag =
+            canTap &&
+                _isMultiple &&
+                widget.task.dragMode == PositionDragMode.line;
+
+        return RawGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          gestures: {
+            if (canTap)
+              TapGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                    () => TapGestureRecognizer(),
+                    (recognizer) {
+                  recognizer.onTapUp = (details) {
+                    _onTapUp(details.localPosition, geometry);
+                  };
+                },
+              ),
+            if (canDrag)
+              ImmediatePanRecognizer:
+              GestureRecognizerFactoryWithHandlers<ImmediatePanRecognizer>(
+                    () => ImmediatePanRecognizer(),
+                    (recognizer) {
+                  recognizer.dragStartBehavior = DragStartBehavior.down;
+                  recognizer.onStart = (details) {
+                    _onDragStart(details.localPosition);
+                  };
+                  recognizer.onUpdate = (details) {
+                    _onDragUpdate(details.localPosition, geometry);
+                  };
+                  recognizer.onEnd = (details) {
+                    _onDragEnd(geometry);
+                  };
+                  recognizer.onCancel = () {
+                    _resetDrag();
+                  };
+                },
+              ),
+          },
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: GridView.builder(
+              padding: EdgeInsets.zero,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: spacing,
+                mainAxisSpacing: spacing,
+                childAspectRatio: 1,
+              ),
+              itemCount: rows * columns,
+              itemBuilder: (context, index) {
+                final row = index ~/ columns;
+                final column = index % columns;
+
+                return _buildCell(
+                  GridPosition(row: row + 1, column: column + 1),
+                  widget.task.grid.cells[row][column],
+                  size,
+                );
+              },
+            ),
           ),
         );
       },
@@ -152,18 +227,11 @@ class _PositionSelectionTaskWidgetState
     };
     return Material(
       color: backgroundColor,
-      child: InkWell(
-        onTap: _isAnswered
-            ? null
-            : () => _onPositionSelected(position, isSelected),
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: colors.outline, width: 1),
-          ),
-          child: Center(
-            child: _buildContent(content, cellSize, foregroundColor),
-          ),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.outline, width: 1),
         ),
+        child: Center(child: _buildContent(content, cellSize, foregroundColor)),
       ),
     );
   }
@@ -264,5 +332,144 @@ class _PositionSelectionTaskWidgetState
     }
 
     return TaskAnswerState.neutral;
+  }
+
+  void _onTapUp(Offset point, _GridGeometry geometry) {
+    if (_isAnswered) return;
+
+    final (row, column) = geometry.cellAt(point);
+    final position = GridPosition(row: row + 1, column: column + 1);
+
+    _onPositionSelected(position, _selectedPositions.contains(position));
+  }
+
+  void _onDragStart(Offset point) {
+    _dragOrigin = point;
+    _dragStart = null;
+    _dragActive = false;
+  }
+
+  void _onDragUpdate(Offset point, _GridGeometry geometry) {
+    final origin = _dragOrigin;
+
+    if (origin == null) return;
+
+    // Рух замалий: це ще не перетягування.
+    if (!_dragActive && (point - origin).distance < _dragThreshold) return;
+
+    setState(() {
+      if (!_dragActive) {
+        _dragActive = true;
+
+        final (row, column) = geometry.cellAt(origin);
+        _dragStart = GridPosition(row: row + 1, column: column + 1);
+      }
+
+      // Нове перетягування замінює попереднє виділення.
+      _selectedPositions
+        ..clear()
+        ..addAll(_lineTo(point, geometry));
+    });
+  }
+
+  void _onDragEnd(_GridGeometry geometry) {
+    final origin = _dragOrigin;
+
+    // Рух не дійшов до порогу: це тап.
+    if (!_dragActive && origin != null) {
+      _onTapUp(origin, geometry);
+    }
+
+    _resetDrag();
+  }
+
+  void _resetDrag() {
+    _dragOrigin = null;
+    _dragStart = null;
+    _dragActive = false;
+  }
+
+  /// Клітинки прямої від початку перетягування до точки пальця.
+  List<GridPosition> _lineTo(Offset point, _GridGeometry geometry) {
+    final start = _dragStart!;
+    final startRow = start.row - 1;
+    final startColumn = start.column - 1;
+
+    // Вектор від центру початкової клітинки до пальця (в одиницях клітинок).
+    final cell = geometry.toCellSpace(point);
+    final dRow = cell.dy - startRow;
+    final dColumn = cell.dx - startColumn;
+
+    if (sqrt(dRow * dRow + dColumn * dColumn) < _deadZone) {
+      return [start];
+    }
+
+    // Напрямок: найближчий кратний 45°.
+    final k = (atan2(dRow, dColumn) / (pi / 4)).round();
+    final (rowStep, columnStep) = _directions[(k + 8) % 8];
+
+    // Довжина: проєкція пальця на напрямок, у межах сітки.
+    var steps =
+    ((dRow * rowStep + dColumn * columnStep) /
+        (rowStep * rowStep + columnStep * columnStep))
+        .round();
+
+    steps = max(steps, 0);
+    steps = min(
+      steps,
+      geometry.maxSteps(startRow, startColumn, rowStep, columnStep),
+    );
+
+    return [
+      for (var i = 0; i <= steps; i++)
+        GridPosition(
+          row: startRow + rowStep * i + 1,
+          column: startColumn + columnStep * i + 1,
+        ),
+    ];
+  }
+}
+
+/// Геометрія сітки для перетворення позиції пальця на клітинку.
+class _GridGeometry {
+  const _GridGeometry({
+    required this.rows,
+    required this.columns,
+    required this.cellSize,
+    required this.spacing,
+  });
+
+  final int rows;
+  final int columns;
+  final double cellSize;
+  final double spacing;
+
+  double get pitch => cellSize + spacing;
+
+  /// Клітинка під точкою (індекси з 0), обмежена межами сітки.
+  (int, int) cellAt(Offset point) {
+    final column = min(max((point.dx / pitch).floor(), 0), columns - 1);
+    final row = min(max((point.dy / pitch).floor(), 0), rows - 1);
+
+    return (row, column);
+  }
+
+  /// Точка в одиницях клітинок: (0, 0) це центр клітинки першого рядка й стовпця.
+  Offset toCellSpace(Offset point) => Offset(
+    (point.dx - cellSize / 2) / pitch,
+    (point.dy - cellSize / 2) / pitch,
+  );
+
+  /// Скільки кроків у напрямку (rowStep, columnStep) від клітинки до краю сітки.
+  int maxSteps(int row, int column, int rowStep, int columnStep) {
+    final byRow = rowStep == 0
+        ? rows
+        : (rowStep > 0 ? rows - 1 - row : row);
+
+    final byColumn = columnStep == 0
+        ? columns
+        : (columnStep > 0 ? columns - 1 - column : column);
+
+    return min(byRow, byColumn);
   }
 }
