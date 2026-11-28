@@ -252,12 +252,19 @@ class PromptTargetView extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context, TextStyle? style) {
-    return contentBuilder.build(
+    final content = contentBuilder.build(
       context,
       target.target,
       style,
       fullWidthText: true,
     );
+
+    // Емодзі стискається, якщо не вміщається у висоту цілі.
+    if (target.target is EmojiContent) {
+      return FittedBox(fit: BoxFit.contain, child: content);
+    }
+
+    return content;
   }
 
   static double _glowIntensity(int step, int steps) {

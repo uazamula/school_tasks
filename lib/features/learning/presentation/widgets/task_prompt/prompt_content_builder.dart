@@ -139,10 +139,24 @@ class PromptContentBuilder {
     }
 
     if (content is EmojiContent) {
+      // Емодзі не залежить від масштабу тексту й має власну висоту рядка,
+      // бо шрифт емодзі на Android вищий за стандартний рядок.
       return Text(
         content.emoji,
         textAlign: TextAlign.center,
-        style: textStyle?.copyWith(fontSize: 64),
+        textScaler: TextScaler.noScaling,
+        style: (textStyle ?? const TextStyle()).copyWith(
+          fontSize: 164,
+          height: 1.3,
+        ),
+        strutStyle: const StrutStyle(
+          fontSize: 164,
+          height: 1.3,
+          forceStrutHeight: true,
+        ),
+        textHeightBehavior: const TextHeightBehavior(
+          leadingDistribution: TextLeadingDistribution.even,
+        ),
       );
     }
 

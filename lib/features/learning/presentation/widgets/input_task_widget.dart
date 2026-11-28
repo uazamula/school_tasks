@@ -7,6 +7,7 @@ import 'package:school_tasks/features/learning/domain/rational.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/input_mode.dart';
 import 'package:school_tasks/features/learning/domain/tasks/input_task.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/confirm_button.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/input_keyboard.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 
@@ -214,9 +215,8 @@ class _InputTaskWidgetState extends State<InputTaskWidget> {
       ],
     );
 
-    final confirmation = FilledButton(
+    final confirmation = ConfirmButton(
       onPressed: !_isAnswered && _input.isNotEmpty ? _onConfirmPressed : null,
-      child: const Text('Підтвердити'),
     );
 
     final interaction = TaskInteractionLayout(

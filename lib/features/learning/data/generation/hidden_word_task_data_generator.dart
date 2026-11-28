@@ -69,6 +69,9 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
     this.promptText = 'Знайди заховане слово',
     this.printDiagnostics = true,
     this.dragMode = PositionDragMode.line,
+    this.targetHeight,
+    this.gridContentScale = 0.55,
+    this.gridMaxHeightFraction = 0.45,
     Random? random,
   }) : fillerAlphabet = fillerAlphabet == null
            ? null
@@ -115,6 +118,9 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
   final String promptText;
   final bool printDiagnostics;
   final PositionDragMode dragMode;
+  final double? targetHeight;
+  final double gridContentScale;
+  final double gridMaxHeightFraction;
 
   Language get _hintLang => hintLanguage ?? language;
 
@@ -214,7 +220,9 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
     return PositionSelectionTaskData(
       prompt: TaskPrompt(
         content: [TextContent(promptText), if (visible == null) hint.audio!],
-        target: visible == null ? null : TargetContent(target: visible),
+        target: visible == null
+            ? null
+            : TargetContent(target: visible, height: targetHeight),
       ),
       grid: ContentGrid([
         for (final row in grid.cells)
@@ -227,6 +235,8 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
       selectionMode: SelectionMode.multiple,
       requiresConfirmation: true,
       dragMode: dragMode,
+      contentScale: gridContentScale,
+      maxHeightFraction: gridMaxHeightFraction,
     );
   }
 
@@ -261,6 +271,13 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
     if (hintElement == HiddenWordHintElement.image) {
       funnel = funnel.refine('зображення', (m) => m.concept.hasPicture);
     }
+
+    // Слова з апострофом, дефісом чи пробілом у сітці не показати
+    // коректно, тому вони не підходять.
+    funnel = funnel.refine(
+      'без апострофів і дефісів',
+      (m) => !_ignoredChars.hasMatch(m.entry.word),
+    );
 
     // Фільтр уже гарантує літери абетки, тут лише розбір на літери.
     funnel = funnel.refine('розбір літер', (m) {

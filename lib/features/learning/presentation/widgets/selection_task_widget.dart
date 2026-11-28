@@ -8,6 +8,7 @@ import 'package:school_tasks/features/learning/domain/tasks/interactions/selecti
 import 'package:school_tasks/features/learning/domain/tasks/selection_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/audio_answer_button.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/confirm_button.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/selection/choice_answer_button.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/selection/multi_choice_answer_button.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/selection/visual_answer_button.dart';
@@ -282,11 +283,10 @@ class _SelectionTaskWidgetState<TOption, TAnswer, TSolution>
       scrollable: widget.interactionScrollable,
       content: _buildOptions(),
       confirmation: _requiresConfirmation
-          ? FilledButton(
+          ? ConfirmButton(
               onPressed: _isAnswered || _selectedOptions.isEmpty
                   ? null
                   : _confirmSelection,
-              child: const Text('Підтвердити'),
             )
           : null,
     );

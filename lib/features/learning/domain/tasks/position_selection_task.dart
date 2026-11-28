@@ -19,6 +19,8 @@ class PositionSelectionTask
     required this.mode,
     this.requiresConfirmation = false,
     this.dragMode = PositionDragMode.none,
+    this.contentScale = 0.55,
+    this.maxHeightFraction = 0.45,
   }) : _correctPositions = correctPositions,
        super(
          interaction: SelectionInteraction(
@@ -40,6 +42,8 @@ class PositionSelectionTask
   final SelectionMode mode;
   final bool requiresConfirmation;
   final PositionDragMode dragMode;
+  final double contentScale;
+  final double maxHeightFraction;
 
   List<GridPosition> get correctPositions =>
       List.unmodifiable(_correctPositions);

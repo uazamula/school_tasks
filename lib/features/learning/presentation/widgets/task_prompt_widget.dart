@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_prompt/prompt_content_builder.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_prompt/prompt_target_view.dart';
@@ -26,7 +27,7 @@ class TaskPromptWidget extends StatelessWidget {
   static const PromptContentBuilder _content = PromptContentBuilder();
 
   /// Висота цілі в нескролованій розкладці.
-  static const double _targetHeight = 120;
+  static const double _targetHeight = 160;
 
   final TaskPrompt prompt;
   final bool scrollable;
@@ -113,7 +114,13 @@ class TaskPromptWidget extends StatelessWidget {
                     ),
                     if (prompt.target != null) ...[
                       const SizedBox(height: AppSpacing.md),
-                      _buildSizedTarget(prompt.target!, textStyle, maxWidth),
+                      prompt.target!.height == null
+                          ? _buildTarget(prompt.target!, textStyle)
+                          : _buildSizedTarget(
+                              prompt.target!,
+                              textStyle,
+                              double.infinity,
+                            ),
                     ],
                   ],
                 ),
@@ -141,9 +148,13 @@ class TaskPromptWidget extends StatelessWidget {
     TextStyle? textStyle,
     double maxWidth,
   ) {
+    final height =
+        target.height ??
+        (target.target is EmojiContent ? 180.0 : _targetHeight);
+
     return SizedBox(
       width: maxWidth,
-      height: _targetHeight,
+      height: height,
       child: _buildTarget(target, textStyle),
     );
   }

@@ -7,6 +7,7 @@ import 'package:school_tasks/features/learning/domain/task_data/fraction_task_da
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/fraction_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/confirm_button.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/immediate_pan_recognizer.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 
@@ -76,11 +77,10 @@ class _FractionTaskWidgetState extends State<FractionTaskWidget> {
     return TaskInteractionLayout(
       scrollable: widget.interactionScrollable,
       content: _buildCake(),
-      confirmation: FilledButton(
+      confirmation: ConfirmButton(
         onPressed: _isAnswered || _selectedParts.isEmpty
             ? null
             : _confirmAnswer,
-        child: const Text('Підтвердити'),
       ),
     );
   }

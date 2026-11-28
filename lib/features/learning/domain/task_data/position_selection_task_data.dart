@@ -14,6 +14,8 @@ class PositionSelectionTaskData extends TaskData {
     required this.selectionMode,
     this.requiresConfirmation = false,
     this.dragMode = PositionDragMode.none,
+    this.contentScale = 0.55,
+    this.maxHeightFraction = 0.45,
   });
 
   final ContentGrid grid;
@@ -21,4 +23,6 @@ class PositionSelectionTaskData extends TaskData {
   final SelectionMode selectionMode;
   final bool requiresConfirmation;
   final PositionDragMode dragMode;
+  final double contentScale;
+  final double maxHeightFraction;
 }

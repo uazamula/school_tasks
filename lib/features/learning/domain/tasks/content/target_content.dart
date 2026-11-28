@@ -292,8 +292,16 @@ class TargetEffectConfig {
 }
 
 class TargetContent {
-  const TargetContent({required this.target, this.effect, this.fontSize})
-    : assert(fontSize == null || fontSize > 0);
+  const TargetContent({
+    required this.target,
+    this.effect,
+    this.fontSize,
+    this.height,
+  }) : assert(fontSize == null || fontSize > 0),
+       assert(height == null || height > 0);
+
+  /// Висота цілі в умові. null — стандартна (для емодзі більша).
+  final double? height;
 
   /// Основний ресурс, наприклад кольорове зображення корови.
   final TaskContent target;

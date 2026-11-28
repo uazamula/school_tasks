@@ -52,10 +52,13 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
     this.requiresConfirmation = false,
     this.promptText,
     this.targetFontSize,
+    this.targetHeight,
+    this.gridContentScale = 0.55,
+    this.gridMaxHeightFraction = 0.45,
     Random? random,
   }) : distractors = List.unmodifiable(distractors),
-        maxTargets = maxTargets ?? minTargets,
-        _random = random ?? Random() {
+       maxTargets = maxTargets ?? minTargets,
+       _random = random ?? Random() {
     _validate();
   }
 
@@ -94,6 +97,9 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
 
   /// Розмір шрифта цілі в умові (якщо ціль — текст).
   final double? targetFontSize;
+  final double? targetHeight;
+  final double gridContentScale;
+  final double gridMaxHeightFraction;
 
   void _validate() {
     if (taskCount < 1) {
@@ -105,15 +111,13 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
     }
 
     if (minTargets < 1 || maxTargets < minTargets) {
-      throw ArgumentError(
-        'Invalid targets range: $minTargets..$maxTargets.',
-      );
+      throw ArgumentError('Invalid targets range: $minTargets..$maxTargets.');
     }
 
     if (maxTargets >= rows * columns) {
       throw ArgumentError(
         'maxTargets ($maxTargets) must be less than the cell count '
-            '(${rows * columns}), otherwise there are no distractors.',
+        '(${rows * columns}), otherwise there are no distractors.',
       );
     }
 
@@ -130,7 +134,7 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
   List<TaskData> generate() {
     return List<PositionSelectionTaskData>.generate(
       taskCount,
-          (_) => _createTask(),
+      (_) => _createTask(),
     );
   }
 
@@ -139,8 +143,10 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
     final count = minTargets + _random.nextInt(maxTargets - minTargets + 1);
 
     // Позиції цілей: перші [count] індексів перемішаного списку.
-    final targetIndices = (List<int>.generate(total, (i) => i)
-      ..shuffle(_random)).take(count).toSet();
+    final targetIndices = (List<int>.generate(
+      total,
+      (i) => i,
+    )..shuffle(_random)).take(count).toSet();
 
     final cells = [
       for (var row = 0; row < rows; row++)
@@ -160,12 +166,18 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
     return PositionSelectionTaskData(
       prompt: TaskPrompt(
         content: [TextContent(promptText ?? _defaultPromptText(count))],
-        target: TargetContent(target: target, fontSize: targetFontSize),
+        target: TargetContent(
+          target: target,
+          fontSize: targetFontSize,
+          height: targetHeight,
+        ),
       ),
       grid: ContentGrid(cells),
       correctPositions: correctPositions,
       selectionMode: selectionMode,
       requiresConfirmation: requiresConfirmation,
+      contentScale: gridContentScale,
+      maxHeightFraction: gridMaxHeightFraction,
     );
   }
 

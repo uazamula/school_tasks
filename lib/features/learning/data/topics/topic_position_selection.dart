@@ -31,19 +31,20 @@ abstract final class TopicPositionSelection {
       GeneratedTaskDataSource([
         HiddenWordTaskDataGenerator(
           bank: ukWordBank,
-          taskCount: 20,
-          rows: 3,
+          taskCount: 10,
+          rows: 5,
           columns: 6,
           directions: {WordDirection.right},
           filter: WordFilter(
             wordLength: IntRange(min: 2, max: 6),
-            pictureSource: PictureSource.emojiOnly,
-            syllablePattern: '*',
+            pictureSource: PictureSource.any,
+            syllablePattern: 'м*',
           ),
           hintElement: HiddenWordHintElement.image,
           hintAudio: HiddenWordHintAudio.word,
           dragMode: PositionDragMode.line,
           printDiagnostics: false,
+          targetHeight: 250,
         ),
         GridFindTaskDataGenerator(
           taskCount: 1,
@@ -74,7 +75,7 @@ abstract final class TopicPositionSelection {
     ),
     layout: TopicLayout(
       promptFlex: 1,
-      interactionFlex: 4,
+      interactionFlex: 1,
       prompt: PromptLayout(scrollable: false),
       interaction: InteractionLayout(scrollable: false),
     ),

@@ -274,6 +274,8 @@ class TopicAttemptGenerator {
         mode: data.selectionMode,
         requiresConfirmation: data.requiresConfirmation,
         dragMode: data.dragMode,
+        contentScale: data.contentScale,
+        maxHeightFraction: data.maxHeightFraction,
       ),
     );
   }

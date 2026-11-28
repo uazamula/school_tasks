@@ -10,6 +10,7 @@ import 'package:school_tasks/features/learning/domain/tasks/content/task_content
 import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_interaction.dart';
 import 'package:school_tasks/features/learning/domain/tasks/position_selection_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/confirm_button.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/immediate_pan_recognizer.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 
@@ -42,13 +43,13 @@ class _PositionSelectionTaskWidgetState
   Offset? _dragOrigin;
   bool _dragActive = false;
 
-// Мінімальний рух (логічні пікселі), після якого жест є перетягуванням.
+  // Мінімальний рух (логічні пікселі), після якого жест є перетягуванням.
   static const double _dragThreshold = 10;
 
-// Мертва зона (у клітинках): поки палець біля початкової клітинки, вибрана лише вона.
+  // Мертва зона (у клітинках): поки палець біля початкової клітинки, вибрана лише вона.
   static const double _deadZone = 0.6;
 
-// 8 напрямків за кутом atan2(рядок, стовпець), крок 45°: вправо, вниз-вправо, ...
+  // 8 напрямків за кутом atan2(рядок, стовпець), крок 45°: вправо, вниз-вправо, ...
   static const List<(int, int)> _directions = [
     (0, 1),
     (1, 1),
@@ -85,11 +86,10 @@ class _PositionSelectionTaskWidgetState
       scrollable: widget.interactionScrollable,
       content: _buildGrid(),
       confirmation: _requiresConfirmation
-          ? FilledButton(
+          ? ConfirmButton(
               onPressed: _isAnswered || _selectedPositions.isEmpty
                   ? null
                   : _confirmAnswer,
-              child: const Text('Підтвердити'),
             )
           : null,
     );
@@ -102,9 +102,7 @@ class _PositionSelectionTaskWidgetState
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenSize = MediaQuery.sizeOf(context);
-
-        final maxHeight = screenSize.height * 0.45;
-
+        final maxHeight = screenSize.height * widget.task.maxHeightFraction;
         final maxWidth = constraints.hasBoundedWidth
             ? constraints.maxWidth
             : screenSize.width;
@@ -136,42 +134,42 @@ class _PositionSelectionTaskWidgetState
         final canTap = !_isAnswered;
         final canDrag =
             canTap &&
-                _isMultiple &&
-                widget.task.dragMode == PositionDragMode.line;
+            _isMultiple &&
+            widget.task.dragMode == PositionDragMode.line;
 
         return RawGestureDetector(
           behavior: HitTestBehavior.opaque,
           gestures: {
             if (canTap)
               TapGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                  GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
                     () => TapGestureRecognizer(),
                     (recognizer) {
-                  recognizer.onTapUp = (details) {
-                    _onTapUp(details.localPosition, geometry);
-                  };
-                },
-              ),
+                      recognizer.onTapUp = (details) {
+                        _onTapUp(details.localPosition, geometry);
+                      };
+                    },
+                  ),
             if (canDrag)
               ImmediatePanRecognizer:
-              GestureRecognizerFactoryWithHandlers<ImmediatePanRecognizer>(
+                  GestureRecognizerFactoryWithHandlers<ImmediatePanRecognizer>(
                     () => ImmediatePanRecognizer(),
                     (recognizer) {
-                  recognizer.dragStartBehavior = DragStartBehavior.down;
-                  recognizer.onStart = (details) {
-                    _onDragStart(details.localPosition);
-                  };
-                  recognizer.onUpdate = (details) {
-                    _onDragUpdate(details.localPosition, geometry);
-                  };
-                  recognizer.onEnd = (details) {
-                    _onDragEnd(geometry);
-                  };
-                  recognizer.onCancel = () {
-                    _resetDrag();
-                  };
-                },
-              ),
+                      recognizer.dragStartBehavior = DragStartBehavior.down;
+                      recognizer.onStart = (details) {
+                        _onDragStart(details.localPosition);
+                      };
+                      recognizer.onUpdate = (details) {
+                        _onDragUpdate(details.localPosition, geometry);
+                      };
+                      recognizer.onEnd = (details) {
+                        _onDragEnd(geometry);
+                      };
+                      recognizer.onCancel = () {
+                        _resetDrag();
+                      };
+                    },
+                  ),
           },
           child: SizedBox(
             width: width,
@@ -238,8 +236,28 @@ class _PositionSelectionTaskWidgetState
 
   Widget _buildContent(TaskContent content, double cellSize, Color color) {
     if (content is EmojiContent) {
-      // Розмір залежить від клітинки, а не фіксовані 40.
-      return Text(content.emoji, style: TextStyle(fontSize: cellSize * 0.55));
+      final fontSize = cellSize * widget.task.contentScale;
+
+      return Padding(
+        padding: EdgeInsets.all(cellSize * 0.05),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            content.emoji,
+            textAlign: TextAlign.center,
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(fontSize: fontSize, height: 1.3),
+            strutStyle: StrutStyle(
+              fontSize: fontSize,
+              height: 1.3,
+              forceStrutHeight: true,
+            ),
+            textHeightBehavior: const TextHeightBehavior(
+              leadingDistribution: TextLeadingDistribution.even,
+            ),
+          ),
+        ),
+      );
     }
 
     if (content is TextContent) {
@@ -250,8 +268,9 @@ class _PositionSelectionTaskWidgetState
           child: Text(
             content.text,
             textAlign: TextAlign.center,
+            textScaler: TextScaler.noScaling,
             style: TextStyle(
-              fontSize: cellSize * 0.55,
+              fontSize: cellSize * widget.task.contentScale,
               fontWeight: FontWeight.w600,
               color: color,
             ),
@@ -410,9 +429,9 @@ class _PositionSelectionTaskWidgetState
 
     // Довжина: проєкція пальця на напрямок, у межах сітки.
     var steps =
-    ((dRow * rowStep + dColumn * columnStep) /
-        (rowStep * rowStep + columnStep * columnStep))
-        .round();
+        ((dRow * rowStep + dColumn * columnStep) /
+                (rowStep * rowStep + columnStep * columnStep))
+            .round();
 
     steps = max(steps, 0);
     steps = min(
@@ -462,12 +481,15 @@ class _GridGeometry {
 
   /// Скільки кроків у напрямку (rowStep, columnStep) від клітинки до краю сітки.
   int maxSteps(int row, int column, int rowStep, int columnStep) {
+    // Нульовий крок по осі не обмежує довжину лінії.
+    final unbounded = max(rows, columns);
+
     final byRow = rowStep == 0
-        ? rows
+        ? unbounded
         : (rowStep > 0 ? rows - 1 - row : row);
 
     final byColumn = columnStep == 0
-        ? columns
+        ? unbounded
         : (columnStep > 0 ? columns - 1 - column : column);
 
     return min(byRow, byColumn);
