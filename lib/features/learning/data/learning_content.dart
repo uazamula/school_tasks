@@ -74,6 +74,11 @@ abstract final class LearningContent {
               titleKey: 'allow empty answer',
               type: LearningNodeType.topic,
             ),
+            LearningNode(
+              id: 'selection_generators',
+              titleKey: 'selection generators',
+              type: LearningNodeType.topic,
+            ),
           ],
         ),
         LearningNode(
@@ -202,6 +207,7 @@ abstract final class LearningContent {
     'test_audio_content': TopicAudioContentTest.topic,
     'position_selection_generators': TopicPositionSelection.topic,
     'selection_allow_empty_answer': TopicSelectionAllowEmptyAnswer.topic,
+    'selection_generators': TopicSelectionGenerators.topic,
   };
 
   static Topic getTopic(String topicId) {
