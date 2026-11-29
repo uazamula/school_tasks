@@ -13,15 +13,18 @@ class SelectionTask<TOption, TAnswer, TSolution>
     required bool isMultiple,
     required bool requiresConfirmation,
     this.buttonConfig,
+    this.allowEmptyAnswer = false,
   }) : super(
-         interaction: SelectionInteraction(
-           isMultiple: isMultiple,
-           requiresConfirmation: isMultiple || requiresConfirmation,
-         ),
+    interaction: SelectionInteraction(
+      isMultiple: isMultiple,
+      requiresConfirmation: isMultiple || requiresConfirmation,
+      allowEmptyAnswer: isMultiple && allowEmptyAnswer,
+    ),
        );
 
   final List<TOption> options;
   final SelectionButtonConfig? buttonConfig;
+  final bool allowEmptyAnswer;
 
   @override
   TaskResult<TAnswer, TSolution> checkAnswer(TAnswer answer) {

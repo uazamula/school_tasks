@@ -9,6 +9,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_mult_sel.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_multiplication_table.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_percents.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_position_selection.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test_audio.dart';
 import 'package:school_tasks/features/learning/domain/learning_node.dart';
@@ -64,6 +65,18 @@ abstract final class LearningContent {
           ],
         ),
         LearningNode(
+          id: 'selection_tasks',
+          titleKey: 'Selection',
+          type: LearningNodeType.section,
+          children: [
+            LearningNode(
+              id: 'selection_allow_empty_answer',
+              titleKey: 'allow empty answer',
+              type: LearningNodeType.topic,
+            ),
+          ],
+        ),
+        LearningNode(
           id: 'position_selection',
           titleKey: 'Position Selection',
           type: LearningNodeType.section,
@@ -72,9 +85,7 @@ abstract final class LearningContent {
               id: 'position_selection_generators',
               titleKey: 'Find items',
               type: LearningNodeType.topic,
-              titleContent: [
-                TextContent('БРКІТН'),
-              ],
+              titleContent: [TextContent('БРКІТН')],
             ),
           ],
         ),
@@ -190,6 +201,7 @@ abstract final class LearningContent {
     'languages_memory': MemoryLanguagesDemo.topic,
     'test_audio_content': TopicAudioContentTest.topic,
     'position_selection_generators': TopicPositionSelection.topic,
+    'selection_allow_empty_answer': TopicSelectionAllowEmptyAnswer.topic,
   };
 
   static Topic getTopic(String topicId) {

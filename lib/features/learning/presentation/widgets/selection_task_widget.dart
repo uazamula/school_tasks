@@ -48,6 +48,8 @@ class _SelectionTaskWidgetState<TOption, TAnswer, TSolution>
 
   bool get _requiresConfirmation => _interaction.requiresConfirmation;
 
+  bool get _allowEmptyAnswer => _interaction.allowEmptyAnswer;
+
   bool get _isAnswered => widget.result?.isAnswered ?? false;
 
   @override
@@ -142,7 +144,7 @@ class _SelectionTaskWidgetState<TOption, TAnswer, TSolution>
   }
 
   void _confirmSelection() {
-    if (_isAnswered || _selectedOptions.isEmpty) return;
+    if (_isAnswered || (_selectedOptions.isEmpty && !_allowEmptyAnswer)) return;
 
     final answer = _isMultiple
         ? _selectedOptions.toList() as TAnswer
@@ -284,7 +286,9 @@ class _SelectionTaskWidgetState<TOption, TAnswer, TSolution>
       content: _buildOptions(),
       confirmation: _requiresConfirmation
           ? ConfirmButton(
-              onPressed: _isAnswered || _selectedOptions.isEmpty
+              onPressed:
+                  _isAnswered ||
+                      (_selectedOptions.isEmpty && !_allowEmptyAnswer)
                   ? null
                   : _confirmSelection,
             )

@@ -12,6 +12,7 @@ import 'package:school_tasks/features/learning/domain/task_data/matching_task_da
 import 'package:school_tasks/features/learning/domain/task_data/memory_board_mode.dart';
 import 'package:school_tasks/features/learning/domain/task_data/memory_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
+import 'package:school_tasks/features/learning/domain/task_data/selection_count_range.dart';
 import 'package:school_tasks/features/learning/domain/task_data/selection_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
@@ -189,23 +190,34 @@ class TopicAttemptGenerator {
   AttemptTask<dynamic, dynamic> _createSelectionTask(
     SelectionTaskData<dynamic> data,
   ) {
+    final range = data.countRange;
+
+    final int correctCount;
+    final int wrongCount;
+
+    if (range == null) {
+      correctCount = data.correctAnswerCount;
+      wrongCount = data.wrongAnswerCount;
+    } else {
+      correctCount = _pickCorrectCount(data, range);
+      wrongCount = range.optionCount - correctCount;
+    }
+
     final correctAnswers = _answerSelector.select(
       items: data.correctAnswers,
-      count: data.correctAnswerCount,
+      count: correctCount,
       random: _random,
     );
 
     final wrongAnswers = _answerSelector.select(
       items: data.wrongAnswers,
-      count: data.wrongAnswerCount,
+      count: wrongCount,
       random: _random,
     );
 
     final options = [...correctAnswers, ...wrongAnswers]..shuffle(_random);
 
-    final isMultiple = data.correctAnswerCount > 1;
-
-    if (!isMultiple) {
+    if (!data.isMultiple) {
       return AttemptTask<dynamic, dynamic>(
         task: SelectionTask<dynamic, dynamic, dynamic>(
           prompt: data.prompt,
@@ -231,9 +243,50 @@ class TopicAttemptGenerator {
         ),
         isMultiple: true,
         requiresConfirmation: false,
+        allowEmptyAnswer: range?.allowsEmpty ?? false,
         buttonConfig: data.buttonConfig,
       ),
     );
+  }
+
+  /// Кількість правильних варіантів для цієї спроби. Крайні значення
+  /// («жодного» і «усі») мають меншу вагу.
+  int _pickCorrectCount(
+    SelectionTaskData<dynamic> data,
+    SelectionCountRange range,
+  ) {
+    // Межі з урахуванням того, скільки варіантів реально є в пулах.
+    final lowest = max(
+      range.minCorrect,
+      range.optionCount - data.wrongAnswers.length,
+    );
+    final highest = min(range.maxCorrect, data.correctAnswers.length);
+
+    if (lowest > highest) {
+      throw StateError(
+        'Selection pools are too small: need ${range.optionCount} options '
+        'with ${range.minCorrect}..${range.maxCorrect} correct, but have '
+        '${data.correctAnswers.length} correct and '
+        '${data.wrongAnswers.length} wrong.',
+      );
+    }
+
+    final counts = [for (var c = lowest; c <= highest; c++) c];
+
+    final weights = [
+      for (final c in counts)
+        (c == 0 || c == range.optionCount) ? range.edgeCaseWeight : 1.0,
+    ];
+
+    final total = weights.fold<double>(0, (sum, w) => sum + w);
+    var roll = _random.nextDouble() * total;
+
+    for (var i = 0; i < counts.length; i++) {
+      roll -= weights[i];
+      if (roll < 0) return counts[i];
+    }
+
+    return counts.last;
   }
 
   InputTask _createInputTask(InputTaskData data) {
