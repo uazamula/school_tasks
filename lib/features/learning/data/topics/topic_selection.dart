@@ -38,6 +38,29 @@ final List<TaskData> selectionAllowEmptyAnswer = [
       maxCorrect: 4,
     ),
   ),
+  SelectionTaskData(
+    prompt: TaskPrompt(
+      content: [TextContent('Познач усі приголосні. Їх може не бути.')],
+    ),
+    correctAnswers: [
+      TextContent('М'),
+      TextContent('Н'),
+      TextContent('П'),
+      TextContent('Р'),
+    ],
+    wrongAnswers: [
+      TextContent('А'),
+      TextContent('О'),
+      TextContent('У'),
+      TextContent('И'),
+      TextContent('Е'),
+    ],
+    countRange: SelectionCountRange(
+      optionCount: 4,
+      minCorrect: 0,
+      maxCorrect: 4,
+    ),
+  ),
 ];
 
 abstract final class TopicSelectionAllowEmptyAnswer {

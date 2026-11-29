@@ -12,6 +12,7 @@ class ChoiceAnswerButton extends StatelessWidget {
     required this.onPressed,
     required this.isSelected,
     required this.buttonConfig,
+    this.compactSize,
   });
 
   final String answer;
@@ -20,18 +21,36 @@ class ChoiceAnswerButton extends StatelessWidget {
   final bool isSelected;
   final SelectionButtonConfig? buttonConfig;
 
+  /// Якщо задано, кнопка квадратна цього розміру з великим шрифтом
+  /// (для коротких варіантів: літер, складів).
+  final double? compactSize;
+
   @override
   Widget build(BuildContext context) {
-    final textStyle = buttonConfig == null
-        ? AppTextStyles.title
-        : AppTextStyles.title.copyWith(fontSize: buttonConfig!.fontSize);
+    final compact = compactSize != null;
+
+    final textStyle = compact
+        ? AppTextStyles.title.copyWith(
+            fontSize: buttonConfig?.fontSize ?? compactSize! * 0.5,
+          )
+        : (buttonConfig == null
+              ? AppTextStyles.title
+              : AppTextStyles.title.copyWith(fontSize: buttonConfig!.fontSize));
+
+    // У компактному режимі прибираємо внутрішні відступи кнопки,
+    // щоб літера не стискалась.
+    final style = compact
+        ? _buttonStyle(context).merge(
+            const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero)),
+          )
+        : _buttonStyle(context);
 
     return SizedBox(
-      width: buttonConfig?.buttonWidth ?? 200,
-      height: buttonConfig?.buttonHeight,
+      width: compactSize ?? buttonConfig?.buttonWidth ?? 200,
+      height: compactSize ?? buttonConfig?.buttonHeight,
       child: FilledButton(
         onPressed: onPressed,
-        style: _buttonStyle(context),
+        style: style,
         child: AdaptiveButtonText(
           text: answer,
           textStyle: textStyle,

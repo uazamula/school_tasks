@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'package:school_tasks/core/theme/app_spacing.dart';
@@ -40,6 +42,27 @@ class _SelectionTaskWidgetState<TOption, TAnswer, TSolution>
     extends State<SelectionTaskWidget<TOption, TAnswer, TSolution>> {
   final Set<TOption> _selectedOptions = {};
   TaskContent? _activeAudioOption;
+
+  // Максимальна довжина тексту (у символах) для компактних варіантів.
+  static const int _compactMaxLength = 3;
+
+  // Найбільший розмір компактної кнопки.
+  static const double _compactMaxSize = 120;
+
+  /// Усі варіанти короткі тексти (літери, склади).
+  bool _isCompactTextOptions(List<TOption> options) {
+    return options.isNotEmpty &&
+        options.every(
+          (o) =>
+              o is TextContent && o.text.characters.length <= _compactMaxLength,
+        );
+  }
+
+  int _compactColumns(int count) {
+    if (count <= 3) return count;
+    if (count == 4) return 2;
+    return count <= 6 ? 3 : 4;
+  }
 
   SelectionInteraction get _interaction =>
       widget.task.interaction as SelectionInteraction;
@@ -244,7 +267,19 @@ class _SelectionTaskWidgetState<TOption, TAnswer, TSolution>
         isSelected: isSelected,
         onPressed: onPressed,
         size: imageSize ?? 160,
-        child: Text(option.emoji, style: const TextStyle(fontSize: 300)),
+        child: Text(
+          option.emoji,
+          textScaler: TextScaler.noScaling,
+          style: const TextStyle(fontSize: 300, height: 1.3),
+          strutStyle: const StrutStyle(
+            fontSize: 300,
+            height: 1.3,
+            forceStrutHeight: true,
+          ),
+          textHeightBehavior: const TextHeightBehavior(
+            leadingDistribution: TextLeadingDistribution.even,
+          ),
+        ),
       );
     }
 
@@ -255,6 +290,17 @@ class _SelectionTaskWidgetState<TOption, TAnswer, TSolution>
         isSelected: isSelected,
         isActive: _activeAudioOption == option,
         onPressed: onPressed,
+      );
+    }
+
+    if (_isCompactTextOptions(widget.task.options)) {
+      return ChoiceAnswerButton(
+        answer: _optionText(option),
+        state: state,
+        isSelected: isSelected,
+        onPressed: onPressed,
+        buttonConfig: widget.task.buttonConfig,
+        compactSize: imageSize ?? 96,
       );
     }
 
@@ -305,6 +351,39 @@ class _SelectionTaskWidgetState<TOption, TAnswer, TSolution>
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = AppSpacing.md;
+
+        if (_isCompactTextOptions(options)) {
+          // Під FittedBox ширина може бути нескінченною, тому є запасне значення.
+          final maxWidth = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : 360.0;
+
+          final columns = _compactColumns(options.length);
+
+          final size = min(
+            _compactMaxSize,
+            (maxWidth - spacing * (columns - 1)) / columns,
+          );
+
+          return SizedBox(
+            width: maxWidth,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                for (final option in options)
+                  _buildOption(
+                    option,
+                    _getAnswerState(option),
+                    _selectedOptions.contains(option),
+                    _isAnswered ? null : () => _onOptionSelected(option),
+                    imageSize: size,
+                  ),
+              ],
+            ),
+          );
+        }
 
         final isVisualOptions =
             options.isNotEmpty &&
