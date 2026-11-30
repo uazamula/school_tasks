@@ -79,6 +79,11 @@ abstract final class LearningContent {
               titleKey: 'selection generators',
               type: LearningNodeType.topic,
             ),
+            LearningNode(
+              id: 'selection_generators_parts',
+              titleKey: 'selection generators with M, MA',
+              type: LearningNodeType.topic,
+            ),
           ],
         ),
         LearningNode(
@@ -208,6 +213,7 @@ abstract final class LearningContent {
     'position_selection_generators': TopicPositionSelection.topic,
     'selection_allow_empty_answer': TopicSelectionAllowEmptyAnswer.topic,
     'selection_generators': TopicSelectionGenerators.topic,
+    'selection_generators_parts': TopicSelectionGeneratorsParts.topic,
   };
 
   static Topic getTopic(String topicId) {

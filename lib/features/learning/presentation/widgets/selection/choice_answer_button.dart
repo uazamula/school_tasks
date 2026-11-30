@@ -31,7 +31,7 @@ class ChoiceAnswerButton extends StatelessWidget {
 
     final textStyle = compact
         ? AppTextStyles.title.copyWith(
-            fontSize: buttonConfig?.fontSize ?? compactSize! * 0.5,
+            fontSize: buttonConfig?.fontSize ?? compactSize! * 0.4,
           )
         : (buttonConfig == null
               ? AppTextStyles.title
@@ -54,6 +54,8 @@ class ChoiceAnswerButton extends StatelessWidget {
         child: AdaptiveButtonText(
           text: answer,
           textStyle: textStyle,
+          maxLines: compact ? 1 : null,
+          softWrap: !compact,
           textScaler: buttonConfig?.textScaler,
         ),
       ),

@@ -156,7 +156,9 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     super.initState();
 
     _topic = LearningContent.getTopic(widget.topicId);
+    // debugPrint('${DateTime.now()}');
     _attempt = _attemptGenerator.generate(_topic);
+    // debugPrint('${DateTime.now()}');
 
     _stopwatch = Stopwatch()..start();
 

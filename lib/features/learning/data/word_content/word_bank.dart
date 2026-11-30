@@ -208,7 +208,7 @@ final ukWords = [
   wordUk('pheasant', 'pheasant', 'uk_fazan', 'фазан', 'фа-зан'),
   wordUk('pig', ':🐷', 'uk_svynia', 'свиня', 'сви-ня'),
   wordUk('pike', 'pike', 'uk_shchuka', 'щука', 'щу-ка'),
-  wordUk('pineapple', 'pineapple', 'uk_ananas', 'ананас', 'а-на-нас'),
+  wordUk('pineapple', ':🍍', 'uk_ananas', 'ананас', 'а-на-нас'),
   wordUk('pines', 'pines', 'uk_shyshky', 'шишки', 'шиш-ки'),
   wordUk('pitchfork', 'pitchfork', 'uk_vyla', 'вила', 'ви-ла'),
   //todo

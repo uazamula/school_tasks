@@ -7,12 +7,16 @@ class AdaptiveButtonText extends StatelessWidget {
     required this.textStyle,
     this.textScaler,
     this.textAlign = TextAlign.center,
+    this.maxLines,
+    this.softWrap = true,
   });
 
   final String text;
   final TextStyle textStyle;
   final TextScaler? textScaler;
   final TextAlign textAlign;
+  final int? maxLines;
+  final bool softWrap;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +29,8 @@ class AdaptiveButtonText extends StatelessWidget {
             child: Text(
               text,
               textAlign: textAlign,
-              softWrap: true,
+              softWrap: softWrap,
+              maxLines: maxLines,
               style: textStyle,
               textScaler: textScaler,
             ),
