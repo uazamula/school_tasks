@@ -12,6 +12,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_position_select
 import 'package:school_tasks/features/learning/data/topics/topic_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test_audio.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_word_input.dart';
 import 'package:school_tasks/features/learning/domain/learning_node.dart';
 import 'package:school_tasks/features/learning/domain/learning_node_type.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
@@ -60,6 +61,18 @@ abstract final class LearningContent {
             LearningNode(
               id: 'test_audio_content',
               titleKey: 'Test Audio Content',
+              type: LearningNodeType.topic,
+            ),
+          ],
+        ),
+        LearningNode(
+          id: 'word_input',
+          titleKey: 'Word Input Tasks',
+          type: LearningNodeType.section,
+          children: [
+            LearningNode(
+              id: 'word_input_fixed',
+              titleKey: 'Word Input Fixed',
               type: LearningNodeType.topic,
             ),
           ],
@@ -214,6 +227,7 @@ abstract final class LearningContent {
     'selection_allow_empty_answer': TopicSelectionAllowEmptyAnswer.topic,
     'selection_generators': TopicSelectionGenerators.topic,
     'selection_generators_parts': TopicSelectionGeneratorsParts.topic,
+    'word_input_fixed': TopicWordInputFixed.topic,
   };
 
   static Topic getTopic(String topicId) {

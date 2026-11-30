@@ -6,4 +6,5 @@ enum LearningTaskType {
   matching,
   slotAssembly,
   memory,
+  wordInput,
 }

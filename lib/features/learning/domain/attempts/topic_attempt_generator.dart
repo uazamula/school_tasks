@@ -16,6 +16,7 @@ import 'package:school_tasks/features/learning/domain/task_data/selection_count_
 import 'package:school_tasks/features/learning/domain/task_data/selection_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
+import 'package:school_tasks/features/learning/domain/task_data/word_input_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data_pool.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/matching_answer.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/matching_pair.dart';
@@ -36,6 +37,7 @@ import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.d
 import 'package:school_tasks/features/learning/domain/tasks/solutions/solution_evaluator.dart';
 import 'package:school_tasks/features/learning/domain/tasks/solutions/tolerance_config.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
+import 'package:school_tasks/features/learning/domain/tasks/word_input_task.dart';
 import 'package:school_tasks/features/learning/domain/topic.dart';
 import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
 import 'package:school_tasks/features/learning/domain/topic_result_kind.dart';
@@ -79,6 +81,10 @@ class TopicAttemptGenerator {
   late final _TaskFactory _slotAssembly =
       _TypedTaskFactory<SlotAssemblyTaskData<dynamic>>(_createSlotAssemblyTask);
 
+  late final _TaskFactory _wordInput = _TypedTaskFactory<WordInputTaskData>(
+    _createWordInputTask,
+  );
+
   /// Усі фабрики — для режиму, де тип завдання визначають самі дані.
   late final List<_TaskFactory> _allFactories = [
     _selection,
@@ -88,6 +94,7 @@ class TopicAttemptGenerator {
     _matching,
     _slotAssembly,
     _memory,
+    _wordInput,
   ];
 
   _TaskFactory _factoryFor(LearningTaskType type) {
@@ -106,6 +113,8 @@ class TopicAttemptGenerator {
         return _slotAssembly;
       case LearningTaskType.memory:
         return _memory;
+      case LearningTaskType.wordInput:
+        return _wordInput;
     }
   }
 
@@ -419,6 +428,42 @@ class TopicAttemptGenerator {
           ),
         );
     }
+  }
+
+  AttemptTask<String, String> _createWordInputTask(WordInputTaskData data) {
+    final word = data.answerLetters;
+    final wordSet = word.toSet();
+
+    // Клавіші слова: різні літери або по одній на кожне входження.
+    final keys = data.keyMode == WordInputKeyMode.unique
+        ? wordSet.toList()
+        : [...word];
+
+    // Дистрактори без літер слова й без повторів, з обмеженням кількості.
+    final pool = <String>{
+      for (final letter in data.distractorPool)
+        if (!wordSet.contains(letter)) letter,
+    }.toList()..shuffle(_random);
+
+    final count = min(
+      min(data.distractorCount ?? pool.length, pool.length),
+      WordInputTaskData.maxDistractors,
+    );
+
+    keys
+      ..addAll(pool.take(count))
+      ..shuffle(_random);
+
+    return AttemptTask<String, String>(
+      task: WordInputTask(
+        prompt: data.prompt,
+        answerLetters: word,
+        keys: keys,
+        keyMode: data.keyMode,
+        displayCase: data.displayCase,
+        language: data.language,
+      ),
+    );
   }
 
   SolutionEvaluator<Rational, Rational> _createInputEvaluator(

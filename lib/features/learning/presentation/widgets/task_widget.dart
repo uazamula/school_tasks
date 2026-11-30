@@ -13,6 +13,7 @@ import 'package:school_tasks/features/learning/domain/tasks/memory_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/position_selection_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/selection_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/slot_assembly_task.dart';
+import 'package:school_tasks/features/learning/domain/tasks/word_input_task.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/fraction_task_widget.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/input_task_widget.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/matching_task_widget.dart';
@@ -23,6 +24,7 @@ import 'package:school_tasks/features/learning/presentation/widgets/slot_assembl
 import 'package:school_tasks/features/learning/presentation/widgets/task_callbacks.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_prompt_widget.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/word_input_task_widget.dart';
 
 class TaskWidget extends StatelessWidget {
   const TaskWidget({
@@ -109,6 +111,17 @@ class TaskWidget extends StatelessWidget {
       return PositionSelectionTaskWidget(
         task: task as PositionSelectionTask,
         result: result as TaskResult<List<GridPosition>, List<GridPosition>>?,
+        interactionScrollable: interactionScrollable,
+        onTaskAnswered: callbacks.onTaskAnswered,
+        feedbackEnabled: feedbackEnabled,
+      );
+    }
+
+    if (task is WordInputTask) {
+      return WordInputTaskWidget(
+        key: ObjectKey(task),
+        task: task as WordInputTask,
+        result: result as TaskResult<String, String>?,
         interactionScrollable: interactionScrollable,
         onTaskAnswered: callbacks.onTaskAnswered,
         feedbackEnabled: feedbackEnabled,
