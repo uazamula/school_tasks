@@ -19,6 +19,7 @@ import 'package:school_tasks/features/learning/domain/evaluation/grade_scale.dar
 import 'package:school_tasks/features/learning/domain/evaluation/streak_progress.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/memory_task.dart';
+import 'package:school_tasks/features/learning/domain/tasks/real_time_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_progress.dart';
 import 'package:school_tasks/features/learning/domain/topic.dart';
 import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
@@ -785,9 +786,13 @@ class _LearningPageState extends ConsumerState<LearningPage> {
         'Рекорд: ${max(_streak.best, previousBest)}';
   }
 
+  /// Чи треба ставити гру на паузу, поки відкрито діалог виходу.
+  bool get _pausesOnExit =>
+      _hasEndlessMemory || _attempt.currentTask.task is RealTimeTask;
+
   void _pauseForExitDialog() {
     _stopHelpAudio();
-    if (!_hasEndlessMemory) return;
+    if (!_pausesOnExit) return;
     if (!mounted || !_pauseOnExitDialog || _isExitPaused) return;
 
     _resumeStopwatchAfterExit = _stopwatch.isRunning;
@@ -797,7 +802,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
   }
 
   void _resumeAfterExitDialog() {
-    if (!_hasEndlessMemory) return;
+    // Достатньо _isExitPaused: пауза ставилася лише там, де треба.
     if (!mounted || !_isExitPaused) return;
 
     if (_resumeStopwatchAfterExit) _stopwatch.start();

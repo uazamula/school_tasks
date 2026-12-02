@@ -1,11 +1,13 @@
 import 'dart:math';
 
+import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/data/generation/predefined_answer_selector.dart';
 import 'package:school_tasks/features/learning/data/generation/weighted_memory_board_source.dart';
 import 'package:school_tasks/features/learning/domain/attempts/attempt_task.dart';
 import 'package:school_tasks/features/learning/domain/attempts/topic_attempt.dart';
 import 'package:school_tasks/features/learning/domain/grid_position.dart';
 import 'package:school_tasks/features/learning/domain/rational.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_letters_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/fraction_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/input_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/matching_task_data.dart';
@@ -22,6 +24,7 @@ import 'package:school_tasks/features/learning/domain/tasks/content/matching_ans
 import 'package:school_tasks/features/learning/domain/tasks/content/matching_pair.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/memory_answer.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/memory_pair.dart';
+import 'package:school_tasks/features/learning/domain/tasks/falling_letters_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/fraction_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/input_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
@@ -41,6 +44,7 @@ import 'package:school_tasks/features/learning/domain/tasks/word_input_task.dart
 import 'package:school_tasks/features/learning/domain/topic.dart';
 import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
 import 'package:school_tasks/features/learning/domain/topic_result_kind.dart';
+import 'package:school_tasks/features/learning/domain/word_content/alphabets.dart';
 
 class TopicAttemptGenerator {
   TopicAttemptGenerator({
@@ -85,6 +89,9 @@ class TopicAttemptGenerator {
     _createWordInputTask,
   );
 
+  late final _TaskFactory _fallingLetters =
+      _TypedTaskFactory<FallingLettersTaskData>(_createFallingLettersTask);
+
   /// Усі фабрики — для режиму, де тип завдання визначають самі дані.
   late final List<_TaskFactory> _allFactories = [
     _selection,
@@ -95,6 +102,7 @@ class TopicAttemptGenerator {
     _slotAssembly,
     _memory,
     _wordInput,
+    _fallingLetters,
   ];
 
   _TaskFactory _factoryFor(LearningTaskType type) {
@@ -115,6 +123,8 @@ class TopicAttemptGenerator {
         return _memory;
       case LearningTaskType.wordInput:
         return _wordInput;
+      case LearningTaskType.fallingLetters:
+        return _fallingLetters;
     }
   }
 
@@ -462,6 +472,41 @@ class TopicAttemptGenerator {
         keyMode: data.keyMode,
         displayCase: data.displayCase,
         language: data.language,
+      ),
+    );
+  }
+
+  AttemptTask<List<bool>, List<String>> _createFallingLettersTask(
+    FallingLettersTaskData data,
+  ) {
+    final alphabet = Alphabets.of(data.language).toSet();
+    final letters = <String>[];
+
+    for (final entry in data.letterCounts.entries) {
+      final letter = MatchingTextCase.lowercase.format(
+        entry.key,
+        data.language,
+      );
+
+      if (!alphabet.contains(letter)) {
+        throw StateError(
+          'Letter "${entry.key}" is not in the ${data.language} alphabet.',
+        );
+      }
+
+      letters.addAll(List.filled(entry.value, letter));
+    }
+
+    // Порядок появи літер випадковий, повтори дозволені.
+    letters.shuffle(_random);
+
+    return AttemptTask<List<bool>, List<String>>(
+      task: FallingLettersTask(
+        prompt: data.prompt,
+        letters: letters,
+        language: data.language,
+        displayCase: data.displayCase,
+        config: data.config,
       ),
     );
   }

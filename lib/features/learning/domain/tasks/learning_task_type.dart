@@ -7,4 +7,5 @@ enum LearningTaskType {
   slotAssembly,
   memory,
   wordInput,
+  fallingLetters,
 }

@@ -1,0 +1,72 @@
+import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
+import 'package:school_tasks/features/learning/domain/composite_task_data_source.dart';
+import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
+import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';
+import 'package:school_tasks/features/learning/domain/fixed_task_data_source.dart';
+import 'package:school_tasks/features/learning/domain/interaction_layout.dart';
+import 'package:school_tasks/features/learning/domain/prompt_layout.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_letters_task_data.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/keyboard_rows.dart';
+import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
+import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
+import 'package:school_tasks/features/learning/domain/topic.dart';
+import 'package:school_tasks/features/learning/domain/topic_layout.dart';
+import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
+import 'package:school_tasks/features/learning/domain/word_content/language.dart';
+
+final List<FallingLettersTaskData> _typingData = [
+  FallingLettersTaskData.uniform(
+      prompt: const TaskPrompt(
+        content: [TextContent('Натискай літери, що падають')],
+      ),
+      letters: ['Q', 'q', 'r', 'T'],
+      repeat: 1,
+      language: Language.en,
+      displayCase: MatchingTextCase.unchanged,
+      config: FallingLettersConfig(speed: 1)
+  ),
+  FallingLettersTaskData.uniform(
+    prompt: const TaskPrompt(
+      content: [TextContent('Натискай літери, що падають')],
+    ),
+    // Верхній ряд англійської розкладки, кожна літера по 2 рази.
+    letters: KeyboardRows.row(Language.en, KeyboardRow.top),
+    repeat: 2,
+    language: Language.en,
+  ),
+  FallingLettersTaskData(
+    prompt: const TaskPrompt(
+      content: [TextContent('Натискай літери, що падають')],
+    ),
+    language: Language.en,
+    displayCase: MatchingTextCase.lowercase,
+    letterCounts: {'q': 3, 'g': 5, 'n': 4},
+  ),
+];
+
+abstract final class TopicKeyboardTrainer {
+  static final Topic topic = Topic(
+    id: 'keyboard_letters',
+    taskTypeCounts: {LearningTaskType.slotAssembly: 1},
+    taskOrderMode: TaskOrderMode.deterministic,
+    dataSource: CompositeTaskDataSource([
+      FixedTaskDataSource([..._typingData]),
+    ]),
+    help: 'Тестування тренажера клавіатури',
+
+    evaluation: EvaluationConfig(
+      weights: {EvaluationCriterionType.accuracy: 1},
+    ),
+    layout: TopicLayout(
+      promptFlex: 2,
+      interactionFlex: 3,
+      prompt: PromptLayout(scrollable: false),
+      interaction: InteractionLayout(scrollable: false),
+    ),
+    progressionMode: TopicProgressionMode.automaticWithFeedback,
+    feedbackDuration: Duration(milliseconds: 1000),
+  );
+}

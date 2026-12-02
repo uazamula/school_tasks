@@ -2,6 +2,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_addition_digits
 import 'package:school_tasks/features/learning/data/topics/topic_addition_within_10.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_coding.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_fractions.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_keyboard_trainer.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_languages_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_matching_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_memory_demo.dart';
@@ -57,6 +58,11 @@ abstract final class LearningContent {
                 ImageContent('assets/images/harp.png'),
                 EmojiContent('🍍'),
               ],
+            ),
+            LearningNode(
+              id: 'keyboard_letters',
+              titleKey: 'Test Keyboard Game',
+              type: LearningNodeType.topic,
             ),
             LearningNode(
               id: 'test_audio_content',
@@ -228,6 +234,7 @@ abstract final class LearningContent {
     'selection_generators': TopicSelectionGenerators.topic,
     'selection_generators_parts': TopicSelectionGeneratorsParts.topic,
     'word_input_fixed': TopicWordInputFixed.topic,
+    'keyboard_letters': TopicKeyboardTrainer.topic,
   };
 
   static Topic getTopic(String topicId) {

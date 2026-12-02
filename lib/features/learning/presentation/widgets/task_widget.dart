@@ -5,6 +5,7 @@ import 'package:school_tasks/features/learning/domain/rational.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/matching_answer.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/matching_pair.dart';
+import 'package:school_tasks/features/learning/domain/tasks/falling_letters_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/fraction_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/input_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
@@ -14,6 +15,7 @@ import 'package:school_tasks/features/learning/domain/tasks/position_selection_t
 import 'package:school_tasks/features/learning/domain/tasks/selection_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/slot_assembly_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/word_input_task.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/falling_letters_task_widget.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/fraction_task_widget.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/input_task_widget.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/matching_task_widget.dart';
@@ -146,6 +148,11 @@ class TaskWidget extends StatelessWidget {
       return _buildMemory();
     }
 
+    if (task is FallingLettersTask) {
+      // Сцена сама керує розміром, тому маркер без FittedBox.
+      return TaskInteractionScalingBoundary(child: _buildFallingLetters());
+    }
+
     return null;
   }
 
@@ -199,6 +206,20 @@ class TaskWidget extends StatelessWidget {
       onAccuracyChanged: callbacks.onAccuracyChanged,
       onStreakChanged: callbacks.onStreakChanged,
       feedbackEnabled: feedbackEnabled,
+      paused: paused,
+    );
+  }
+
+  Widget _buildFallingLetters() {
+    return FallingLettersTaskWidget(
+      key: ObjectKey(task),
+      task: task as FallingLettersTask,
+      onTaskAnswered: callbacks.onTaskAnswered,
+      onProgressStep: callbacks.onProgressStep,
+      onCorrectPair: callbacks.onCorrectPair,
+      onIncorrectPair: callbacks.onIncorrectPair,
+      onIncorrectPairAttempt: callbacks.onIncorrectPairAttempt,
+      onAccuracyChanged: callbacks.onAccuracyChanged,
       paused: paused,
     );
   }
