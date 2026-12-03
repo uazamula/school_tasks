@@ -1,5 +1,7 @@
 import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
+import 'package:school_tasks/features/learning/domain/automatic_termination_config.dart';
 import 'package:school_tasks/features/learning/domain/composite_task_data_source.dart';
+import 'package:school_tasks/features/learning/domain/dashboard_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';
 import 'package:school_tasks/features/learning/domain/fixed_task_data_source.dart';
@@ -44,7 +46,7 @@ final List<FallingLettersTaskData> _typingData = [
 
   FallingLettersTaskData.uniform(
     prompt: const TaskPrompt(
-      content: [TextContent('Натискай літери, що падають (case insensitive')],
+      content: [TextContent('Натискай літери, що падають (case insensitive)')],
     ),
     // Верхній ряд англійської розкладки, кожна літера по 2 рази.
     letters: KeyboardRows.row(Language.en, KeyboardRow.top),
@@ -57,7 +59,7 @@ final List<FallingLettersTaskData> _typingData = [
       content: [
         TextContent(
           'Натискай літери, що падають '
-          '(повторюваність кожної літери індивідуальне',
+          '(повторюваність кожної літери індивідуальне)',
         ),
       ],
     ),
@@ -89,4 +91,69 @@ abstract final class TopicKeyboardTrainer {
     progressionMode: TopicProgressionMode.automaticWithFeedback,
     feedbackDuration: Duration(milliseconds: 1000),
   );
+}
+
+abstract final class TopicKeyboardLanguages {
+  static final Topic topicUk = _keyboardLanguage(
+    'keyboard_letters_uk',
+    'йцукенгшщзхїфівапролджєячсмитьбюЙЦУКЕНГШЩЗХЇФІВАПРОЛДЖЄЯЧСМИТЬБЮ',
+    Language.uk,
+  );
+
+  static final Topic topicTr = _keyboardLanguage(
+    'keyboard_letters_tr',
+    'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZabcçdefgğhıijklmnoöprsştuüvyz',
+    Language.tr,
+  );
+
+  static final Topic topicEn = _keyboardLanguage(
+    'keyboard_letters_en',
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+    Language.en,
+  );
+
+  static Topic _keyboardLanguage(String id, String letters, Language language) {
+    return Topic(
+      id: id,
+      taskTypeCounts: {LearningTaskType.fallingLetters: 1},
+      taskOrderMode: TaskOrderMode.deterministic,
+      dataSource: CompositeTaskDataSource([
+        FixedTaskDataSource([
+          FallingLettersTaskData.uniform(
+            prompt: TaskPrompt(
+              content: [
+                TextContent(
+                  'Натискай найнижчу літеру, з тих, що падають (чутливі до регістру)',
+                ),
+              ],
+            ),
+            letters: letters.split(''),
+            repeat: 2,
+            language: language,
+            caseSensitive: true,
+            wrongCaseBehavior: WrongCaseBehavior.hint,
+            // або mistake
+            config: FallingLettersConfig(
+              speed: 1.2,
+              spacing: 2.5,
+              startDelay: Duration(milliseconds: 500),
+              floor: FallingLettersFloor.fence,
+              floorHeight: 20,
+              floorOverlap: 6,
+            ),
+          ),
+        ]),
+      ]),
+      help: 'Тестування тренажера клавіатури',
+
+      evaluation: EvaluationConfig(
+        weights: {EvaluationCriterionType.accuracy: 1},
+      ),
+      layout: TopicLayout.minimalPrompt(),
+      automaticTermination: AutomaticTerminationConfig(failureLimit: 3),
+      progressionMode: TopicProgressionMode.automaticWithFeedback,
+      feedbackDuration: Duration(milliseconds: 1000),
+      dashboard: DashboardConfig(showRemainingAttempts: true),
+    );
+  }
 }

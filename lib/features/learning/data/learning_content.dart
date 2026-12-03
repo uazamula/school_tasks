@@ -27,6 +27,28 @@ abstract final class LearningContent {
       type: LearningNodeType.knowledgeLevel,
       children: [
         LearningNode(
+          id: 'keyboard_game',
+          titleKey: 'Keyboard Games',
+          type: LearningNodeType.section,
+          children: [
+            LearningNode(
+              id: 'keyboard_letters_uk',
+              titleKey: 'Keyboard Games 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'keyboard_letters_tr',
+              titleKey: 'Keyboard Games 🇹🇷',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'keyboard_letters_en',
+              titleKey: 'Keyboard Games 🇬🇧',
+              type: LearningNodeType.topic,
+            ),
+          ],
+        ),
+        LearningNode(
           id: 'addition',
           titleKey: 'addition',
           type: LearningNodeType.section,
@@ -235,6 +257,9 @@ abstract final class LearningContent {
     'selection_generators_parts': TopicSelectionGeneratorsParts.topic,
     'word_input_fixed': TopicWordInputFixed.topic,
     'keyboard_letters': TopicKeyboardTrainer.topic,
+    'keyboard_letters_uk': TopicKeyboardLanguages.topicUk,
+    'keyboard_letters_tr': TopicKeyboardLanguages.topicTr,
+    'keyboard_letters_en': TopicKeyboardLanguages.topicEn,
   };
 
   static Topic getTopic(String topicId) {

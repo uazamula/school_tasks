@@ -6,11 +6,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/falling_letters_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/keyboard/falling_letters_game.dart';
 import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/falling_letters/falling_letters_painters.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_color_palette.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
 
@@ -67,8 +69,15 @@ class _LetterEffect {
 
 class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
     with SingleTickerProviderStateMixin {
-  static const Duration _effectDuration = Duration(milliseconds: 280);
+  static const Duration _popDuration = Duration(milliseconds: 280);
+  static const Duration _missDuration = Duration(milliseconds: 450);
+  static const Duration _shakeDuration = Duration(milliseconds: 300);
 
+  /// Шлях падіння до лінії зіткнення в пікселях.
+  double _travel = 0;
+
+  int? _shakeIndex;
+  Duration _shakeStart = Duration.zero;
   late final Ticker _ticker;
   final BubbleColorPalette _palette = BubbleColorPalette();
 
@@ -135,15 +144,18 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
     _width = width;
     _height = height;
 
+    final config = widget.task.config;
+
+    // Нижня межа падіння: бульбашка трохи заходить у паркан чи шпичаки.
+    _travel = max(1.0, height - _bubbleSize - config.collisionOffset);
+
     if (_game != null) return;
 
-    final config = widget.task.config;
-    final travel = max(1.0, height - _bubbleSize);
     final pixelsPerSecond = config.speed * _bubbleSize;
 
     // Час падіння залежить від висоти сцени, швидкість у пікселях — ні.
     final fallDuration = Duration(
-      microseconds: (travel / pixelsPerSecond * 1e6).round(),
+      microseconds: (_travel / pixelsPerSecond * 1e6).round(),
     );
     final interval = Duration(
       microseconds: (config.spacing / config.speed * 1e6).round(),
@@ -198,8 +210,7 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
       if (_stopped) return;
     }
 
-    _effects.removeWhere((e) => _clock - e.start >= _effectDuration);
-
+    _effects.removeWhere((e) => _clock - e.start >= _durationOf(e));
     // Відповідь віддаємо після завершення останніх ефектів.
     if (game.isComplete && _effects.isEmpty) {
       _finish();
@@ -208,7 +219,43 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
 
     setState(() {});
   }
+  Duration _durationOf(_LetterEffect effect) =>
+      effect.isPop ? _popDuration : _missDuration;
 
+  double _effectT(_LetterEffect effect) =>
+      ((_clock - effect.start).inMicroseconds /
+          _durationOf(effect).inMicroseconds)
+          .clamp(0.0, 1.0);
+
+  /// Спалах підлоги після пропущеної літери (швидко згасає).
+  double _missFlash() {
+    var flash = 0.0;
+
+    for (final effect in _effects) {
+      if (effect.isPop) continue;
+      flash = max(flash, 1 - _effectT(effect) * 2);
+    }
+
+    return flash.clamp(0.0, 1.0);
+  }
+
+  /// Коливання найнижчої літери після неправильної клавіші.
+  double _shakeOffset(int index) {
+    if (index != _shakeIndex) return 0;
+
+    final t =
+        (_clock - _shakeStart).inMicroseconds / _shakeDuration.inMicroseconds;
+
+    if (t < 0 || t >= 1) return 0;
+
+    return sin(t * pi * 6) * (1 - t) * 6;
+  }
+
+  Color _floorColor(ColorScheme colors) {
+    return widget.task.config.floor == FallingLettersFloor.spikes
+        ? colors.outline
+        : Color.lerp(const Color(0xFF8D6E63), colors.surface, 0.1)!;
+  }
   void _onMissed(int index) {
     _effects.add(
       _LetterEffect(index: index, progress: 1, isPop: false, start: _clock),
@@ -281,6 +328,10 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
         setState(() {});
 
       case KeyPressKind.wrong:
+        if (lowest != null) {
+          _shakeIndex = lowest;
+          _shakeStart = _clock;
+        }
         _registerFailure();
 
       case KeyPressKind.foreign:
@@ -348,6 +399,8 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
     required double progress,
     double opacity = 1,
     double scale = 1,
+    double dx = 0,
+    Color? color,
   }) {
     final task = widget.task;
     final letter = task.letters[index];
@@ -359,8 +412,8 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
     final isSymbol = !_wordChar.hasMatch(text);
 
     return Positioned(
-      left: _laneCenter(_lanes[index]) - _bubbleSize / 2,
-      top: progress * (_height - _bubbleSize),
+      left: _laneCenter(_lanes[index]) - _bubbleSize / 2 + dx,
+      top: progress * _travel,
       child: IgnorePointer(
         child: Opacity(
           opacity: opacity.clamp(0.0, 1.0),
@@ -368,7 +421,7 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
             scale: scale,
             child: FallingOptionBubble(
               text: text,
-              color: _palette.colorFor(index),
+              color: color ?? _palette.colorFor(index),
               size: _bubbleSize,
               fontSizeFactor:
                   task.config.bubbleFontSizeFactor * (isSymbol ? 1.4 : 1),
@@ -413,8 +466,28 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
                     _buildLetter(
                       index: index,
                       progress: game.progressOf(index),
+                      dx: _shakeOffset(index),
                     ),
                   for (final effect in _effects) _buildEffect(effect),
+                  if (widget.task.config.floor != FallingLettersFloor.none)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: widget.task.config.floorHeight,
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: FallingLettersFloorPainter(
+                            floor: widget.task.config.floor,
+                            color: _floorColor(colors),
+                            flashColor: colors.error,
+                            flash: _missFlash(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  for (final effect in _effects)
+                    if (!effect.isPop) _buildShards(effect),
                   if (_hintVisible)
                     Positioned(
                       top: 8,
@@ -460,16 +533,48 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
   }
 
   Widget _buildEffect(_LetterEffect effect) {
-    final t =
-        ((_clock - effect.start).inMicroseconds /
-                _effectDuration.inMicroseconds)
-            .clamp(0.0, 1.0);
+    final t = _effectT(effect);
+
+    if (effect.isPop) {
+      return _buildLetter(
+        index: effect.index,
+        progress: effect.progress,
+        opacity: 1 - t,
+        scale: 1 + 0.5 * t,
+      );
+    }
+
+    // Пропущена літера лускає в точці зіткнення й червоніє.
+    final error = Theme.of(context).colorScheme.error;
 
     return _buildLetter(
       index: effect.index,
       progress: effect.progress,
-      opacity: 1 - t,
-      scale: effect.isPop ? 1 + 0.5 * t : 1,
+      opacity: 1 - t * 1.6,
+      scale: 1 - 0.4 * t,
+      color: Color.lerp(_palette.colorFor(effect.index), error, min(1.0, t * 3)),
+    );
+  }
+
+  Widget _buildShards(_LetterEffect effect) {
+    final size = _bubbleSize * 3;
+    final centerX = _laneCenter(_lanes[effect.index]);
+    final centerY = _travel + _bubbleSize / 2;
+
+    return Positioned(
+      left: centerX - size / 2,
+      top: centerY - size / 2,
+      width: size,
+      height: size,
+      child: IgnorePointer(
+        child: CustomPaint(
+          painter: FallingLettersShardsPainter(
+            t: _effectT(effect),
+            color: _palette.colorFor(effect.index),
+            bubbleSize: _bubbleSize,
+          ),
+        ),
+      ),
     );
   }
 }
