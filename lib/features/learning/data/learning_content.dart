@@ -1,6 +1,7 @@
 import 'package:school_tasks/features/learning/data/topics/topic_addition_digits.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_addition_within_10.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_coding.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_english_words.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_fractions.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_keyboard_trainer.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_languages_demo.dart';
@@ -80,6 +81,11 @@ abstract final class LearningContent {
                 ImageContent('assets/images/harp.png'),
                 EmojiContent('🍍'),
               ],
+            ),
+            LearningNode(
+              id: 'memory_endless_en',
+              titleKey: 'English words',
+              type: LearningNodeType.topic,
             ),
             LearningNode(
               id: 'keyboard_letters',
@@ -260,6 +266,7 @@ abstract final class LearningContent {
     'keyboard_letters_uk': TopicKeyboardLanguages.topicUk,
     'keyboard_letters_tr': TopicKeyboardLanguages.topicTr,
     'keyboard_letters_en': TopicKeyboardLanguages.topicEn,
+    'memory_endless_en': MemoryEndlessEn.topic,
   };
 
   static Topic getTopic(String topicId) {
