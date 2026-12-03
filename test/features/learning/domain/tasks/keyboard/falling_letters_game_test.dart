@@ -108,4 +108,60 @@ void main() {
       expect(game.totalDuration, const Duration(seconds: 6));
     });
   });
+
+  FallingLettersGame buildCustom(List<String> letters, KeyMatcher matcher) {
+    return FallingLettersGame(
+      letters: letters,
+      matcher: matcher,
+      fallDuration: const Duration(seconds: 4),
+      spawnInterval: const Duration(seconds: 1),
+    )..tick(Duration.zero);
+  }
+
+  group('caseSensitive і символи', () {
+    test('неправильний регістр: помилка', () {
+      final game = buildCustom([
+        'Q',
+      ], KeyMatcher(Language.en, caseSensitive: true));
+
+      expect(game.press('q'), KeyPressKind.wrong);
+      expect(game.press('Q'), KeyPressKind.hit);
+    });
+
+    test('неправильний регістр: підказка без помилки', () {
+      final game = buildCustom(
+        ['Q'],
+        KeyMatcher(
+          Language.en,
+          caseSensitive: true,
+          wrongCase: WrongCaseBehavior.hint,
+        ),
+      );
+
+      expect(game.press('q'), KeyPressKind.wrongCase);
+      expect(game.wrongPresses, 0);
+    });
+
+    test('цифри й символи', () {
+      final letters = ['1', '.'];
+      final game = buildCustom(
+        letters,
+        KeyMatcher(Language.en, targets: letters),
+      );
+
+      expect(game.press(' '), KeyPressKind.foreign);
+      expect(game.press('!'), KeyPressKind.foreign);
+      expect(game.press('2'), KeyPressKind.wrong);
+      expect(game.press('1'), KeyPressKind.hit);
+      expect(game.press('.'), KeyPressKind.noTarget);
+    });
+
+    test('апострофи рівнозначні', () {
+      final game = buildCustom([
+        "'",
+      ], KeyMatcher(Language.uk, targets: const ["'"]));
+
+      expect(game.press('ʼ'), KeyPressKind.hit);
+    });
+  });
 }

@@ -2,6 +2,7 @@ import 'package:school_tasks/features/learning/data/generation/linguistic/matchi
 import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
 
 class FallingLettersTaskData extends TaskData {
@@ -11,6 +12,8 @@ class FallingLettersTaskData extends TaskData {
     required this.language,
     this.displayCase = MatchingTextCase.uppercase,
     this.config = const FallingLettersConfig(),
+    this.caseSensitive = false,
+    this.wrongCaseBehavior = WrongCaseBehavior.mistake,
   });
 
   /// Кожна літера повторюється стільки разів, скільки вказано.
@@ -22,6 +25,9 @@ class FallingLettersTaskData extends TaskData {
     required Language language,
     MatchingTextCase displayCase = MatchingTextCase.uppercase,
     FallingLettersConfig config = const FallingLettersConfig(),
+
+    bool caseSensitive = false,
+    WrongCaseBehavior wrongCaseBehavior = WrongCaseBehavior.mistake,
   }) {
     return FallingLettersTaskData(
       prompt: prompt,
@@ -29,6 +35,8 @@ class FallingLettersTaskData extends TaskData {
       language: language,
       displayCase: displayCase,
       config: config,
+      caseSensitive: caseSensitive,
+      wrongCaseBehavior: wrongCaseBehavior,
     );
   }
 
@@ -38,4 +46,11 @@ class FallingLettersTaskData extends TaskData {
   /// Регістр, у якому літери показуються на бульбашках.
   final MatchingTextCase displayCase;
   final FallingLettersConfig config;
+
+  /// Регістр має значення: «Q» і «q» — різні цілі. Літери показуються
+  /// як задано, displayCase ігнорується.
+  final bool caseSensitive;
+
+  /// Що робити, коли регістр не той (лише з caseSensitive).
+  final WrongCaseBehavior wrongCaseBehavior;
 }

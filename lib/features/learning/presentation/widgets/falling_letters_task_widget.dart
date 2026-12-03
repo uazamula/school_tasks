@@ -92,6 +92,10 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
   bool _hintVisible = false;
   Timer? _hintTimer;
 
+  String _hintText = '';
+
+  static final RegExp _wordChar = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
   double get _bubbleSize => widget.task.config.bubbleSize;
 
   @override
@@ -147,7 +151,12 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
 
     final game = FallingLettersGame(
       letters: widget.task.letters,
-      matcher: KeyMatcher(widget.task.language),
+      matcher: KeyMatcher(
+        widget.task.language,
+        caseSensitive: widget.task.caseSensitive,
+        wrongCase: widget.task.wrongCaseBehavior,
+        targets: widget.task.letters,
+      ),
       fallDuration: fallDuration,
       spawnInterval: interval,
       startDelay: config.startDelay,
@@ -275,18 +284,32 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
         _registerFailure();
 
       case KeyPressKind.foreign:
-      // Літера з іншої абетки: імовірно, не та розкладка клавіатури.
-        if (char.toLowerCase() != char.toUpperCase()) _showHint();
+        // Літера з іншої абетки: імовірно, не та розкладка клавіатури.
+        if (char.toLowerCase() != char.toUpperCase()) {
+          _showHint('Перемкни розкладку клавіатури на $_layoutName');
+        }
+
+      case KeyPressKind.wrongCase:
+        final target = game.letters[lowest!];
+
+        _showHint(
+          target != target.toLowerCase()
+              ? 'Натисни разом із Shift'
+              : 'Відпусти Shift і перевір Caps Lock',
+        );
 
       case KeyPressKind.noTarget:
         break;
     }
   }
 
-  void _showHint() {
+  void _showHint(String text) {
     _hintTimer?.cancel();
 
-    setState(() => _hintVisible = true);
+    setState(() {
+      _hintText = text;
+      _hintVisible = true;
+    });
 
     _hintTimer = Timer(const Duration(seconds: 4), () {
       if (mounted) setState(() => _hintVisible = false);
@@ -327,7 +350,13 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
     double scale = 1,
   }) {
     final task = widget.task;
-    final text = task.displayCase.format(task.letters[index], task.language);
+    final letter = task.letters[index];
+    final text = task.caseSensitive
+        ? letter
+        : task.displayCase.format(letter, task.language);
+
+    // Розділові знаки дрібні: збільшуємо шрифт.
+    final isSymbol = !_wordChar.hasMatch(text);
 
     return Positioned(
       left: _laneCenter(_lanes[index]) - _bubbleSize / 2,
@@ -341,7 +370,8 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
               text: text,
               color: _palette.colorFor(index),
               size: _bubbleSize,
-              fontSizeFactor: task.config.bubbleFontSizeFactor,
+              fontSizeFactor:
+                  task.config.bubbleFontSizeFactor * (isSymbol ? 1.4 : 1),
               onTap: () {},
             ),
           ),
@@ -380,9 +410,11 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
               child: Stack(
                 children: [
                   for (final index in game.visibleIndices)
-                    _buildLetter(index: index, progress: game.progressOf(index)),
-                  for (final effect in _effects)
-                    _buildEffect(effect),
+                    _buildLetter(
+                      index: index,
+                      progress: game.progressOf(index),
+                    ),
+                  for (final effect in _effects) _buildEffect(effect),
                   if (_hintVisible)
                     Positioned(
                       top: 8,
@@ -402,15 +434,14 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
                                     vertical: 6,
                                   ),
                                   child: Text(
-                                    'Перемкни розкладку клавіатури на '
-                                        '$_layoutName',
+                                    _hintText,
                                     textAlign: TextAlign.center,
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodyMedium
                                         ?.copyWith(
-                                      color: colors.onInverseSurface,
-                                    ),
+                                          color: colors.onInverseSurface,
+                                        ),
                                   ),
                                 ),
                               ),
@@ -430,9 +461,9 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
 
   Widget _buildEffect(_LetterEffect effect) {
     final t =
-    ((_clock - effect.start).inMicroseconds /
-        _effectDuration.inMicroseconds)
-        .clamp(0.0, 1.0);
+        ((_clock - effect.start).inMicroseconds /
+                _effectDuration.inMicroseconds)
+            .clamp(0.0, 1.0);
 
     return _buildLetter(
       index: effect.index,

@@ -9,7 +9,9 @@ import 'package:school_tasks/features/learning/domain/task_data/falling_letters_
 import 'package:school_tasks/features/learning/domain/task_data/falling_letters_task_data.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
 import 'package:school_tasks/features/learning/domain/tasks/keyboard/keyboard_rows.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/keyboard_symbols.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
 import 'package:school_tasks/features/learning/domain/topic.dart';
@@ -19,27 +21,45 @@ import 'package:school_tasks/features/learning/domain/word_content/language.dart
 
 final List<FallingLettersTaskData> _typingData = [
   FallingLettersTaskData.uniform(
-      prompt: const TaskPrompt(
-        content: [TextContent('Натискай літери, що падають')],
-      ),
-      letters: ['Q', 'q', 'r', 'T'],
-      repeat: 1,
-      language: Language.en,
-      displayCase: MatchingTextCase.unchanged,
-      config: FallingLettersConfig(speed: 1)
+    prompt: const TaskPrompt(
+      content: [
+        TextContent('Натискай літери, що падають (чутливі до регістру)'),
+      ],
+    ),
+    letters: ['Q', 'q', 'r', 'T'],
+    repeat: 1,
+    language: Language.en,
+    caseSensitive: true,
+    wrongCaseBehavior: WrongCaseBehavior.hint,
+    // або mistake
+    config: FallingLettersConfig(speed: 1),
   ),
+
+  FallingLettersTaskData.uniform(
+    prompt: const TaskPrompt(content: [TextContent('Натискай знаки')]),
+    letters: [...KeyboardSymbols.digits, ...KeyboardSymbols.punctuation],
+    repeat: 1,
+    language: Language.en,
+  ),
+
   FallingLettersTaskData.uniform(
     prompt: const TaskPrompt(
-      content: [TextContent('Натискай літери, що падають')],
+      content: [TextContent('Натискай літери, що падають (case insensitive')],
     ),
     // Верхній ряд англійської розкладки, кожна літера по 2 рази.
     letters: KeyboardRows.row(Language.en, KeyboardRow.top),
     repeat: 2,
     language: Language.en,
   ),
+
   FallingLettersTaskData(
     prompt: const TaskPrompt(
-      content: [TextContent('Натискай літери, що падають')],
+      content: [
+        TextContent(
+          'Натискай літери, що падають '
+          '(повторюваність кожної літери індивідуальне',
+        ),
+      ],
     ),
     language: Language.en,
     displayCase: MatchingTextCase.lowercase,

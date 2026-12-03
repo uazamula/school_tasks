@@ -13,6 +13,9 @@ enum KeyPressKind {
 
   /// На екрані немає літер: ігнорується.
   noTarget,
+
+  /// Літера правильна, але регістр не той, а тема просить лише підказку.
+  wrongCase,
 }
 
 /// Стан падаючих літер без залежності від Flutter.
@@ -113,19 +116,28 @@ class FallingLettersGame {
 
   /// Обробляє натискання клавіші.
   KeyPressKind press(String char) {
-    if (!matcher.isLetter(char)) return KeyPressKind.foreign;
+    if (!matcher.isKnown(char)) return KeyPressKind.foreign;
 
     if (isComplete || spawnTimeOf(_head) > _elapsed) {
       return KeyPressKind.noTarget;
     }
 
-    if (matcher.matches(char, letters[_head])) {
-      _head++;
-      _popped++;
-      return KeyPressKind.hit;
-    }
+    switch (matcher.compare(char, letters[_head])) {
+      case KeyMatch.match:
+        _head++;
+        _popped++;
+        return KeyPressKind.hit;
 
-    _wrongPresses++;
-    return KeyPressKind.wrong;
+      case KeyMatch.wrongCase:
+        if (matcher.wrongCase == WrongCaseBehavior.hint) {
+          return KeyPressKind.wrongCase;
+        }
+        _wrongPresses++;
+        return KeyPressKind.wrong;
+
+      case KeyMatch.mismatch:
+        _wrongPresses++;
+        return KeyPressKind.wrong;
+    }
   }
 }

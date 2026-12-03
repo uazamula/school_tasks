@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/material.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/data/generation/predefined_answer_selector.dart';
 import 'package:school_tasks/features/learning/data/generation/weighted_memory_board_source.dart';
@@ -483,18 +484,25 @@ class TopicAttemptGenerator {
     final letters = <String>[];
 
     for (final entry in data.letterCounts.entries) {
-      final letter = MatchingTextCase.lowercase.format(
-        entry.key,
-        data.language,
-      );
+      final char = entry.key;
 
-      if (!alphabet.contains(letter)) {
+      if (char.characters.length != 1 || char.trim().isEmpty) {
+        throw StateError('Target "$char" must be a single non-space char.');
+      }
+
+      final lower = MatchingTextCase.lowercase.format(char, data.language);
+      final isLetter = char.toLowerCase() != char.toUpperCase();
+
+      // Цифри й символи дозволені завжди, літери — лише з абетки мови.
+      if (isLetter && !alphabet.contains(lower)) {
         throw StateError(
-          'Letter "${entry.key}" is not in the ${data.language} alphabet.',
+          'Letter "$char" is not in the ${data.language} alphabet.',
         );
       }
 
-      letters.addAll(List.filled(entry.value, letter));
+      letters.addAll(
+        List.filled(entry.value, data.caseSensitive ? char : lower),
+      );
     }
 
     // Порядок появи літер випадковий, повтори дозволені.
@@ -506,6 +514,8 @@ class TopicAttemptGenerator {
         letters: letters,
         language: data.language,
         displayCase: data.displayCase,
+        caseSensitive: data.caseSensitive,
+        wrongCaseBehavior: data.wrongCaseBehavior,
         config: data.config,
       ),
     );

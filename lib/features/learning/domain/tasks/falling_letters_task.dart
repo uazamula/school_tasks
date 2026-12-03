@@ -2,6 +2,7 @@ import 'package:school_tasks/features/learning/data/generation/linguistic/matchi
 import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/task_interaction.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/progress_reporting_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/real_time_task.dart';
@@ -23,6 +24,8 @@ class FallingLettersTask extends LearningTask<List<bool>, List<String>>
     required this.language,
     this.displayCase = MatchingTextCase.uppercase,
     this.config = const FallingLettersConfig(),
+    this.caseSensitive = false,
+    this.wrongCaseBehavior = WrongCaseBehavior.mistake,
   }) : super(
          interaction: FallingLettersInteraction(
            language: language,
@@ -44,6 +47,13 @@ class FallingLettersTask extends LearningTask<List<bool>, List<String>>
 
   /// Літери в порядку появи (нижній регістр).
   List<String> get letters => solution.value;
+
+  /// Регістр має значення: «Q» і «q» — різні цілі. Літери показуються
+  /// як задано, displayCase ігнорується.
+  final bool caseSensitive;
+
+  /// Що робити, коли регістр не той (лише з caseSensitive).
+  final WrongCaseBehavior wrongCaseBehavior;
 
   @override
   int get progressSteps => letters.length;
