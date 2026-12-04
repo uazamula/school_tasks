@@ -13,11 +13,10 @@ import 'package:school_tasks/features/learning/domain/evaluation/time_evaluation
 import 'package:school_tasks/features/learning/domain/fixed_task_data_source.dart';
 import 'package:school_tasks/features/learning/domain/interaction_layout.dart';
 import 'package:school_tasks/features/learning/domain/prompt_layout.dart';
-import 'package:school_tasks/features/learning/domain/task_data/falling_letters_task_data.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_word_task_data.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_mode.dart';
-import 'package:school_tasks/features/learning/domain/tasks/keyboard/keyboard_rows.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
 import 'package:school_tasks/features/learning/domain/topic.dart';
@@ -29,14 +28,13 @@ import 'package:school_tasks/features/learning/domain/word_content/language.dart
 import 'package:school_tasks/features/learning/domain/word_content/word_direction.dart';
 import 'package:school_tasks/features/learning/domain/word_content/word_filter.dart';
 
-final FallingLettersTaskData _typingData = FallingLettersTaskData.uniform(
-  prompt: const TaskPrompt(
-    content: [TextContent('Натискай літери, що падають')],
-  ),
-  // Верхній ряд англійської розкладки, кожна літера по 2 рази.
-  letters: KeyboardRows.row(Language.en, KeyboardRow.top),
-  repeat: 2,
-  language: Language.en,
+final FallingWordsTaskData _wordsData = FallingWordsTaskData(
+  prompt: const TaskPrompt(content: [TextContent('Набирай слова, що падають')]),
+  words: const ['кіт', 'собака', 'яблуко', 'добрий день', 'сонце'],
+  count: 5,
+  maxRepeats: 1,
+  language: Language.uk,
+  // config: FallingLettersConfig(speed: 0.5, secondsPerChar: 1)
 );
 
 abstract final class Tests {
@@ -45,7 +43,7 @@ abstract final class Tests {
     taskTypeCounts: {LearningTaskType.slotAssembly: 1},
     taskOrderMode: TaskOrderMode.deterministic,
     dataSource: CompositeTaskDataSource([
-      FixedTaskDataSource([_typingData]),
+      FixedTaskDataSource([_wordsData]),
       GeneratedTaskDataSource([
         HiddenWordTaskDataGenerator(
           bank: ukWordBank,

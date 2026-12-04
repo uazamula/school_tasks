@@ -9,6 +9,7 @@ import 'package:school_tasks/features/learning/domain/attempts/topic_attempt.dar
 import 'package:school_tasks/features/learning/domain/grid_position.dart';
 import 'package:school_tasks/features/learning/domain/rational.dart';
 import 'package:school_tasks/features/learning/domain/task_data/falling_letters_task_data.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_word_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/fraction_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/input_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/matching_task_data.dart';
@@ -28,6 +29,7 @@ import 'package:school_tasks/features/learning/domain/tasks/content/memory_pair.
 import 'package:school_tasks/features/learning/domain/tasks/falling_letters_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/fraction_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/input_task.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/falling_word_picker.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
 import 'package:school_tasks/features/learning/domain/tasks/matching_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/memory_task.dart';
@@ -93,6 +95,9 @@ class TopicAttemptGenerator {
   late final _TaskFactory _fallingLetters =
       _TypedTaskFactory<FallingLettersTaskData>(_createFallingLettersTask);
 
+  late final _TaskFactory _fallingWords =
+      _TypedTaskFactory<FallingWordsTaskData>(_createFallingWordsTask);
+
   /// Усі фабрики — для режиму, де тип завдання визначають самі дані.
   late final List<_TaskFactory> _allFactories = [
     _selection,
@@ -104,6 +109,7 @@ class TopicAttemptGenerator {
     _memory,
     _wordInput,
     _fallingLetters,
+    _fallingWords,
   ];
 
   _TaskFactory _factoryFor(LearningTaskType type) {
@@ -126,6 +132,8 @@ class TopicAttemptGenerator {
         return _wordInput;
       case LearningTaskType.fallingLetters:
         return _fallingLetters;
+      case LearningTaskType.fallingWords:
+        return _fallingWords;
     }
   }
 
@@ -512,6 +520,36 @@ class TopicAttemptGenerator {
       task: FallingLettersTask(
         prompt: data.prompt,
         letters: letters,
+        language: data.language,
+        displayCase: data.displayCase,
+        caseSensitive: data.caseSensitive,
+        wrongCaseBehavior: data.wrongCaseBehavior,
+        config: data.config,
+      ),
+    );
+  }
+
+  AttemptTask<List<bool>, List<String>> _createFallingWordsTask(
+    FallingWordsTaskData data,
+  ) {
+    if (data.config.secondsPerChar == null) {
+      throw StateError('FallingWordsTaskData needs config.secondsPerChar.');
+    }
+
+    final words = FallingWordsPicker.pick(
+      words: data.words,
+      language: data.language,
+      count: data.count,
+      maxRepeats: data.maxRepeats,
+      minLength: data.minLength,
+      maxLength: data.maxLength,
+      random: _random,
+    );
+
+    return AttemptTask<List<bool>, List<String>>(
+      task: FallingLettersTask(
+        prompt: data.prompt,
+        letters: words,
         language: data.language,
         displayCase: data.displayCase,
         caseSensitive: data.caseSensitive,

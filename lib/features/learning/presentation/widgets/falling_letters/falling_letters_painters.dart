@@ -101,12 +101,16 @@ class FallingLettersShardsPainter extends CustomPainter {
     required this.t,
     required this.color,
     required this.bubbleSize,
+    this.spread = 0,
   });
 
   /// Прогрес ефекту 0..1.
   final double t;
   final Color color;
   final double bubbleSize;
+
+  /// Ширина елемента: уламки вилітають по всій ширині.
+  final double spread;
 
   static const int _count = 8;
 
@@ -122,8 +126,11 @@ class FallingLettersShardsPainter extends CustomPainter {
       final reach = bubbleSize * (0.55 + 0.25 * (i % 3)) * eased;
       final gravity = t * t * bubbleSize * 0.5;
 
+      final originX = spread * ((i + 0.5) / _count - 0.5);
+
       final position =
-          center + Offset(cos(angle) * reach, sin(angle) * reach + gravity);
+          center +
+          Offset(originX + cos(angle) * reach, sin(angle) * reach + gravity);
       final side = bubbleSize * 0.14 * (1 - 0.5 * t);
 
       canvas

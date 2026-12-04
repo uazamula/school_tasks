@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_tasks/features/learning/domain/tasks/keyboard/falling_letters_game.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/falling_schedule.dart';
 import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
 
@@ -10,12 +11,21 @@ void main() {
     Duration startDelay = Duration.zero,
   }) {
     return FallingLettersGame(
-      letters: letters,
+      items: letters,
       matcher: KeyMatcher(language),
       fallDuration: const Duration(seconds: 4),
       spawnInterval: const Duration(seconds: 1),
       startDelay: startDelay,
     );
+  }
+
+  FallingLettersGame buildCustom(List<String> items, KeyMatcher matcher) {
+    return FallingLettersGame(
+      items: items,
+      matcher: matcher,
+      fallDuration: const Duration(seconds: 4),
+      spawnInterval: const Duration(seconds: 1),
+    )..tick(Duration.zero);
   }
 
   group('FallingLettersGame', () {
@@ -109,15 +119,6 @@ void main() {
     });
   });
 
-  FallingLettersGame buildCustom(List<String> letters, KeyMatcher matcher) {
-    return FallingLettersGame(
-      letters: letters,
-      matcher: matcher,
-      fallDuration: const Duration(seconds: 4),
-      spawnInterval: const Duration(seconds: 1),
-    )..tick(Duration.zero);
-  }
-
   group('caseSensitive і символи', () {
     test('неправильний регістр: помилка', () {
       final game = buildCustom([
@@ -162,6 +163,118 @@ void main() {
       ], KeyMatcher(Language.uk, targets: const ["'"]));
 
       expect(game.press('ʼ'), KeyPressKind.hit);
+    });
+  });
+
+  group('слова й фрази', () {
+    test('курсор у слові', () {
+      final game = buildCustom(['ab'], KeyMatcher(Language.en));
+
+      expect(game.press('a'), KeyPressKind.progress);
+      expect(game.typedOf(0), 1);
+      expect(game.popped, 0);
+
+      expect(game.press('b'), KeyPressKind.hit);
+      expect(game.popped, 1);
+      expect(game.correctChars, 2);
+      expect(game.isComplete, isTrue);
+    });
+
+    test('неправильна клавіша не зсуває курсор', () {
+      final game = buildCustom(['ab'], KeyMatcher(Language.en));
+
+      expect(game.press('x'), KeyPressKind.wrong);
+      expect(game.typedOf(0), 0);
+      expect(game.press('a'), KeyPressKind.progress);
+      expect(game.press('x'), KeyPressKind.wrong);
+      expect(game.typedOf(0), 1);
+      expect(game.wrongPresses, 2);
+    });
+
+    test('пропущене слово зберігає набране', () {
+      final game = buildCustom(['abc', 'd'], KeyMatcher(Language.en))
+        ..tick(const Duration(seconds: 1));
+
+      game.press('a');
+      game.press('b');
+
+      expect(game.tick(const Duration(seconds: 4)), [0]);
+      expect(game.typedOf(0), 2);
+      expect(game.correctChars, 2);
+      expect(game.totalChars, 4);
+      expect(game.missed, 1);
+      expect(game.press('d'), KeyPressKind.hit);
+    });
+
+    test('пробіл у фразі', () {
+      final game = buildCustom([
+        'a b',
+      ], KeyMatcher(Language.en, targets: const ['a b']));
+
+      expect(game.press('a'), KeyPressKind.progress);
+      expect(game.press(' '), KeyPressKind.progress);
+      expect(game.press('b'), KeyPressKind.hit);
+    });
+
+    test('без пробілу в цілях пробіл ігнорується', () {
+      expect(KeyMatcher(Language.en).isKnown(' '), isFalse);
+    });
+
+    test('нерівномірний розклад появ', () {
+      final game = FallingLettersGame.scheduled(
+        items: ['a', 'b'],
+        matcher: KeyMatcher(Language.en),
+        fallDuration: const Duration(seconds: 6),
+        spawnTimes: const [Duration.zero, Duration(seconds: 3)],
+      );
+
+      game.tick(const Duration(seconds: 1));
+      expect(game.visibleIndices, [0]);
+
+      game.tick(const Duration(seconds: 3));
+      expect(game.visibleIndices, [0, 1]);
+      expect(game.totalDuration, const Duration(seconds: 9));
+    });
+
+    test('розклад має строго зростати', () {
+      expect(
+        () => FallingLettersGame.scheduled(
+          items: ['a', 'b'],
+          matcher: KeyMatcher(Language.en),
+          fallDuration: const Duration(seconds: 6),
+          spawnTimes: const [Duration(seconds: 1), Duration(seconds: 1)],
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('FallingSchedule.byLength', () {
+    FallingSchedule schedule(List<int> lengths) {
+      return FallingSchedule.byLength(
+        lengths: lengths,
+        travelPx: 300,
+        speedPxPerSecond: 100,
+        spacingPx: 100,
+        secondsPerChar: 1,
+        reserveSeconds: 3,
+      );
+    }
+
+    test('час падіння вистачає на найдовше слово', () {
+      // max(300 / 100, 5 * 1 + 3) = 8 с.
+      expect(schedule([1, 5]).fallDuration, const Duration(seconds: 8));
+    });
+
+    test('інтервал не менший за час набору слова', () {
+      expect(schedule([5, 1]).spawnTimes[1], const Duration(seconds: 5));
+    });
+
+    test('інтервал не менший за мінімальну відстань', () {
+      // 100 * 8 / 300 = 2.667 с для коротких слів.
+      final times = schedule([1, 5, 1]).spawnTimes;
+
+      expect(times[1].inMilliseconds, closeTo(2667, 1));
     });
   });
 }

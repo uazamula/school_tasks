@@ -10,10 +10,14 @@ class FallingLettersConfig {
     this.floor = FallingLettersFloor.fence,
     this.floorHeight = 16,
     this.floorOverlap = 4,
-  }) : assert(speed > 0),
-        assert(spacing > 1),
-        assert(floorHeight >= 0),
-        assert(floorOverlap >= 0 && floorOverlap <= floorHeight);
+    this.secondsPerChar,
+    this.reserveSeconds = 3,
+  }) : assert(secondsPerChar == null || secondsPerChar > 0),
+       assert(speed > 0),
+       assert(spacing > 1),
+       assert(floorHeight >= 0),
+       assert(floorOverlap >= 0 && floorOverlap <= floorHeight);
+
   /// Швидкість падіння в висотах бульбашки за секунду.
   /// Приблизно: 1.0 — повільно, 1.5 — помірно, 2.5 — швидко.
   final double speed;
@@ -36,6 +40,13 @@ class FallingLettersConfig {
 
   /// На скільки пікселів бульбашка заходить у підлогу, перш ніж лускне.
   final double floorOverlap;
+
+  /// Скільки секунд дається на один символ слова. null — режим літер
+  /// (рівні інтервали); задане — режим слів із розкладом за довжиною.
+  final double? secondsPerChar;
+
+  /// Запас часу падіння понад час набору найдовшого слова, секунд.
+  final double reserveSeconds;
 
   /// Наскільки лінія зіткнення вища за нижній край сцени.
   double get collisionOffset =>

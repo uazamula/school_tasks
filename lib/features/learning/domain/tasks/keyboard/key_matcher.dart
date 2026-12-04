@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/domain/word_content/alphabets.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
@@ -41,7 +42,8 @@ class KeyMatcher {
   }) : _alphabet = Alphabets.of(language).toSet(),
        _symbols = {
          for (final target in targets)
-           if (!_isLetterLike(target) && !_isDigit(target)) _canon(target),
+           for (final char in target.characters)
+             if (!_isLetterLike(char) && !_isDigit(char)) _canon(char),
        };
 
   final Language language;

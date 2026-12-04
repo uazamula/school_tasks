@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
@@ -56,7 +57,8 @@ class FallingLettersTask extends LearningTask<List<bool>, List<String>>
   final WrongCaseBehavior wrongCaseBehavior;
 
   @override
-  int get progressSteps => letters.length;
+  int get progressSteps =>
+      letters.fold<int>(0, (sum, item) => sum + item.characters.length);
 
   @override
   TaskResult<List<bool>, List<String>> checkAnswer(List<bool> answer) {
