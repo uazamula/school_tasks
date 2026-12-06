@@ -17,7 +17,11 @@ import 'package:school_tasks/features/learning/domain/task_data/memory_card_styl
 import 'package:school_tasks/features/learning/domain/task_data/memory_grid_size.dart';
 import 'package:school_tasks/features/learning/domain/task_data/memory_task_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/memory_task_data.dart';
+import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
+import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
@@ -130,7 +134,7 @@ final sMatchingTDGenerator3 = SyllableMatchingTaskDataGenerator(
 final slotAtdGenerator1 = SlotAssemblyTaskDataGenerator(
   bank: ukEnTrWordBank,
   taskCount: 1,
-  wrongAnswerCount: 2,
+  wrongAnswerCount: 10,
   language: Language.uk,
   targetLanguage: Language.tr,
   targetType: SlotAssemblyTargetType.wordWithAudio,
@@ -177,6 +181,44 @@ final slotAtdGenerator3 = SlotAssemblyTaskDataGenerator(
     bubbleWidthMode: SlotAssemblyBubbleWidthMode.uniform,
   ),
 );
+final _path = 'assets/audio/pronunciation/';
+
+final List<TaskData> _slotAssemblyWord = [
+  SlotAssemblyTaskData(
+    prompt: TaskPrompt(
+      content: [TextContent('Склади слово')],
+      target: TargetContent(
+        target: ImageContent(
+          'assets/images/fish.png',
+          audio: AudioContent.fixed('${_path}uk_ryba.mp3'),
+        ),
+        effect: const TargetEffectConfig(type: TargetEffectType.saturation),
+      ),
+    ),
+    correctAnswers: [
+      TextContent(
+        'РИzbzbzbzbzb',
+        audio: AudioContent.fixed('${_path}uk_ry.mp3'),
+      ),
+      TextContent(
+        'БАFbdbbzdbzadgbgdgdabdbzdf',
+        audio: AudioContent.fixed('${_path}uk_ryba.mp3'),
+      ),
+    ],
+    wrongAnswers: [],
+    wrongAnswerCount: 0,
+    requiresSequentialSelection: false,
+    uiConfig: SlotAssemblyUiConfig(
+      bubbleExpandsHorizontally: true,
+      bubbleWidthMode: SlotAssemblyBubbleWidthMode.uniform,
+    ),
+
+    interactionMode: PressForSlotInteractionMode(
+      fallingElementsEnabled: true,
+      flightAnimationEnabled: true,
+    ),
+  ),
+];
 
 TaskPrompt _prompt(String text) => TaskPrompt(content: [TextContent(text)]);
 
@@ -186,6 +228,7 @@ abstract final class MemoryLanguagesDemo {
     taskTypeCounts: {LearningTaskType.memory: 1},
     taskOrderMode: TaskOrderMode.deterministic,
     dataSource: CompositeTaskDataSource([
+      FixedTaskDataSource([..._slotAssemblyWord]),
       GeneratedTaskDataSource([
         slotAtdGenerator1,
         slotAtdGenerator2,

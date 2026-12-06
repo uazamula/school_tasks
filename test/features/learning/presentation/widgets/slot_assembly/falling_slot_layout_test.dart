@@ -35,7 +35,7 @@ void main() {
 
   group('FallingBlockLayout геометрія', () {
     // 5 елементів → ряди [0,1,2] і [3,4]; висота 60 + 8 + 60 = 128.
-    FallingBlockLayout layout() => FallingBlockLayout(
+    FallingBlockLayout layout() => FallingBlockLayout.circles(
       optionIndices: [0, 1, 2, 3, 4],
       elementSize: 60,
       spacing: 8,
@@ -44,7 +44,7 @@ void main() {
     test('висота сітки', () {
       expect(layout().gridHeight, 128);
       expect(
-        FallingBlockLayout(
+        FallingBlockLayout.circles(
           optionIndices: [],
           elementSize: 60,
           spacing: 8,

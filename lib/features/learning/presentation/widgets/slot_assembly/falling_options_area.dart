@@ -12,10 +12,16 @@ import 'package:school_tasks/features/learning/presentation/widgets/slot_assembl
 /// зупиняється й викликається [onReachedEdge]. Нове падіння батько
 /// запускає, змінюючи [runId]: блок ще [restartDelay] стоїть унизу,
 /// потім повертається нагору.
+///
+/// Бульбашки можуть бути розтягнутими ([itemWidths]). Якщо блок не
+/// вміщується в область, стискається вертикальний крок рядів, а потім
+/// розмір бульбашок (див. [FallingBlockLayout.fit]).
 class FallingOptionsArea extends StatefulWidget {
   const FallingOptionsArea({
     super.key,
     required this.optionIndices,
+    required this.itemWidths,
+    required this.maxBubbleWidth,
     required this.textForOption,
     required this.colorForOption,
     required this.shakeCountForOption,
@@ -34,6 +40,13 @@ class FallingOptionsArea extends StatefulWidget {
   });
 
   final List<int> optionIndices;
+
+  /// Повна ширина кожного варіанта (за індексом варіанта).
+  final List<double> itemWidths;
+
+  /// Найбільша ширина бульбашки з конфігурації (для ліміту ряду).
+  final double maxBubbleWidth;
+
   final String Function(int optionIndex) textForOption;
   final Color Function(int optionIndex) colorForOption;
 
@@ -58,13 +71,18 @@ class FallingOptionsArea extends StatefulWidget {
   /// Видимий низ блока торкнувся краю області.
   final VoidCallback onReachedEdge;
 
+  /// Координати [sourceRect] глобальні; розмір відповідає масштабу.
   final void Function(int optionIndex, Rect sourceRect, Color color)
   onOptionTapped;
 
   final SlotAssemblyUiConfig uiConfig;
   final double width;
   final double height;
+
+  /// Висота бульбашки без стискання.
   final double elementSize;
+
+  /// Горизонтальна відстань між бульбашками й стартовий крок рядів.
   final double spacing;
 
   @override
@@ -133,10 +151,15 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
     super.dispose();
   }
 
-  FallingBlockLayout _createLayout() => FallingBlockLayout(
+  FallingBlockLayout _createLayout() => FallingBlockLayout.fit(
     optionIndices: widget.optionIndices,
-    elementSize: widget.elementSize,
+    baseWidths: widget.itemWidths,
+    baseHeight: widget.elementSize,
     spacing: widget.spacing,
+    baseRowSpacing: widget.spacing,
+    areaWidth: widget.width,
+    areaHeight: widget.height,
+    maxWidth: widget.maxBubbleWidth,
   );
 
   void _onTick(Duration elapsed) {
@@ -207,7 +230,7 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var row = 0; row < rows.length; row++) ...[
-                    if (row > 0) SizedBox(height: widget.spacing),
+                    if (row > 0) SizedBox(height: _layout.rowSpacing),
                     Center(
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -235,10 +258,13 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
 
   Widget _buildBubble(int optionIndex) {
     final bubbleColor = widget.colorForOption(optionIndex);
+    final scale = _layout.scale;
+    final height = _layout.elementHeight;
+    final width = widget.itemWidths[optionIndex] * scale;
 
     return SizedBox(
-      width: widget.elementSize,
-      height: widget.elementSize,
+      width: width,
+      height: height,
       child: Builder(
         builder: (bubbleContext) {
           final errorColor = Theme.of(bubbleContext).colorScheme.error;
@@ -253,8 +279,10 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
               builder: (_, flash) => FallingOptionBubble(
                 text: widget.textForOption(optionIndex),
                 color: Color.lerp(bubbleColor, errorColor, flash)!,
-                size: widget.elementSize,
-                fontSizeFactor: widget.uiConfig.bubbleFontSizeFactor,
+                size: height,
+                width: width,
+                // Шрифт стискається разом із бульбашкою.
+                fontSizeFactor: widget.uiConfig.bubbleFontSizeFactor * scale,
                 onTap: () {
                   // Унизу та під час паузи блок не реагує на натискання.
                   if (!widget.running ||
@@ -275,7 +303,7 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
                       renderObject.localToGlobal(Offset.zero) &
                       renderObject.size;
 
-                  // У політру йде початковий колір, а не підфарбований.
+                  // У палітру йде початковий колір, а не підфарбований.
                   widget.onOptionTapped(optionIndex, sourceRect, bubbleColor);
                 },
               ),

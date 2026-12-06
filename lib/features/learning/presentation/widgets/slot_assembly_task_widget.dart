@@ -68,6 +68,10 @@ class _SlotAssemblyTaskWidgetState<TOption>
   final Set<int> _flyingOptionIndices = {};
   final Set<int> _temporarilyHiddenFallingOptions = {};
 
+  /// Розмір області падіння (до масштабування FittedBox).
+  static const double _fallingAreaWidth = 280;
+  static const double _fallingAreaHeight = 360;
+
   bool _isFlying = false;
 
   TOption? _activeAudioOption;
@@ -108,6 +112,12 @@ class _SlotAssemblyTaskWidgetState<TOption>
     final options = widget.task.options;
     final expands = config.bubbleExpandsHorizontally;
 
+    // У режимі падіння бульбашка не ширша за область падіння.
+    final maxWidth =
+        _fallingElementsEnabled && config.bubbleMaxWidth > _fallingAreaWidth
+        ? _fallingAreaWidth
+        : config.bubbleMaxWidth;
+
     final scale = expands ? MediaQuery.textScalerOf(context).scale(1) : 1.0;
     final key = (widget.task, scale);
 
@@ -118,7 +128,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
                 for (final option in options) _displayText(option),
               ], config.bubbleFontSizeFactor),
               height: _bubbleSize,
-              maxWidth: config.bubbleMaxWidth,
+              maxWidth: maxWidth,
               uniform:
                   config.bubbleWidthMode == SlotAssemblyBubbleWidthMode.uniform,
             )
@@ -625,6 +635,10 @@ class _SlotAssemblyTaskWidgetState<TOption>
   Widget _buildFallingArea() {
     return FallingOptionsArea(
       optionIndices: [for (var i = 0; i < widget.task.options.length; i++) i],
+      itemWidths: _bubbleWidths,
+      maxBubbleWidth: widget.task.uiConfig.bubbleMaxWidth,
+      width: _fallingAreaWidth,
+      height: _fallingAreaHeight,
       textForOption: (index) => _displayText(widget.task.options[index]),
       colorForOption: _bubbleColorPalette.colorFor,
       shakeCountForOption: (index) => _shakeCounts[index] ?? 0,
