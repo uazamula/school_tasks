@@ -196,14 +196,8 @@ final List<TaskData> _slotAssemblyWord = [
       ),
     ),
     correctAnswers: [
-      TextContent(
-        'РИzbzbzbzbzb',
-        audio: AudioContent.fixed('${_path}uk_ry.mp3'),
-      ),
-      TextContent(
-        'БАFbdbbzdbzadgbgdgdabdbzdf',
-        audio: AudioContent.fixed('${_path}uk_ryba.mp3'),
-      ),
+      TextContent('РИ', audio: AudioContent.fixed('${_path}uk_ry.mp3')),
+      TextContent('БА', audio: AudioContent.fixed('${_path}uk_ryba.mp3')),
     ],
     wrongAnswers: [],
     wrongAnswerCount: 0,
@@ -211,10 +205,13 @@ final List<TaskData> _slotAssemblyWord = [
     uiConfig: SlotAssemblyUiConfig(
       bubbleExpandsHorizontally: true,
       bubbleWidthMode: SlotAssemblyBubbleWidthMode.uniform,
+      emptySlotText: '*',
+      slotWidthMode: SlotWidthMode.growing,
+      // showSlotHints: true
     ),
 
     interactionMode: PressForSlotInteractionMode(
-      fallingElementsEnabled: true,
+      fallingElementsEnabled: false,
       flightAnimationEnabled: true,
     ),
   ),

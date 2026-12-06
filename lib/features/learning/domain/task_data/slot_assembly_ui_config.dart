@@ -7,10 +7,26 @@ enum SlotAssemblyBubbleWidthMode {
   uniform,
 }
 
+/// Як визначається ширина слотів.
+enum SlotWidthMode {
+  /// Усі слоти однакові: за середньою довжиною правильних відповідей
+  /// (не менше двох символів). Ширина не змінюється під час гри.
+  average,
+
+  /// Кожен слот за своєю правильною відповіддю. Це підказка про довжину.
+  perCorrectAnswer,
+
+  /// Початкова ширина як в average,
+  /// заповнений слот підлаштовується під ширину свого тексту
+  growing,
+}
+
 class SlotAssemblyUiConfig {
   const SlotAssemblyUiConfig({
     this.bubbleFontSizeFactor = 1.5,
     this.slotWidthPerCharacter = 26.0,
+    this.slotWidthMode = SlotWidthMode.perCorrectAnswer,
+    this.emptySlotText = '',
     this.bubbleHeight = 60.0,
     this.slotHeight = 56.0,
     this.bubbleExpandsHorizontally = false,
@@ -25,6 +41,14 @@ class SlotAssemblyUiConfig {
   /// Ширина слота на один ефективний символ.
   /// Підрядкові цифри враховуються як 0.5 символу.
   final double slotWidthPerCharacter;
+
+  /// Як визначається ширина слотів. Слот ніколи не ширший за доступну
+  /// ширину: довший вміст стискається в один рядок.
+  final SlotWidthMode slotWidthMode;
+
+  /// Що показано в порожньому слоті (наприклад, «?» або «*»), блідим
+  /// кольором. Підказка ([showSlotHints]) має пріоритет.
+  final String emptySlotText;
 
   /// Висота круглої бульбашки.
   final double bubbleHeight;

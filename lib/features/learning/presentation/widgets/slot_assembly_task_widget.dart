@@ -4,7 +4,6 @@ import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
 import 'package:school_tasks/features/learning/domain/tasks/slot_assembly_task.dart';
@@ -14,6 +13,7 @@ import 'package:school_tasks/features/learning/presentation/widgets/slot_assembl
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_options_area.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_audio.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_content.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_flight_animation.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_geometry.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_options.dart';
@@ -23,8 +23,6 @@ import 'package:school_tasks/features/learning/presentation/widgets/task_audio_w
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 
 import 'slot_assembly/shake_on_trigger.dart';
-
-const nothing = '  ';
 
 class SlotAssemblyTaskWidget<TOption> extends StatefulWidget {
   const SlotAssemblyTaskWidget({
@@ -238,7 +236,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
                 _buildFallingArea(),
                 _buildAudioControllerHosts(),
                 const SizedBox(height: AppSpacing.md),
-                _buildSlots(),
+                _buildSlots(maxWidth: _fallingAreaWidth),
               ],
             )
           : SizedBox.expand(
@@ -249,9 +247,15 @@ class _SlotAssemblyTaskWidgetState<TOption>
                   const Spacer(),
                   Align(
                     alignment: Alignment.bottomCenter,
-                    child: UnconstrainedBox(
-                      constrainedAxis: Axis.vertical,
-                      child: _buildSlots(),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => UnconstrainedBox(
+                        constrainedAxis: Axis.vertical,
+                        child: _buildSlots(
+                          maxWidth: constraints.hasBoundedWidth
+                              ? constraints.maxWidth
+                              : null,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -408,27 +412,21 @@ class _SlotAssemblyTaskWidgetState<TOption>
     widget.onTaskAnswered(result);
   }
 
-  Widget _buildSlots() {
+  Widget _buildSlots({double? maxWidth}) {
     return SlotAssemblySlots(
       slotKeys: _slotKeys,
       uiConfig: widget.task.uiConfig,
-      slots: [
+      contents: [
         for (final optionIndex in _state.slotOptionIndices)
-          optionIndex == null
-              ? nothing
-              : _displayText(widget.task.options[optionIndex]),
+          optionIndex == null ? null : widget.task.options[optionIndex],
       ],
+      correctAnswers: widget.task.correctAnswers,
       dragEnabled: _isDragInteraction && !_isAnswered && !_isFinishing,
-      occupiedSlots: [
-        for (final optionIndex in _state.slotOptionIndices) optionIndex != null,
-      ],
       onOptionDropped: _onOptionDropped,
       showHints: _showSlotHints,
       flashSlots: _flashSlots,
       flashToken: _flashToken,
-      hints: [
-        for (final answer in widget.task.correctAnswers) _displayText(answer),
-      ],
+      maxWidth: maxWidth,
     );
   }
 
@@ -448,17 +446,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
     );
   }
 
-  String _displayText(Object? value) {
-    if (value is TextContent) {
-      return value.text;
-    }
-
-    if (value is EmojiContent) {
-      return value.emoji;
-    }
-
-    return value.toString();
-  }
+  String _displayText(Object? value) => SlotAssemblyContent.text(value);
 
   bool get _interactionLocked => _isAnswered || _isFinishing;
 

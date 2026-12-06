@@ -2,23 +2,38 @@ import 'package:flutter/material.dart';
 
 import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_content.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_flash.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly_task_widget.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_widths.dart';
 
 class SlotAssemblySlots extends StatelessWidget {
   const SlotAssemblySlots({
     super.key,
-    required this.slots,
+    required this.contents,
+    required this.correctAnswers,
     required this.slotKeys,
-    this.dragEnabled = false,
-    this.occupiedSlots = const [],
-    this.onOptionDropped,
     required this.uiConfig,
-    this.hints = const [],
+    this.dragEnabled = false,
+    this.onOptionDropped,
     this.showHints = false,
     this.flashSlots = const {},
     this.flashToken = 0,
+    this.maxWidth,
   });
+
+  /// Поточний вміст слотів (null — слот порожній).
+  final List<Object?> contents;
+
+  /// Правильний вміст кожного слота: підказка і база для ширини.
+  final List<Object?> correctAnswers;
+
+  final List<GlobalKey> slotKeys;
+  final SlotAssemblyUiConfig uiConfig;
+  final bool dragEnabled;
+  final void Function(int optionIndex, int slotIndex)? onOptionDropped;
+
+  /// Чи показувати підказки блідим кольором у порожніх слотах.
+  final bool showHints;
 
   /// Слоти, що блимають червоним на зміну [flashToken] (хибна спроба).
   final Set<int> flashSlots;
@@ -26,28 +41,16 @@ class SlotAssemblySlots extends StatelessWidget {
   /// Зміна значення запускає блимання слотів з [flashSlots].
   final int flashToken;
 
-  /// Поточний вміст слотів ([nothing] для порожнього).
-  final List<String> slots;
-  final List<GlobalKey> slotKeys;
-  final bool dragEnabled;
-  final List<bool> occupiedSlots;
-  final void Function(int optionIndex, int slotIndex)? onOptionDropped;
-  final SlotAssemblyUiConfig uiConfig;
+  /// Найбільша ширина слота й рядка слотів. null — без обмеження.
+  final double? maxWidth;
 
-  /// Правильний елемент для кожного слота (для підказки).
-  final List<String> hints;
-
-  /// Чи показувати підказки блідим кольором у порожніх слотах.
-  final bool showHints;
-
-  /// Кольори тексту слота: яскравий (доставлено) і блідий (підказка).
   static const double _hintAlpha = 0.22;
+  static const double _fontSize = 38;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final errorColor = colorScheme.error;
 
     final slotColor = Color.alphaBlend(
       theme.brightness == Brightness.light
@@ -59,37 +62,59 @@ class SlotAssemblySlots extends StatelessWidget {
     final brightColor =
         theme.textTheme.titleLarge?.color ?? colorScheme.onSurface;
     final paleColor = colorScheme.onSurface.withValues(alpha: _hintAlpha);
+    final errorColor = colorScheme.error;
 
-    return Wrap(
+    final measureStyle = (theme.textTheme.titleLarge ?? const TextStyle())
+        .copyWith(fontSize: _fontSize);
+
+    final isGrowing = uiConfig.slotWidthMode == SlotWidthMode.growing;
+
+    final widths = SlotWidths.compute(
+      correctWeights: [
+        for (final answer in correctAnswers) SlotAssemblyContent.weight(answer),
+      ],
+      // Вимірювання потрібне лише для growing.
+      shownTextWidths: [
+        for (var i = 0; i < contents.length; i++)
+          if (!isGrowing)
+            null
+          else if (contents[i] != null)
+            _measure(context, contents[i], measureStyle)
+          else if (showHints)
+            _measure(context, correctAnswers[i], measureStyle)
+          else
+            null,
+      ],
+      mode: uiConfig.slotWidthMode,
+      widthPerChar: uiConfig.slotWidthPerCharacter,
+      maxWidth: maxWidth,
+    );
+    final wrap = Wrap(
       alignment: WrapAlignment.center,
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,
       children: [
-        for (var i = 0; i < slots.length; i++)
+        for (var i = 0; i < contents.length; i++)
           DragTarget<int>(
             onWillAcceptWithDetails: (details) {
-              return dragEnabled &&
-                  i < occupiedSlots.length &&
-                  !occupiedSlots[i];
+              return dragEnabled && contents[i] == null;
             },
             onAcceptWithDetails: (details) {
               onOptionDropped?.call(details.data, i);
             },
             builder: (context, candidateData, rejectedData) {
-              final isOccupied = i < occupiedSlots.length && occupiedSlots[i];
-              final hint = showHints && i < hints.length ? hints[i] : null;
+              final isOccupied = contents[i] != null;
 
               // Підказка і доставлений елемент однакові за змістом,
               // тому відрізняються лише кольором — він плавно змінюється.
-              final shownText = isOccupied ? slots[i] : (hint ?? slots[i]);
-              // З підказками розмір слота береться за правильним елементом,
-              // щоб слот не «стрибав» після доставки.
-              final sizingText = hint ?? slots[i];
+              final Object? shown = isOccupied
+                  ? contents[i]
+                  : (showHints ? correctAnswers[i] : uiConfig.emptySlotText);
 
               final textStyle =
                   (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
-                    fontSize: 38,
-                    color: isOccupied || hint == null ? brightColor : paleColor,
+                    fontSize: _fontSize,
+                    color: isOccupied ? brightColor : paleColor,
                   );
 
               return SlotFlash(
@@ -98,17 +123,11 @@ class SlotAssemblySlots extends StatelessWidget {
                 builder: (_, flash) {
                   return Container(
                     key: slotKeys[i],
-                    constraints: BoxConstraints(
-                      minWidth:
-                          uiConfig.slotWidthPerCharacter *
-                          (sizingText != nothing
-                              ? effectiveTextLength(sizingText)
-                              : 2.0),
-                      minHeight: uiConfig.slotHeight,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 0,
-                      vertical: 0,
+                    // Ширина й висота точні: слоти однакової висоти не
+                    // зсуваються по вертикалі, а Wrap їх не розтягує.
+                    constraints: BoxConstraints.tightFor(
+                      width: widths[i],
+                      height: uiConfig.slotHeight,
                     ),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
@@ -116,10 +135,13 @@ class SlotAssemblySlots extends StatelessWidget {
                       color: Color.lerp(slotColor, errorColor, flash * 0.6),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: AnimatedDefaultTextStyle(
-                      style: textStyle,
-                      duration: const Duration(milliseconds: 200),
-                      child: Text(shownText),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: AnimatedDefaultTextStyle(
+                        style: textStyle,
+                        duration: const Duration(milliseconds: 200),
+                        child: SlotAssemblyContent.build(shown),
+                      ),
                     ),
                   );
                 },
@@ -128,12 +150,31 @@ class SlotAssemblySlots extends StatelessWidget {
           ),
       ],
     );
+
+    final limit = maxWidth;
+
+    // Обмеження ширини змушує Wrap переносити слоти, навіть коли батько
+    // (FittedBox, UnconstrainedBox) не обмежує ширину.
+    return limit == null
+        ? wrap
+        : ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: limit),
+            child: wrap,
+          );
   }
 
-  double effectiveTextLength(String text) {
-    return text.runes.fold<double>(0, (length, rune) {
-      final isSubscriptDigit = rune >= 0x2080 && rune <= 0x2089;
-      return length + (isSubscriptDigit ? 0.5 : 1.0);
-    });
+  /// Ширина тексту вмісту в пікселях тим самим стилем, що й у слоті.
+  static double _measure(BuildContext context, Object? value, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: SlotAssemblyContent.text(value), style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+
+    final width = painter.width;
+    painter.dispose();
+
+    return width;
   }
 }

@@ -99,8 +99,9 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
   /// Час гри: росте лише поки [FallingOptionsArea.running].
   Duration _clock = Duration.zero;
 
-  /// Відстань від верху області до верху блока.
-  double _top = 0;
+  /// Відстань від верху області до верху блока. Окремий notifier: рух
+  /// зсуває шар, а не перебудовує весь віджет.
+  final ValueNotifier<double> _top = ValueNotifier(0);
 
   /// Блок торкнувся краю й стоїть, поки батько не перезапустить падіння.
   bool _edgeReached = false;
@@ -148,6 +149,7 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
   @override
   void dispose() {
     _ticker.dispose();
+    _top.dispose();
     super.dispose();
   }
 
@@ -175,10 +177,8 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
     if (restartAt != null) {
       if (_clock < restartAt) return;
 
-      setState(() {
-        _restartAt = null;
-        _top = 0;
-      });
+      _restartAt = null;
+      _top.value = 0;
       return;
     }
 
@@ -196,19 +196,17 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
       hiddenIndices: widget.hiddenOptionIndices,
     );
 
-    final top = _top + velocity * delta.inMicroseconds / 1e6;
+    final top = _top.value + velocity * delta.inMicroseconds / 1e6;
 
     if (top >= edgeTop) {
-      setState(() {
-        _top = edgeTop;
-        _edgeReached = true;
-      });
+      _top.value = edgeTop;
+      _edgeReached = true;
 
       widget.onReachedEdge();
       return;
     }
 
-    setState(() => _top = top);
+    _top.value = top;
   }
 
   @override
@@ -222,32 +220,42 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
         child: Stack(
           children: [
             Positioned(
-              top: _top,
+              top: 0,
               left: 0,
               right: 0,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var row = 0; row < rows.length; row++) ...[
-                    if (row > 0) SizedBox(height: _layout.rowSpacing),
-                    Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (
-                            var column = 0;
-                            column < rows[row].length;
-                            column++
-                          ) ...[
-                            if (column > 0) SizedBox(width: widget.spacing),
-                            _buildBubble(rows[row][column]),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
+              child: AnimatedBuilder(
+                animation: _top,
+                // Блок у власному шарі: зсувається як готова текстура.
+                child: RepaintBoundary(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var row = 0; row < rows.length; row++) ...[
+                        if (row > 0) SizedBox(height: _layout.rowSpacing),
+                        Center(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (
+                                var column = 0;
+                                column < rows[row].length;
+                                column++
+                              ) ...[
+                                if (column > 0) SizedBox(width: widget.spacing),
+                                _buildBubble(rows[row][column]),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                builder: (context, child) => Transform.translate(
+                  offset: Offset(0, _top.value),
+                  child: child,
+                ),
               ),
             ),
           ],
