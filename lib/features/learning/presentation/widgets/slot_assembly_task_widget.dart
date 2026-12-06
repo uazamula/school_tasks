@@ -19,6 +19,8 @@ import 'package:school_tasks/features/learning/presentation/widgets/slot_assembl
 import 'package:school_tasks/features/learning/presentation/widgets/task_audio_widget.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 
+import 'slot_assembly/shake_on_trigger.dart';
+
 const nothing = '  ';
 
 class SlotAssemblyTaskWidget<TOption> extends StatefulWidget {
@@ -84,6 +86,13 @@ class _SlotAssemblyTaskWidgetState<TOption>
 
   /// Блок досяг краю під час польоту: після польоту — новий запуск без штрафу.
   bool _edgeDuringFlight = false;
+
+  /// Лічильники хибних спроб за індексом варіанта: зміна запускає тряску.
+  final Map<int, int> _shakeCounts = {};
+
+  /// Слоти, що блимають червоним, і лічильник, який перезапускає блимання.
+  Set<int> _flashSlots = const {};
+  int _flashToken = 0;
 
   FallingEdgeBehavior get _edgeBehavior =>
       _pressMode?.edgeBehavior ?? FallingEdgeBehavior.failAndRestart;
@@ -222,6 +231,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
     _activeAudioOption = null;
     _temporarilyHiddenFallingOptions.clear();
     _edgeDuringFlight = false;
+    _flashSlots = const {};
   }
 
   /// Обробляє вибір варіанта в режимі натискання.
@@ -240,7 +250,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
     final targetSlot = _state.findTargetSlot(optionIndex);
 
     if (targetSlot == null) {
-      _recordIncorrectAttempt(nextEmptySlot);
+      _recordIncorrectAttempt(nextEmptySlot, optionIndex: optionIndex);
       return;
     }
 
@@ -248,10 +258,26 @@ class _SlotAssemblyTaskWidgetState<TOption>
   }
 
   /// Реєструє неправильну спробу для слота; true — ліміт помилок вичерпано.
-  bool _recordIncorrectAttempt(int slotIndex) {
+  ///
+  /// [optionIndex] — бульбашка, що трясеться; [flashSlots] — слоти, що
+  /// блимають (за замовчуванням за [_slotsToFlash]).
+  bool _recordIncorrectAttempt(
+    int slotIndex, {
+    int? optionIndex,
+    Set<int>? flashSlots,
+  }) {
     if (_isAnswered || _isFinishing) return true;
 
-    setState(() => _state.recordIncorrectAttempt(slotIndex));
+    setState(() {
+      _state.recordIncorrectAttempt(slotIndex);
+
+      if (optionIndex != null) {
+        _shakeCounts[optionIndex] = (_shakeCounts[optionIndex] ?? 0) + 1;
+      }
+
+      _flashSlots = flashSlots ?? _slotsToFlash();
+      _flashToken++;
+    });
 
     final limitReached = widget.onIncorrectAttempt();
 
@@ -290,7 +316,11 @@ class _SlotAssemblyTaskWidgetState<TOption>
       case DropOutcome.ignored:
         return;
       case DropOutcome.incorrect:
-        _recordIncorrectAttempt(targetSlot);
+        _recordIncorrectAttempt(
+          targetSlot,
+          optionIndex: optionIndex,
+          flashSlots: {targetSlot},
+        );
         return;
       case DropOutcome.correct:
         _playOptionAudio(optionIndex);
@@ -348,6 +378,8 @@ class _SlotAssemblyTaskWidgetState<TOption>
       ],
       onOptionDropped: _onOptionDropped,
       showHints: _showSlotHints,
+      flashSlots: _flashSlots,
+      flashToken: _flashToken,
       hints: [
         for (final answer in widget.task.correctAnswers) _displayText(answer),
       ],
@@ -382,10 +414,14 @@ class _SlotAssemblyTaskWidgetState<TOption>
     int index, {
     VoidCallback? onPointerDown,
     VoidCallback? onTap,
+    double flash = 0,
   }) {
+    final baseColor = _bubbleColorPalette.colorFor(index);
+    final errorColor = Theme.of(context).colorScheme.error;
+
     return FallingOptionBubble(
       text: _displayText(widget.task.options[index]),
-      color: _bubbleColorPalette.colorFor(index),
+      color: Color.lerp(baseColor, errorColor, flash)!,
       size: _bubbleSize,
       fontSizeFactor: widget.task.uiConfig.bubbleFontSizeFactor,
       onPointerDown: onPointerDown,
@@ -393,7 +429,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
     );
   }
 
-  Widget _buildDraggable(int index) {
+  Widget _buildDraggable(int index, {double flash = 0}) {
     return Draggable<int>(
       data: index,
       maxSimultaneousDrags: _interactionLocked ? 0 : 1,
@@ -407,6 +443,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
       childWhenDragging: SizedBox(width: _bubbleSize, height: _bubbleSize),
       child: _buildBubble(
         index,
+        flash: flash,
         onPointerDown: _interactionLocked ? null : () => _audio.toggle(index),
       ),
     );
@@ -416,18 +453,22 @@ class _SlotAssemblyTaskWidgetState<TOption>
     final option = widget.task.options[index];
     final audio = SlotAssemblyAudio.audioFor(option);
 
-    final child = _isDragInteraction
-        ? _buildDraggable(index)
-        : _buildBubble(
-            index,
-            onTap: _isAnswered
-                ? null
-                : () {
-                    if (_isPressInteraction) {
-                      unawaited(_onStaticOptionTapped(index));
-                    }
-                  },
-          );
+    final child = ShakeOnTrigger(
+      trigger: _shakeCounts[index] ?? 0,
+      builder: (_, flash) => _isDragInteraction
+          ? _buildDraggable(index, flash: flash)
+          : _buildBubble(
+              index,
+              flash: flash,
+              onTap: _isAnswered
+                  ? null
+                  : () {
+                      if (_isPressInteraction) {
+                        unawaited(_onStaticOptionTapped(index));
+                      }
+                    },
+            ),
+    );
 
     if (audio == null) return child;
 
@@ -459,13 +500,19 @@ class _SlotAssemblyTaskWidgetState<TOption>
       return;
     }
 
+    final targetSlot = _state.findTargetSlot(optionIndex);
+
+    if (targetSlot == null) {
+      // Хибний варіант не ховаємо: бульбашка трясеться на місці.
+      _onOptionSelected(optionIndex);
+      return;
+    }
+
     setState(() {
       _temporarilyHiddenFallingOptions.add(optionIndex);
     });
 
-    final targetSlot = _state.findTargetSlot(optionIndex);
-
-    if (targetSlot != null && _flightAnimationEnabled) {
+    if (_flightAnimationEnabled) {
       // Навіть якщо анімація не відбулася, правильну відповідь не втрачаємо.
       await _animateOptionToSlot(
         optionIndex: optionIndex,
@@ -477,7 +524,6 @@ class _SlotAssemblyTaskWidgetState<TOption>
       if (!mounted || _isAnswered || _isFinishing) return;
     }
 
-    // Правильний варіант заповнює слот, неправильний реєструє спробу.
     _onOptionSelected(optionIndex);
 
     if (!mounted) return;
@@ -535,6 +581,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
       optionIndices: [for (var i = 0; i < widget.task.options.length; i++) i],
       textForOption: (index) => _displayText(widget.task.options[index]),
       colorForOption: _bubbleColorPalette.colorFor,
+      shakeCountForOption: (index) => _shakeCounts[index] ?? 0,
       uiConfig: widget.task.uiConfig,
       elementSize: _bubbleSize,
       hiddenOptionIndices: {
@@ -687,5 +734,22 @@ class _SlotAssemblyTaskWidgetState<TOption>
     }
     // Фіксуємо відповідь лише після завершення польоту.
     _onOptionSelected(optionIndex, playAudio: false);
+  }
+
+  /// Слоти, що блимають після хибної спроби без конкретного слота
+  /// (натискання, край): у послідовному режимі лише наступний порожній,
+  /// інакше всі порожні.
+  Set<int> _slotsToFlash() {
+    final next = _state.nextEmptySlot;
+    if (next == null) return const {};
+
+    if (_interaction.requiresSequentialSelection) return {next};
+
+    final slots = _state.slotOptionIndices;
+
+    return {
+      for (var i = 0; i < slots.length; i++)
+        if (slots[i] == null) i,
+    };
   }
 }

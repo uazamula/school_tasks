@@ -127,12 +127,12 @@ final sMatchingTDGenerator3 = SyllableMatchingTaskDataGenerator(
 );
 // Бачимо турецьке слово й чуємо його, складаємо українське:
 final slotAtdGenerator1 = SlotAssemblyTaskDataGenerator(
-  bank: ukWordBank,
+  bank: ukEnTrWordBank,
   taskCount: 1,
   wrongAnswerCount: 2,
-  filter: WordFilter(wordLength: IntRange(min: 9, max: 12)),
+  filter: WordFilter(wordLength: IntRange(min: 6, max: 8)),
   language: Language.uk,
-  targetLanguage: Language.uk,
+  targetLanguage: Language.tr,
   targetType: SlotAssemblyTargetType.wordWithAudio,
   syllableAudio: syllableAudioUk,
   printDiagnostics: false,
@@ -151,6 +151,7 @@ final slotAtdGenerator2 = SlotAssemblyTaskDataGenerator(
   targetAudioLanguage: Language.tr,
   targetType: SlotAssemblyTargetType.wordWithAudio,
   syllableAudio: syllableAudioUk,
+  interactionMode: DragToSlotInteractionMode(dragScale: 1.3),
 );
 
 //Бачимо українське слово, а чуємо і складаємо турецьке:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_flash.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly_task_widget.dart';
 
 class SlotAssemblySlots extends StatelessWidget {
@@ -15,7 +16,15 @@ class SlotAssemblySlots extends StatelessWidget {
     required this.uiConfig,
     this.hints = const [],
     this.showHints = false,
+    this.flashSlots = const {},
+    this.flashToken = 0,
   });
+
+  /// Слоти, що блимають червоним на зміну [flashToken] (хибна спроба).
+  final Set<int> flashSlots;
+
+  /// Зміна значення запускає блимання слотів з [flashSlots].
+  final int flashToken;
 
   /// Поточний вміст слотів ([nothing] для порожнього).
   final List<String> slots;
@@ -38,6 +47,7 @@ class SlotAssemblySlots extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final errorColor = colorScheme.error;
 
     final slotColor = Color.alphaBlend(
       theme.brightness == Brightness.light
@@ -82,27 +92,37 @@ class SlotAssemblySlots extends StatelessWidget {
                     color: isOccupied || hint == null ? brightColor : paleColor,
                   );
 
-              return Container(
-                key: slotKeys[i],
-                constraints: BoxConstraints(
-                  minWidth:
-                      uiConfig.slotWidthPerCharacter *
-                      (sizingText != nothing
-                          ? effectiveTextLength(sizingText)
-                          : 2.0),
-                  minHeight: uiConfig.slotHeight,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: slotColor,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: AnimatedDefaultTextStyle(
-                  style: textStyle,
-                  duration: const Duration(milliseconds: 200),
-                  child: Text(shownText),
-                ),
+              return SlotFlash(
+                token: flashToken,
+                active: flashSlots.contains(i),
+                builder: (_, flash) {
+                  return Container(
+                    key: slotKeys[i],
+                    constraints: BoxConstraints(
+                      minWidth:
+                          uiConfig.slotWidthPerCharacter *
+                          (sizingText != nothing
+                              ? effectiveTextLength(sizingText)
+                              : 2.0),
+                      minHeight: uiConfig.slotHeight,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 0,
+                      vertical: 0,
+                    ),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      // Спалах не повністю червоний, щоб текст лишався читабельним.
+                      color: Color.lerp(slotColor, errorColor, flash * 0.6),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: AnimatedDefaultTextStyle(
+                      style: textStyle,
+                      duration: const Duration(milliseconds: 200),
+                      child: Text(shownText),
+                    ),
+                  );
+                },
               );
             },
           ),

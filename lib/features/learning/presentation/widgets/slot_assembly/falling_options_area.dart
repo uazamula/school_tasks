@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_block_layout.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/shake_on_trigger.dart';
 
 /// Область, у якій блок бульбашок падає як ціле.
 ///
@@ -17,6 +18,7 @@ class FallingOptionsArea extends StatefulWidget {
     required this.optionIndices,
     required this.textForOption,
     required this.colorForOption,
+    required this.shakeCountForOption,
     required this.hiddenOptionIndices,
     required this.running,
     required this.runId,
@@ -34,6 +36,9 @@ class FallingOptionsArea extends StatefulWidget {
   final List<int> optionIndices;
   final String Function(int optionIndex) textForOption;
   final Color Function(int optionIndex) colorForOption;
+
+  /// Лічильник хибних спроб варіанта: зміна запускає тряску.
+  final int Function(int optionIndex) shakeCountForOption;
 
   /// Використані та тимчасово сховані варіанти (місце зберігається).
   final Set<int> hiddenOptionIndices;
@@ -236,37 +241,44 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
       height: widget.elementSize,
       child: Builder(
         builder: (bubbleContext) {
+          final errorColor = Theme.of(bubbleContext).colorScheme.error;
+
           return Visibility(
             visible: !widget.hiddenOptionIndices.contains(optionIndex),
             maintainSize: true,
             maintainAnimation: true,
             maintainState: true,
-            child: FallingOptionBubble(
-              text: widget.textForOption(optionIndex),
-              color: bubbleColor,
-              size: widget.elementSize,
-              fontSizeFactor: widget.uiConfig.bubbleFontSizeFactor,
-              onTap: () {
-                // Унизу та під час паузи блок не реагує на натискання.
-                if (!widget.running ||
-                    !_isFalling ||
-                    widget.hiddenOptionIndices.contains(optionIndex)) {
-                  return;
-                }
+            child: ShakeOnTrigger(
+              trigger: widget.shakeCountForOption(optionIndex),
+              builder: (_, flash) => FallingOptionBubble(
+                text: widget.textForOption(optionIndex),
+                color: Color.lerp(bubbleColor, errorColor, flash)!,
+                size: widget.elementSize,
+                fontSizeFactor: widget.uiConfig.bubbleFontSizeFactor,
+                onTap: () {
+                  // Унизу та під час паузи блок не реагує на натискання.
+                  if (!widget.running ||
+                      !_isFalling ||
+                      widget.hiddenOptionIndices.contains(optionIndex)) {
+                    return;
+                  }
 
-                final renderObject = bubbleContext.findRenderObject();
+                  final renderObject = bubbleContext.findRenderObject();
 
-                if (renderObject is! RenderBox ||
-                    !renderObject.hasSize ||
-                    !renderObject.attached) {
-                  return;
-                }
+                  if (renderObject is! RenderBox ||
+                      !renderObject.hasSize ||
+                      !renderObject.attached) {
+                    return;
+                  }
 
-                final sourceRect =
-                    renderObject.localToGlobal(Offset.zero) & renderObject.size;
+                  final sourceRect =
+                      renderObject.localToGlobal(Offset.zero) &
+                      renderObject.size;
 
-                widget.onOptionTapped(optionIndex, sourceRect, bubbleColor);
-              },
+                  // У політру йде початковий колір, а не підфарбований.
+                  widget.onOptionTapped(optionIndex, sourceRect, bubbleColor);
+                },
+              ),
             ),
           );
         },
