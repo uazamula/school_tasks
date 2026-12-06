@@ -89,12 +89,13 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/images/tasks/
     - assets/images/
-    - assets/audio/
-    - assets/audio/pronunciation/
     - assets/images/flags/
+    - assets/images/svgs/
+    - assets/images/tasks/
+    - assets/audio/
     - assets/audio/help/
+    - assets/audio/pronunciation/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
