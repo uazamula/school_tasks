@@ -4,13 +4,14 @@ import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_as
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/progress_reporting_task.dart';
+import 'package:school_tasks/features/learning/domain/tasks/real_time_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
 import 'package:school_tasks/features/learning/domain/tasks/solutions/solution_evaluator.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
 
 class SlotAssemblyTask<TOption>
     extends LearningTask<List<TOption>, List<TOption>>
-    with ProgressReportingTask {
+    with ProgressReportingTask, RealTimeTask {
   SlotAssemblyTask({
     required super.prompt,
     required List<TOption> correctAnswers,
@@ -55,6 +56,15 @@ class SlotAssemblyTask<TOption>
       solution: solution,
     );
   }
+
+  /// Реальний час лише з падаючими елементами.
+  @override
+  bool get isRealTime =>
+      switch ((interaction as SlotAssemblyInteraction).mode) {
+        PressForSlotInteractionMode(:final fallingElementsEnabled) =>
+          fallingElementsEnabled,
+        DragToSlotInteractionMode() => false,
+      };
 }
 
 class SlotAssemblySolutionEvaluator<TOption>

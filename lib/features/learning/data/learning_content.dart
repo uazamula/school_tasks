@@ -47,6 +47,11 @@ abstract final class LearningContent {
               titleKey: 'Keyboard Games 🇬🇧',
               type: LearningNodeType.topic,
             ),
+            LearningNode(
+              id: 'keyboard_words_uk',
+              titleKey: 'Type words',
+              type: LearningNodeType.topic,
+            ),
           ],
         ),
         LearningNode(
@@ -267,6 +272,7 @@ abstract final class LearningContent {
     'keyboard_letters_tr': TopicKeyboardLanguages.topicTr,
     'keyboard_letters_en': TopicKeyboardLanguages.topicEn,
     'memory_endless_en': MemoryEndlessEn.topic,
+    'keyboard_words_uk': TopicTypeWords.topic,
   };
 
   static Topic getTopic(String topicId) {

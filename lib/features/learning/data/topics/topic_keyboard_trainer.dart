@@ -9,6 +9,7 @@ import 'package:school_tasks/features/learning/domain/interaction_layout.dart';
 import 'package:school_tasks/features/learning/domain/prompt_layout.dart';
 import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/falling_letters_task_data.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_word_task_data.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
 import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
@@ -156,4 +157,35 @@ abstract final class TopicKeyboardLanguages {
       dashboard: DashboardConfig(showRemainingAttempts: true),
     );
   }
+}
+
+final FallingWordsTaskData _wordsData = FallingWordsTaskData(
+  prompt: const TaskPrompt(content: [TextContent('Набирай слова, що падають')]),
+  words: const ['кіт', 'собака', 'яблуко', 'добрий день', 'сонце'],
+  count: 5,
+  maxRepeats: 1,
+  language: Language.uk,
+  // config: FallingLettersConfig(speed: 0.5, secondsPerChar: 1)
+);
+
+abstract final class TopicTypeWords {
+  static final Topic topic = Topic(
+    id: 'keyboard_words_uk',
+    taskTypeCounts: {LearningTaskType.slotAssembly: 1},
+    taskOrderMode: TaskOrderMode.deterministic,
+    dataSource: CompositeTaskDataSource([
+      FixedTaskDataSource([_wordsData]),
+    ]),
+
+    help: 'Тестування тренажера клавіатури (слова)',
+
+    evaluation: EvaluationConfig(
+      weights: {EvaluationCriterionType.accuracy: 1},
+    ),
+    layout: TopicLayout.minimalPrompt(),
+    automaticTermination: AutomaticTerminationConfig(failureLimit: 3),
+    progressionMode: TopicProgressionMode.automaticWithFeedback,
+    feedbackDuration: Duration(milliseconds: 1000),
+    dashboard: DashboardConfig(showRemainingAttempts: true),
+  );
 }

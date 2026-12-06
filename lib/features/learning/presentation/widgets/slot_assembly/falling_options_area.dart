@@ -1,184 +1,235 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_block_layout.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
 
+/// Область, у якій блок бульбашок падає як ціле.
+///
+/// Час падіння живе тут (власний тікер), тож пауза — це просто
+/// [running] = false. Коли видимий низ блока торкається краю, блок
+/// зупиняється й викликається [onReachedEdge]. Нове падіння батько
+/// запускає, змінюючи [runId]: блок ще [restartDelay] стоїть унизу,
+/// потім повертається нагору.
 class FallingOptionsArea extends StatefulWidget {
   const FallingOptionsArea({
     super.key,
-    required this.animation,
     required this.optionIndices,
     required this.textForOption,
+    required this.colorForOption,
     required this.hiddenOptionIndices,
-    required this.canStart,
-    required this.onStartFalling,
+    required this.running,
+    required this.runId,
+    required this.fallDuration,
+    required this.restartDelay,
+    required this.onReachedEdge,
     required this.onOptionTapped,
-    required this.colorSeed,
+    required this.uiConfig,
     this.width = 280,
     this.height = 360,
     this.elementSize = 60,
     this.spacing = 8,
-    required this.uiConfig,
   });
 
-  final Animation<double> animation;
   final List<int> optionIndices;
   final String Function(int optionIndex) textForOption;
+  final Color Function(int optionIndex) colorForOption;
+
+  /// Використані та тимчасово сховані варіанти (місце зберігається).
   final Set<int> hiddenOptionIndices;
-  final bool canStart;
-  final VoidCallback onStartFalling;
+
+  /// Поки false, час падіння стоїть, а натискання ігноруються.
+  final bool running;
+
+  /// Зміна значення перезапускає падіння (після [restartDelay]).
+  final int runId;
+
+  /// Тривалість падіння повного блока.
+  final Duration fallDuration;
+
+  /// Скільки блок стоїть унизу перед новим падінням.
+  final Duration restartDelay;
+
+  /// Видимий низ блока торкнувся краю області.
+  final VoidCallback onReachedEdge;
+
   final void Function(int optionIndex, Rect sourceRect, Color color)
   onOptionTapped;
-  final Object colorSeed;
 
+  final SlotAssemblyUiConfig uiConfig;
   final double width;
   final double height;
   final double elementSize;
   final double spacing;
-  final SlotAssemblyUiConfig uiConfig;
 
   @override
   State<FallingOptionsArea> createState() => _FallingOptionsAreaState();
 }
 
-class _FallingOptionsAreaState extends State<FallingOptionsArea> {
-  static const List<Color> _bubbleColors = [
-    Color(0xFF2879C7),
-    Color(0xFF159B88),
-    Color(0xFF8054C7),
-    Color(0xFFD66B35),
-    Color(0xFFC74770),
-    Color(0xFF647D35),
-  ];
+class _FallingOptionsAreaState extends State<FallingOptionsArea>
+    with SingleTickerProviderStateMixin {
+  late final Ticker _ticker;
+  late FallingBlockLayout _layout;
 
-  static const int _maxColumns = 4;
+  Duration _lastTick = Duration.zero;
 
-  final Map<int, Color> _bubbleColorsByOption = {};
+  /// Час гри: росте лише поки [FallingOptionsArea.running].
+  Duration _clock = Duration.zero;
 
-  bool _fallingAreaStarted = false;
+  /// Відстань від верху області до верху блока.
+  double _top = 0;
+
+  /// Блок торкнувся краю й стоїть, поки батько не перезапустить падіння.
+  bool _edgeReached = false;
+
+  /// Момент (за [_clock]), коли блок повернеться нагору; null — не чекаємо.
+  Duration? _restartAt;
+
+  bool get _isFalling => !_edgeReached && _restartAt == null;
 
   @override
   void initState() {
     super.initState();
 
-    if (widget.canStart) {
-      _scheduleFallingStart();
-    }
+    _layout = _createLayout();
+    _ticker = createTicker(_onTick);
+
+    if (widget.running) _ticker.start();
   }
 
   @override
   void didUpdateWidget(covariant FallingOptionsArea oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.colorSeed != widget.colorSeed) {
-      _bubbleColorsByOption.clear();
+    _layout = _createLayout();
+
+    if (widget.runId != oldWidget.runId) {
+      // Новий запуск: блок ще трохи стоїть унизу, потім повертається нагору.
+      _edgeReached = false;
+      _restartAt = _clock + widget.restartDelay;
     }
 
-    if (widget.canStart && !oldWidget.canStart) {
-      _scheduleFallingStart();
-    }
-  }
-
-  void _scheduleFallingStart() {
-    if (_fallingAreaStarted) return;
-
-    _fallingAreaStarted = true;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && widget.canStart) {
-        widget.onStartFalling();
-      } else if (mounted) {
-        // Allow a later update to start the animation when canStart
-        // becomes true.
-        _fallingAreaStarted = false;
+    if (widget.running != oldWidget.running) {
+      if (widget.running) {
+        if (!_ticker.isActive) {
+          // Тікер стартує з нуля, тож відлік різниці теж.
+          _lastTick = Duration.zero;
+          _ticker.start();
+        }
+      } else {
+        _ticker.stop();
       }
-    });
+    }
   }
 
-  Color _bubbleColorFor(int optionIndex) {
-    return _bubbleColorsByOption.putIfAbsent(
-      optionIndex,
-      () => _bubbleColors[math.Random().nextInt(_bubbleColors.length)],
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  FallingBlockLayout _createLayout() => FallingBlockLayout(
+    optionIndices: widget.optionIndices,
+    elementSize: widget.elementSize,
+    spacing: widget.spacing,
+  );
+
+  void _onTick(Duration elapsed) {
+    final delta = elapsed - _lastTick;
+    _lastTick = elapsed;
+
+    if (!widget.running) return;
+
+    _clock += delta;
+
+    final restartAt = _restartAt;
+
+    if (restartAt != null) {
+      if (_clock < restartAt) return;
+
+      setState(() {
+        _restartAt = null;
+        _top = 0;
+      });
+      return;
+    }
+
+    if (_edgeReached) return;
+
+    final velocity = _layout.velocity(
+      areaHeight: widget.height,
+      fallDuration: widget.fallDuration,
     );
+
+    if (velocity <= 0) return;
+
+    final edgeTop = _layout.edgeTop(
+      areaHeight: widget.height,
+      hiddenIndices: widget.hiddenOptionIndices,
+    );
+
+    final top = _top + velocity * delta.inMicroseconds / 1e6;
+
+    if (top >= edgeTop) {
+      setState(() {
+        _top = edgeTop;
+        _edgeReached = true;
+      });
+
+      widget.onReachedEdge();
+      return;
+    }
+
+    setState(() => _top = top);
   }
 
   @override
   Widget build(BuildContext context) {
-    final rows = _buildRows(widget.optionIndices);
-    final rowCount = rows.length;
+    final rows = _layout.rows;
 
-    // Each row uses a fixed set of slots. Hidden bubbles keep their space,
-    // so selecting one does not move the remaining bubbles.
-    final gridHeight = rowCount == 0
-        ? 0.0
-        : rowCount * widget.elementSize + (rowCount - 1) * widget.spacing;
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.blue, width: 2),
-      ),
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return ClipRect(
-              child: AnimatedBuilder(
-                animation: widget.animation,
-                builder: (context, child) {
-                  final availableHeight = math.max(
-                    0.0,
-                    constraints.maxHeight - gridHeight,
-                  );
-
-                  final top = availableHeight * widget.animation.value;
-
-                  return Stack(
-                    children: [
-                      Positioned(
-                        top: top,
-                        left: 0,
-                        right: 0,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var row = 0; row < rowCount; row++) ...[
-                              if (row > 0) SizedBox(height: widget.spacing),
-                              Center(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    for (
-                                      var column = 0;
-                                      column < rows[row].length;
-                                      column++
-                                    ) ...[
-                                      if (column > 0)
-                                        SizedBox(width: widget.spacing),
-                                      _buildBubble(rows[row][column]),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ],
+    return SizedBox(
+      width: widget.width,
+      height: widget.height,
+      child: ClipRect(
+        child: Stack(
+          children: [
+            Positioned(
+              top: _top,
+              left: 0,
+              right: 0,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var row = 0; row < rows.length; row++) ...[
+                    if (row > 0) SizedBox(height: widget.spacing),
+                    Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (
+                            var column = 0;
+                            column < rows[row].length;
+                            column++
+                          ) ...[
+                            if (column > 0) SizedBox(width: widget.spacing),
+                            _buildBubble(rows[row][column]),
                           ],
-                        ),
+                        ],
                       ),
-                    ],
-                  );
-                },
+                    ),
+                  ],
+                ],
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildBubble(int optionIndex) {
-    final bubbleColor = _bubbleColorFor(optionIndex);
+    final bubbleColor = widget.colorForOption(optionIndex);
 
     return SizedBox(
       width: widget.elementSize,
@@ -196,7 +247,9 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea> {
               size: widget.elementSize,
               fontSizeFactor: widget.uiConfig.bubbleFontSizeFactor,
               onTap: () {
-                if (!widget.canStart ||
+                // Унизу та під час паузи блок не реагує на натискання.
+                if (!widget.running ||
+                    !_isFalling ||
                     widget.hiddenOptionIndices.contains(optionIndex)) {
                   return;
                 }
@@ -219,22 +272,5 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea> {
         },
       ),
     );
-  }
-
-  List<List<int>> _buildRows(List<int> optionIndices) {
-    final itemCount = optionIndices.length;
-    if (itemCount == 0) return [];
-
-    final rowCount = (itemCount + _maxColumns - 1) ~/ _maxColumns;
-    final baseCount = itemCount ~/ rowCount;
-    final extraCount = itemCount % rowCount;
-
-    var offset = 0;
-    return List.generate(rowCount, (rowIndex) {
-      final count = baseCount + (rowIndex < extraCount ? 1 : 0);
-      final row = optionIndices.sublist(offset, offset + count);
-      offset += count;
-      return row;
-    });
   }
 }

@@ -33,6 +33,7 @@ class SlotAssemblyTaskWidget<TOption> extends StatefulWidget {
     required this.onIncorrectAttempt,
     this.onElementReachedEdge,
     this.showSlotHints,
+    this.paused = false,
   });
 
   final SlotAssemblyTask<TOption> task;
@@ -48,14 +49,16 @@ class SlotAssemblyTaskWidget<TOption> extends StatefulWidget {
   /// null — береться значення з task.uiConfig.showSlotHints.
   final bool? showSlotHints;
 
+  /// Поки true (діалог виходу), падіння стоїть, а натискання ігноруються.
+  final bool paused;
+
   @override
   State<SlotAssemblyTaskWidget<TOption>> createState() =>
       _SlotAssemblyTaskWidgetState<TOption>();
 }
 
 class _SlotAssemblyTaskWidgetState<TOption>
-    extends State<SlotAssemblyTaskWidget<TOption>>
-    with TickerProviderStateMixin {
+    extends State<SlotAssemblyTaskWidget<TOption>> {
   late SlotAssemblyState<TOption> _state;
   final Set<int> _flyingOptionIndices = {};
   final Set<int> _temporarilyHiddenFallingOptions = {};
@@ -65,7 +68,6 @@ class _SlotAssemblyTaskWidgetState<TOption>
   TOption? _activeAudioOption;
   final SlotAssemblyAudio _audio = SlotAssemblyAudio();
 
-  late final AnimationController _fallController;
   late List<GlobalKey> _slotKeys;
 
   bool _isFinishing = false;
@@ -77,7 +79,14 @@ class _SlotAssemblyTaskWidgetState<TOption>
 
   final BubbleColorPalette _bubbleColorPalette = BubbleColorPalette();
 
-  int? _nextFallingOptionIndex() => _state.nextUnusedOptionIndex;
+  /// Номер запуску падіння; зміна перезапускає блок.
+  int _fallRunId = 0;
+
+  /// Блок досяг краю під час польоту: після польоту — новий запуск без штрафу.
+  bool _edgeDuringFlight = false;
+
+  FallingEdgeBehavior get _edgeBehavior =>
+      _pressMode?.edgeBehavior ?? FallingEdgeBehavior.failAndRestart;
 
   double get _bubbleSize => widget.task.uiConfig.bubbleHeight;
 
@@ -130,29 +139,11 @@ class _SlotAssemblyTaskWidgetState<TOption>
       widget.task.correctAnswers.length,
       (_) => GlobalKey(),
     );
-
-    _fallController = AnimationController(
-      vsync: this,
-      duration: _pressMode?.fallingDuration ?? const Duration(seconds: 10),
-    );
-
-    _fallController.addStatusListener((status) {
-      if (status == AnimationStatus.completed &&
-          mounted &&
-          _fallingElementsEnabled &&
-          !_isAnswered &&
-          !_isFinishing &&
-          !_isFlying &&
-          _nextFallingOptionIndex() != null) {
-        widget.onElementReachedEdge?.call();
-      }
-    });
   }
 
   @override
   void dispose() {
     _audio.dispose();
-    _fallController.dispose();
     super.dispose();
   }
 
@@ -230,6 +221,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
 
     _activeAudioOption = null;
     _temporarilyHiddenFallingOptions.clear();
+    _edgeDuringFlight = false;
   }
 
   /// Обробляє вибір варіанта в режимі натискання.
@@ -255,13 +247,21 @@ class _SlotAssemblyTaskWidgetState<TOption>
     _fillCorrectSlot(optionIndex, targetSlot);
   }
 
-  /// Реєструє неправильну спробу для конкретного слота.
-  void _recordIncorrectAttempt(int slotIndex) {
-    if (_isAnswered || _isFinishing) return;
+  /// Реєструє неправильну спробу для слота; true — ліміт помилок вичерпано.
+  bool _recordIncorrectAttempt(int slotIndex) {
+    if (_isAnswered || _isFinishing) return true;
 
     setState(() => _state.recordIncorrectAttempt(slotIndex));
 
-    widget.onIncorrectAttempt();
+    final limitReached = widget.onIncorrectAttempt();
+
+    // Ліміт вичерпано: сторінка завершує тему, взаємодію зупиняємо
+    // (падіння теж, щоб не було зайвих спроб і звуків).
+    if (limitReached && mounted) {
+      setState(() => _isFinishing = true);
+    }
+
+    return limitReached;
   }
 
   /// Спільна логіка правильного заповнення слота для натискання та перетягування.
@@ -445,21 +445,6 @@ class _SlotAssemblyTaskWidgetState<TOption>
     );
   }
 
-  void _startFalling() {
-    if (!mounted ||
-        _isAnswered ||
-        _isFinishing ||
-        !_fallingElementsEnabled ||
-        _nextFallingOptionIndex() == null) {
-      return;
-    }
-
-    _fallController
-      ..stop()
-      ..value = 0
-      ..forward();
-  }
-
   Future<void> _onFallingOptionTapped(
     int optionIndex,
     Rect sourceRect,
@@ -480,71 +465,89 @@ class _SlotAssemblyTaskWidgetState<TOption>
 
     final targetSlot = _state.findTargetSlot(optionIndex);
 
-    if (targetSlot == null) {
-      // Неправильна відповідь: облік спроб залишається незмінним.
-      _onOptionSelected(optionIndex);
-
-      if (mounted) {
-        setState(() {
-          _temporarilyHiddenFallingOptions.remove(optionIndex);
-        });
-      }
-
-      return;
-    }
-
-    if (_flightAnimationEnabled) {
-      final completed = await _animateOptionToSlot(
+    if (targetSlot != null && _flightAnimationEnabled) {
+      // Навіть якщо анімація не відбулася, правильну відповідь не втрачаємо.
+      await _animateOptionToSlot(
         optionIndex: optionIndex,
         targetSlot: targetSlot,
         sourceRect: sourceRect,
         color: bubbleColor,
       );
 
-      if (!mounted || _isAnswered || _isFinishing) {
-        return;
-      }
-
-      if (!completed) {
-        // Якщо анімація не відбулася, не втрачаємо правильну відповідь.
-        _onOptionSelected(optionIndex);
-
-        setState(() {
-          _temporarilyHiddenFallingOptions.remove(optionIndex);
-        });
-
-        return;
-      }
+      if (!mounted || _isAnswered || _isFinishing) return;
     }
-    // За вимкненої анімації слот заповнюється одразу.
+
+    // Правильний варіант заповнює слот, неправильний реєструє спробу.
     _onOptionSelected(optionIndex);
 
-    if (mounted) {
-      setState(() {
-        _temporarilyHiddenFallingOptions.remove(optionIndex);
-      });
+    if (!mounted) return;
+
+    setState(() {
+      _temporarilyHiddenFallingOptions.remove(optionIndex);
+    });
+
+    _resolveEdgeDuringFlight();
+  }
+
+  /// Блок досяг краю.
+  void _onFallingReachedEdge() {
+    if (!mounted || _isAnswered || _isFinishing) return;
+
+    // Дитина натиснула вчасно: штрафу немає, перезапуск після польоту.
+    if (_isFlying) {
+      _edgeDuringFlight = true;
+      return;
+    }
+
+    switch (_edgeBehavior) {
+      case FallingEdgeBehavior.endTopic:
+        widget.onElementReachedEdge?.call();
+
+      case FallingEdgeBehavior.failAndRestart:
+        final slot = _state.nextEmptySlot;
+        if (slot == null) return;
+
+        if (!_recordIncorrectAttempt(slot)) {
+          _restartFalling();
+        }
     }
   }
 
-  Widget _buildFallingArea() {
-    final optionIndices = [
-      for (var i = 0; i < widget.task.options.length; i++) i,
-    ];
+  /// Перезапуск після краю, якого блок досяг під час польоту.
+  void _resolveEdgeDuringFlight() {
+    if (!_edgeDuringFlight) return;
 
+    _edgeDuringFlight = false;
+
+    if (!mounted || _isAnswered || _isFinishing || _state.isComplete) return;
+
+    _restartFalling();
+  }
+
+  void _restartFalling() {
+    if (!mounted) return;
+
+    setState(() => _fallRunId++);
+  }
+
+  Widget _buildFallingArea() {
     return FallingOptionsArea(
-      animation: _fallController,
-      optionIndices: optionIndices,
+      optionIndices: [for (var i = 0; i < widget.task.options.length; i++) i],
       textForOption: (index) => _displayText(widget.task.options[index]),
+      colorForOption: _bubbleColorPalette.colorFor,
       uiConfig: widget.task.uiConfig,
       elementSize: _bubbleSize,
       hiddenOptionIndices: {
         ..._state.usedOptionIndices,
         ..._temporarilyHiddenFallingOptions,
       },
-      canStart: !_isAnswered && !_isFinishing,
-      onStartFalling: _startFalling,
+      running: !_isAnswered && !_isFinishing && !widget.paused,
+      runId: _fallRunId,
+      fallDuration: _pressMode?.fallingDuration ?? const Duration(seconds: 10),
+      restartDelay:
+          _pressMode?.edgeRestartDelay ?? const Duration(milliseconds: 600),
+      onReachedEdge: _onFallingReachedEdge,
       onOptionTapped: _onFallingOptionTapped,
-      colorSeed: widget.task,
     );
   }
 

@@ -12,7 +12,6 @@ import 'package:school_tasks/features/learning/domain/composite_task_data_source
 import 'package:school_tasks/features/learning/domain/dashboard_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/time_evaluation_config.dart';
 import 'package:school_tasks/features/learning/domain/fixed_task_data_source.dart';
 import 'package:school_tasks/features/learning/domain/task_data/memory_card_style_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/memory_grid_size.dart';
@@ -20,14 +19,14 @@ import 'package:school_tasks/features/learning/domain/task_data/memory_task_conf
 import 'package:school_tasks/features/learning/domain/task_data/memory_task_data.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
+import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
 import 'package:school_tasks/features/learning/domain/topic.dart';
 import 'package:school_tasks/features/learning/domain/topic_layout.dart';
 import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
-import 'package:school_tasks/features/learning/domain/word_content/image_aspect.dart';
+import 'package:school_tasks/features/learning/domain/word_content/int_range.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
-import 'package:school_tasks/features/learning/domain/word_content/picture_source.dart';
 import 'package:school_tasks/features/learning/domain/word_content/syllable_search_position.dart';
 import 'package:school_tasks/features/learning/domain/word_content/word_filter.dart';
 
@@ -128,14 +127,20 @@ final sMatchingTDGenerator3 = SyllableMatchingTaskDataGenerator(
 );
 // Бачимо турецьке слово й чуємо його, складаємо українське:
 final slotAtdGenerator1 = SlotAssemblyTaskDataGenerator(
-  bank: ukEnTrWordBank,
+  bank: ukWordBank,
   taskCount: 1,
-  wrongAnswerCount: 3,
+  wrongAnswerCount: 2,
+  filter: WordFilter(wordLength: IntRange(min: 9, max: 12)),
   language: Language.uk,
-  targetLanguage: Language.tr,
+  targetLanguage: Language.uk,
   targetType: SlotAssemblyTargetType.wordWithAudio,
   syllableAudio: syllableAudioUk,
   printDiagnostics: false,
+  requiresSequentialSelection: false,
+  interactionMode: PressForSlotInteractionMode(
+    fallingElementsEnabled: true,
+    flightAnimationEnabled: true,
+  ),
 );
 //Бачимо українське слово, а чуємо турецьке, складаємо українське:
 final slotAtdGenerator2 = SlotAssemblyTaskDataGenerator(

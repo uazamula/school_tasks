@@ -787,8 +787,14 @@ class _LearningPageState extends ConsumerState<LearningPage> {
   }
 
   /// Чи треба ставити гру на паузу, поки відкрито діалог виходу.
-  bool get _pausesOnExit =>
-      _hasEndlessMemory || _attempt.currentTask.task is RealTimeTask;
+  /// Чи треба ставити гру на паузу, поки відкрито діалог виходу.
+  bool get _pausesOnExit {
+    if (_hasEndlessMemory) return true;
+
+    final Object task = _attempt.currentTask.task;
+
+    return task is RealTimeTask && task.isRealTime;
+  }
 
   void _pauseForExitDialog() {
     _stopHelpAudio();

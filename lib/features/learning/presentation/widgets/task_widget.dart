@@ -191,6 +191,7 @@ class TaskWidget extends StatelessWidget {
         return shouldFinish;
       },
       onElementReachedEdge: callbacks.onElementReachedEdge,
+      paused: paused,
     );
   }
 
