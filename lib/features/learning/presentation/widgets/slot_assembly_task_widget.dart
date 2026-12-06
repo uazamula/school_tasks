@@ -2,12 +2,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
+import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
 import 'package:school_tasks/features/learning/domain/tasks/slot_assembly_task.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_color_palette.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_geometry.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_sizing.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_options_area.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_audio.dart';
@@ -93,6 +96,39 @@ class _SlotAssemblyTaskWidgetState<TOption>
   /// Слоти, що блимають червоним, і лічильник, який перезапускає блимання.
   Set<int> _flashSlots = const {};
   int _flashToken = 0;
+
+  /// Виміряні ширини бульбашок і ключ (завдання, масштаб тексту), за яким
+  /// їх виміряно: змінився ключ — міряємо наново.
+  List<double>? _bubbleWidthsCache;
+  (Object, double)? _bubbleWidthsKey;
+
+  /// Ширини бульбашок у порядку варіантів. Без розтягування це кола.
+  List<double> get _bubbleWidths {
+    final config = widget.task.uiConfig;
+    final options = widget.task.options;
+    final expands = config.bubbleExpandsHorizontally;
+
+    final scale = expands ? MediaQuery.textScalerOf(context).scale(1) : 1.0;
+    final key = (widget.task, scale);
+
+    if (_bubbleWidthsKey != key) {
+      _bubbleWidthsCache = expands
+          ? BubbleWidths.compute(
+              textWidths: BubbleSizing.measureTexts(context, [
+                for (final option in options) _displayText(option),
+              ], config.bubbleFontSizeFactor),
+              height: _bubbleSize,
+              maxWidth: config.bubbleMaxWidth,
+              uniform:
+                  config.bubbleWidthMode == SlotAssemblyBubbleWidthMode.uniform,
+            )
+          : List.filled(options.length, _bubbleSize);
+
+      _bubbleWidthsKey = key;
+    }
+
+    return _bubbleWidthsCache!;
+  }
 
   FallingEdgeBehavior get _edgeBehavior =>
       _pressMode?.edgeBehavior ?? FallingEdgeBehavior.failAndRestart;
@@ -388,7 +424,13 @@ class _SlotAssemblyTaskWidgetState<TOption>
 
   Widget _buildOptions() {
     return SlotAssemblyOptions(
-      itemCount: _optionKeys.length,
+      itemWidths: _bubbleWidths,
+      maxRowWidth: BubbleRowPacker.rowLimit(
+        maxWidth: widget.task.uiConfig.bubbleMaxWidth,
+        height: _bubbleSize,
+        spacing: AppSpacing.md,
+      ),
+      spacing: AppSpacing.md,
       isOptionVisible: (index) =>
           !_state.isOptionUsed(index) && !_flyingOptionIndices.contains(index),
       optionKey: (index) => _optionKeys[index],
@@ -423,6 +465,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
       text: _displayText(widget.task.options[index]),
       color: Color.lerp(baseColor, errorColor, flash)!,
       size: _bubbleSize,
+      width: _bubbleWidths[index],
       fontSizeFactor: widget.task.uiConfig.bubbleFontSizeFactor,
       onPointerDown: onPointerDown,
       onTap: onTap ?? () {},
@@ -440,7 +483,10 @@ class _SlotAssemblyTaskWidgetState<TOption>
           child: _buildBubble(index),
         ),
       ),
-      childWhenDragging: SizedBox(width: _bubbleSize, height: _bubbleSize),
+      childWhenDragging: SizedBox(
+        width: _bubbleWidths[index],
+        height: _bubbleSize,
+      ),
       child: _buildBubble(
         index,
         flash: flash,
@@ -640,6 +686,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
         endRect: rects.end,
         text: _displayText(widget.task.options[optionIndex]),
         color: color,
+        fontSizeFactor: widget.task.uiConfig.bubbleFontSizeFactor,
       );
     } finally {
       if (mounted) {

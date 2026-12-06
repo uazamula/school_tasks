@@ -1,39 +1,33 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'package:school_tasks/core/theme/app_spacing.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_geometry.dart';
 
 class SlotAssemblyOptions extends StatelessWidget {
   const SlotAssemblyOptions({
     super.key,
-    required this.itemCount,
+    required this.itemWidths,
+    required this.maxRowWidth,
     required this.isOptionVisible,
     required this.optionKey,
     required this.optionBuilder,
+    this.spacing = AppSpacing.md,
   });
 
-  final int itemCount;
+  /// Ширина кожного варіанта; довжина списку — кількість варіантів.
+  final List<double> itemWidths;
+
+  /// Найбільша ширина ряду (на вузьких екранах обмежується доступною).
+  final double maxRowWidth;
+
+  /// Відстань між бульбашками по горизонталі й між рядами.
+  final double spacing;
+
   final bool Function(int index) isOptionVisible;
   final Key Function(int index) optionKey;
   final Widget Function(int index) optionBuilder;
-
-  List<List<int>> _buildOptionRows() {
-    if (itemCount == 0) return [];
-
-    const maxColumns = 4;
-    final rowCount = (itemCount / maxColumns).ceil();
-    final baseCount = itemCount ~/ rowCount;
-    final extraCount = itemCount % rowCount;
-
-    var index = 0;
-
-    return List.generate(rowCount, (rowIndex) {
-      final count = baseCount + (rowIndex < extraCount ? 1 : 0);
-
-      final row = List.generate(count, (_) => index++);
-
-      return row;
-    });
-  }
 
   Widget _buildOptionSlot(int index) {
     return Visibility(
@@ -48,29 +42,41 @@ class SlotAssemblyOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = _buildOptionRows();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final limit = constraints.hasBoundedWidth
+            ? min(maxRowWidth, constraints.maxWidth)
+            : maxRowWidth;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) ...[
-          if (rowIndex > 0) const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (
-                var columnIndex = 0;
-                columnIndex < rows[rowIndex].length;
-                columnIndex++
-              ) ...[
-                if (columnIndex > 0) const SizedBox(width: AppSpacing.md),
-                _buildOptionSlot(rows[rowIndex][columnIndex]),
-              ],
+        final rows = BubbleRowPacker.pack(
+          widths: itemWidths,
+          maxRowWidth: limit,
+          spacing: spacing,
+        );
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) ...[
+              if (rowIndex > 0) SizedBox(height: spacing),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (
+                    var columnIndex = 0;
+                    columnIndex < rows[rowIndex].length;
+                    columnIndex++
+                  ) ...[
+                    if (columnIndex > 0) SizedBox(width: spacing),
+                    _buildOptionSlot(rows[rowIndex][columnIndex]),
+                  ],
+                ],
+              ),
             ],
-          ),
-        ],
-      ],
+          ],
+        );
+      },
     );
   }
 }

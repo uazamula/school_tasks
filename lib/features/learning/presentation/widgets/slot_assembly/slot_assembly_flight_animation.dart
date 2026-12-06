@@ -9,6 +9,7 @@ class SlotAssemblyFlightAnimation extends StatefulWidget {
   });
 
   final Duration duration;
+
   @override
   State<SlotAssemblyFlightAnimation> createState() =>
       SlotAssemblyFlightAnimationState();
@@ -24,6 +25,7 @@ class SlotAssemblyFlightAnimationState
   Rect? _endRect;
   String? _text;
   Color? _color;
+  double _fontSizeFactor = 1.5;
 
   @override
   void initState() {
@@ -46,6 +48,7 @@ class SlotAssemblyFlightAnimationState
     required Rect endRect,
     required String text,
     required Color color,
+    double fontSizeFactor = 1.5,
   }) async {
     if (!mounted) return false;
 
@@ -70,6 +73,7 @@ class SlotAssemblyFlightAnimationState
 
     _text = text;
     _color = color;
+    _fontSizeFactor = fontSizeFactor;
 
     _overlayEntry = OverlayEntry(
       builder: (context) {
@@ -83,7 +87,9 @@ class SlotAssemblyFlightAnimationState
               child: FallingOptionBubble(
                 text: _text!,
                 color: _color!,
-                size: rect.width,
+                size: rect.height,
+                width: rect.width,
+                fontSizeFactor: _fontSizeFactor,
                 onTap: () {},
               ),
             );

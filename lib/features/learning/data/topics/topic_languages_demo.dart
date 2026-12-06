@@ -17,6 +17,7 @@ import 'package:school_tasks/features/learning/domain/task_data/memory_card_styl
 import 'package:school_tasks/features/learning/domain/task_data/memory_grid_size.dart';
 import 'package:school_tasks/features/learning/domain/task_data/memory_task_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/memory_task_data.dart';
+import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
@@ -130,7 +131,6 @@ final slotAtdGenerator1 = SlotAssemblyTaskDataGenerator(
   bank: ukEnTrWordBank,
   taskCount: 1,
   wrongAnswerCount: 2,
-  filter: WordFilter(wordLength: IntRange(min: 6, max: 8)),
   language: Language.uk,
   targetLanguage: Language.tr,
   targetType: SlotAssemblyTargetType.wordWithAudio,
@@ -141,6 +141,7 @@ final slotAtdGenerator1 = SlotAssemblyTaskDataGenerator(
     fallingElementsEnabled: true,
     flightAnimationEnabled: true,
   ),
+  uiConfig: SlotAssemblyUiConfig(bubbleExpandsHorizontally: true),
 );
 //Бачимо українське слово, а чуємо турецьке, складаємо українське:
 final slotAtdGenerator2 = SlotAssemblyTaskDataGenerator(
@@ -151,7 +152,12 @@ final slotAtdGenerator2 = SlotAssemblyTaskDataGenerator(
   targetAudioLanguage: Language.tr,
   targetType: SlotAssemblyTargetType.wordWithAudio,
   syllableAudio: syllableAudioUk,
-  interactionMode: DragToSlotInteractionMode(dragScale: 1.3),
+  filter: WordFilter(wordLength: IntRange(min: 5, max: 8)),
+  interactionMode: DragToSlotInteractionMode(dragScale: 1.2),
+  uiConfig: SlotAssemblyUiConfig(
+    bubbleExpandsHorizontally: true,
+    bubbleFontSizeFactor: 1.9,
+  ),
 );
 
 //Бачимо українське слово, а чуємо і складаємо турецьке:
@@ -164,6 +170,12 @@ final slotAtdGenerator3 = SlotAssemblyTaskDataGenerator(
   targetAudioLanguage: Language.tr,
   targetType: SlotAssemblyTargetType.wordWithAudio,
   syllableAudio: syllableAudioTr,
+  filter: WordFilter(wordLength: IntRange(min: 5, max: 8)),
+  interactionMode: PressForSlotInteractionMode(flightAnimationEnabled: true),
+  uiConfig: SlotAssemblyUiConfig(
+    bubbleExpandsHorizontally: true,
+    bubbleWidthMode: SlotAssemblyBubbleWidthMode.uniform,
+  ),
 );
 
 TaskPrompt _prompt(String text) => TaskPrompt(content: [TextContent(text)]);
