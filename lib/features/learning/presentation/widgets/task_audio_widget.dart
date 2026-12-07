@@ -39,7 +39,8 @@ class AudioPlaybackController {
     final callback = _playAndWait;
 
     if (callback != null) {
-      await callback();
+      // Запобіжник: звук, що не завершився, не блокує завдання.
+      await callback().timeout(const Duration(seconds: 5), onTimeout: () {});
     }
   }
 

@@ -2,49 +2,46 @@ import 'dart:math';
 
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 
-/// Ширини слотів. Чиста логіка.
+/// Ширини слотів за виміряною шириною вмісту. Чиста логіка.
 abstract final class SlotWidths {
-  /// Найменша «вага» слота в режимі average та для порожнього слота.
-  static const double minChars = 2;
-
-  /// Горизонтальний відступ навколо тексту в режимі growing.
-  static const double growingPadding = 2;
-
   /// Ширина кожного слота.
   ///
-  /// [correctWeights] — вага правильної відповіді кожного слота;
-  /// [shownTextWidths] — виміряна ширина тексту, який слот показує
-  /// (null — слот порожній); потрібна лише для growing.
-  /// Усі режими обмежуються [maxWidth].
+  /// [correctWidths] — виміряна ширина правильної відповіді кожного слота;
+  /// [shownWidths] — ширина того, що слот показує зараз (null — порожній);
+  /// потрібна лише для growing. Слот не вужчий за [minWidth] і не ширший
+  /// за [maxWidth].
   static List<double> compute({
-    required List<double> correctWeights,
-    required List<double?> shownTextWidths,
+    required List<double> correctWidths,
+    required List<double?> shownWidths,
     required SlotWidthMode mode,
-    required double widthPerChar,
+    required double padding,
+    required double minWidth,
     double? maxWidth,
   }) {
-    final count = correctWeights.length;
+    final count = correctWidths.length;
 
-    double cap(double width) => maxWidth == null ? width : min(width, maxWidth);
+    double slot(double content) {
+      final width = max(minWidth, content + 2 * padding);
+      return maxWidth == null ? width : min(width, maxWidth);
+    }
 
     final average = count == 0
         ? 0.0
-        : correctWeights.reduce((a, b) => a + b) / count;
-    final initial = cap(max(minChars, average) * widthPerChar);
+        : correctWidths.reduce((a, b) => a + b) / count;
 
     switch (mode) {
       case SlotWidthMode.average:
-        return List.filled(count, initial);
+        return List.filled(count, slot(average));
 
       case SlotWidthMode.perCorrectAnswer:
-        return [for (final w in correctWeights) cap(w * widthPerChar)];
+        return [for (final width in correctWidths) slot(width)];
 
       case SlotWidthMode.growing:
+        // Порожній слот має початкову (середню) ширину, заповнений
+        // підлаштовується під свій вміст.
         return [
           for (var i = 0; i < count; i++)
-            (i < shownTextWidths.length ? shownTextWidths[i] : null) == null
-                ? initial
-                : cap(shownTextWidths[i]! + 2 * growingPadding),
+            slot((i < shownWidths.length ? shownWidths[i] : null) ?? average),
         ];
     }
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_content.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_flash.dart';
@@ -45,7 +44,6 @@ class SlotAssemblySlots extends StatelessWidget {
   final double? maxWidth;
 
   static const double _hintAlpha = 0.22;
-  static const double _fontSize = 38;
 
   @override
   Widget build(BuildContext context) {
@@ -65,34 +63,38 @@ class SlotAssemblySlots extends StatelessWidget {
     final errorColor = colorScheme.error;
 
     final measureStyle = (theme.textTheme.titleLarge ?? const TextStyle())
-        .copyWith(fontSize: _fontSize);
+        .copyWith(fontSize: uiConfig.slotFontSize);
 
-    final isGrowing = uiConfig.slotWidthMode == SlotWidthMode.growing;
+    double measure(Object? value) => SlotAssemblyContent.measure(
+      value,
+      measureStyle,
+      uiConfig.slotWidthPerCharacter,
+    );
+
+    final correctWidths = [
+      for (final answer in correctAnswers) measure(answer),
+    ];
 
     final widths = SlotWidths.compute(
-      correctWeights: [
-        for (final answer in correctAnswers) SlotAssemblyContent.weight(answer),
-      ],
-      // Вимірювання потрібне лише для growing.
-      shownTextWidths: [
+      correctWidths: correctWidths,
+      shownWidths: [
         for (var i = 0; i < contents.length; i++)
-          if (!isGrowing)
-            null
-          else if (contents[i] != null)
-            _measure(context, contents[i], measureStyle)
+          if (contents[i] != null)
+            measure(contents[i])
           else if (showHints)
-            _measure(context, correctAnswers[i], measureStyle)
+            correctWidths[i]
           else
             null,
       ],
       mode: uiConfig.slotWidthMode,
-      widthPerChar: uiConfig.slotWidthPerCharacter,
+      padding: uiConfig.slotHorizontalPadding,
+      minWidth: uiConfig.slotMinWidth,
       maxWidth: maxWidth,
     );
     final wrap = Wrap(
       alignment: WrapAlignment.center,
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
+      spacing: uiConfig.slotSpacing,
+      runSpacing: uiConfig.slotSpacing,
       children: [
         for (var i = 0; i < contents.length; i++)
           DragTarget<int>(
@@ -113,7 +115,7 @@ class SlotAssemblySlots extends StatelessWidget {
 
               final textStyle =
                   (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
-                    fontSize: _fontSize,
+                    fontSize: uiConfig.slotFontSize,
                     color: isOccupied ? brightColor : paleColor,
                   );
 
@@ -153,28 +155,17 @@ class SlotAssemblySlots extends StatelessWidget {
 
     final limit = maxWidth;
 
-    // Обмеження ширини змушує Wrap переносити слоти, навіть коли батько
-    // (FittedBox, UnconstrainedBox) не обмежує ширину.
-    return limit == null
+    final content = limit == null
         ? wrap
         : ConstrainedBox(
             constraints: BoxConstraints(maxWidth: limit),
             child: wrap,
           );
-  }
 
-  /// Ширина тексту вмісту в пікселях тим самим стилем, що й у слоті.
-  static double _measure(BuildContext context, Object? value, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: SlotAssemblyContent.text(value), style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-
-    final width = painter.width;
-    painter.dispose();
-
-    return width;
+    // Ширини слотів виміряно без масштабу, тож і текст малюємо без нього.
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+      child: content,
+    );
   }
 }

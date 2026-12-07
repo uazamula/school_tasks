@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:school_tasks/core/config/app_config.dart';
@@ -37,6 +40,7 @@ class _StartupGateState extends ConsumerState<StartupGate> {
     if (!_precacheStarted) {
       _precacheStarted = true;
       _precacheImages();
+      unawaited(_precacheSounds());
     }
   }
 
@@ -57,6 +61,20 @@ class _StartupGateState extends ConsumerState<StartupGate> {
     }
 
     setState(() => _imagesReady = true);
+  }
+
+  /// Прогрів службових звуків, щоб перше відтворення не запізнювалося.
+  /// Не чекаємо його: помилка чи повільне завантаження не блокують запуск.
+  Future<void> _precacheSounds() async {
+    try {
+      await AudioCache.instance.loadAll([
+        'audio/ding.mp3',
+        'audio/failure.mp3',
+        'audio/tada.mp3',
+      ]);
+    } catch (_) {
+      // Відсутній звук не повинен впливати на запуск.
+    }
   }
 
   @override

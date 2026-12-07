@@ -33,13 +33,16 @@ class SlotAssemblyUiConfig {
     this.bubbleMaxWidth = 270.0,
     this.bubbleWidthMode = SlotAssemblyBubbleWidthMode.individual,
     this.showSlotHints = false,
+    this.slotHorizontalPadding = 2.0,
+    this.slotMinWidth = 28.0,
+    this.slotSpacing = 4.0,
+    this.slotFontSize = 38.0,
   });
 
   /// Множник розміру шрифту titleMedium для тексту в бульбашці.
   final double bubbleFontSizeFactor;
 
-  /// Ширина слота на один ефективний символ.
-  /// Підрядкові цифри враховуються як 0.5 символу.
+  /// запасна ширина символа для вмісту, який не є текстом
   final double slotWidthPerCharacter;
 
   /// Як визначається ширина слотів. Слот ніколи не ширший за доступну
@@ -71,4 +74,17 @@ class SlotAssemblyUiConfig {
   /// Після доставки елемент стає яскравим. Корисно для вивчення нових
   /// символів: ієрогліфів, хангилю, графічних знаків.
   final bool showSlotHints;
+
+  /// Горизонтальний відступ між текстом і краєм слота (з кожного боку).
+  final double slotHorizontalPadding;
+
+  /// Найменша ширина слота. Для вузьких літер (і, ї, l) можна зменшити,
+  /// щоб склади у слоті стояли щільніше.
+  final double slotMinWidth;
+
+  /// Відстань між слотами по горизонталі й між рядами слотів.
+  final double slotSpacing;
+
+  /// Розмір шрифта тексту в слотах (до масштабування системою).
+  final double slotFontSize;
 }

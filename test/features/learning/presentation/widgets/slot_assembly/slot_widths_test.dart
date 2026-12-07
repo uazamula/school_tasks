@@ -24,59 +24,59 @@ void main() {
 
   group('SlotWidths.compute', () {
     List<double> compute(
-      SlotWidthMode mode, {
-      List<double> correct = const [2, 4],
-      List<double?> shown = const [null, null],
-      double? maxWidth,
-    }) => SlotWidths.compute(
-      correctWeights: correct,
-      shownTextWidths: shown,
+        SlotWidthMode mode, {
+          List<double> correct = const [60, 100],
+          List<double?> shown = const [null, null],
+          double? maxWidth,
+        }) => SlotWidths.compute(
+      correctWidths: correct,
+      shownWidths: shown,
       mode: mode,
-      widthPerChar: 26,
+      padding: 2,
+      minWidth: 56,
       maxWidth: maxWidth,
     );
 
-    test('average: усі за середнім, не менше двох символів', () {
-      expect(compute(SlotWidthMode.average), [78, 78]);
-      expect(compute(SlotWidthMode.average, correct: [1, 1]), [52, 52]);
+    test('average: усі за середнім, не вужче мінімуму', () {
+      expect(compute(SlotWidthMode.average), [84, 84]);
+      expect(compute(SlotWidthMode.average, correct: [10, 10]), [56, 56]);
     });
 
     test('average: обмежується maxWidth', () {
-      expect(compute(SlotWidthMode.average, correct: [20, 30], maxWidth: 280), [
-        280,
-        280,
-      ]);
-    });
-
-    test('perCorrectAnswer: за своєю відповіддю, з обмеженням', () {
-      expect(compute(SlotWidthMode.perCorrectAnswer), [52, 104]);
       expect(
-        compute(
-          SlotWidthMode.perCorrectAnswer,
-          correct: [2, 30],
-          maxWidth: 280,
-        ),
-        [52, 280],
+        compute(SlotWidthMode.average, correct: [400, 600], maxWidth: 280),
+        [280, 280],
       );
     });
 
-    test('growing: порожні мають початкову ширину (середнє)', () {
-      // Середнє 3 символи → 78.
-      expect(compute(SlotWidthMode.growing), [78, 78]);
+    test('perCorrectAnswer: за своєю відповіддю', () {
+      expect(compute(SlotWidthMode.perCorrectAnswer), [64, 104]);
+      expect(
+        compute(
+          SlotWidthMode.perCorrectAnswer,
+          correct: [20, 400],
+          maxWidth: 280,
+        ),
+        [56, 280],
+      );
     });
 
-    test('growing: заповнений слот — ширина тексту з відступами', () {
-      // «о» (20) і «лень» (90): слот може бути вужчим за початковий.
-      expect(compute(SlotWidthMode.growing, correct: [1, 4], shown: [20, 90]), [
-        32,
-        102,
-      ]);
+    test('growing: порожні мають початкову (середню) ширину', () {
+      expect(compute(SlotWidthMode.growing), [84, 84]);
+    });
+
+    test('growing: заповнений слот підлаштовується під текст', () {
+      // «о» (20) і «лень» (90): вужчий і ширший за початкову ширину.
+      expect(
+        compute(SlotWidthMode.growing, correct: [20, 90], shown: [20, 90]),
+        [56, 94],
+      );
     });
 
     test('growing: обмежується maxWidth', () {
       expect(
         compute(SlotWidthMode.growing, shown: [500, null], maxWidth: 280),
-        [280, 78],
+        [280, 84],
       );
     });
 

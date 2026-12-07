@@ -36,4 +36,29 @@ abstract final class SlotAssemblyContent {
   static Widget build(Object? value) {
     return Text(text(value), maxLines: 1, softWrap: false);
   }
+
+  /// Ширина вмісту в пікселях. Текст вимірюється реально, решта вмісту
+  /// оцінюється за вагою й [fallbackWidthPerChar].
+  static double measure(
+    Object? value,
+    TextStyle style,
+    double fallbackWidthPerChar,
+  ) {
+    if (value is! TextContent && value is! EmojiContent && value is! String) {
+      return weight(value) * fallbackWidthPerChar;
+    }
+
+    final painter = TextPainter(
+      text: TextSpan(text: text(value), style: style),
+      textDirection: TextDirection.ltr,
+      // Масштаб шрифту системи не впливає на слоти.
+      textScaler: TextScaler.noScaling,
+      maxLines: 1,
+    )..layout();
+
+    final width = painter.width;
+    painter.dispose();
+
+    return width;
+  }
 }

@@ -102,7 +102,10 @@ class _SlotAssemblyTaskWidgetState<TOption>
   /// Виміряні ширини бульбашок і ключ (завдання, масштаб тексту), за яким
   /// їх виміряно: змінився ключ — міряємо наново.
   List<double>? _bubbleWidthsCache;
-  (Object, double)? _bubbleWidthsKey;
+  (Object, double, double)? _bubbleWidthsKey;
+
+  /// Ширина області падіння на поточній розкладці (для обмеження бульбашок).
+  double? _fallingAreaWidthNow;
 
   /// Ширини бульбашок у порядку варіантів. Без розтягування це кола.
   List<double> get _bubbleWidths {
@@ -111,13 +114,14 @@ class _SlotAssemblyTaskWidgetState<TOption>
     final expands = config.bubbleExpandsHorizontally;
 
     // У режимі падіння бульбашка не ширша за область падіння.
+    final areaWidth = _fallingAreaWidthNow ?? _fallingAreaWidth;
     final maxWidth =
-        _fallingElementsEnabled && config.bubbleMaxWidth > _fallingAreaWidth
-        ? _fallingAreaWidth
+        _fallingElementsEnabled && config.bubbleMaxWidth > areaWidth
+        ? areaWidth
         : config.bubbleMaxWidth;
 
     final scale = expands ? MediaQuery.textScalerOf(context).scale(1) : 1.0;
-    final key = (widget.task, scale);
+    final key = (widget.task, scale, maxWidth);
 
     if (_bubbleWidthsKey != key) {
       _bubbleWidthsCache = expands
@@ -227,18 +231,10 @@ class _SlotAssemblyTaskWidgetState<TOption>
     return TaskInteractionLayout(
       scrollable: widget.interactionScrollable,
       alignment: Alignment.topCenter,
-      fillAvailableSpace: !fallingEnabled,
+      // Вміст сам займає доступний простір, FittedBox не потрібен.
+      fillAvailableSpace: true,
       content: fallingEnabled
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildFlightAnimation(),
-                _buildFallingArea(),
-                _buildAudioControllerHosts(),
-                const SizedBox(height: AppSpacing.md),
-                _buildSlots(maxWidth: _fallingAreaWidth),
-              ],
-            )
+          ? _buildFallingContent()
           : SizedBox.expand(
               child: Column(
                 children: [
@@ -620,13 +616,13 @@ class _SlotAssemblyTaskWidgetState<TOption>
     setState(() => _fallRunId++);
   }
 
-  Widget _buildFallingArea() {
+  Widget _buildFallingArea({required double width, required double height}) {
     return FallingOptionsArea(
       optionIndices: [for (var i = 0; i < widget.task.options.length; i++) i],
       itemWidths: _bubbleWidths,
       maxBubbleWidth: widget.task.uiConfig.bubbleMaxWidth,
-      width: _fallingAreaWidth,
-      height: _fallingAreaHeight,
+      width: width,
+      height: height,
       textForOption: (index) => _displayText(widget.task.options[index]),
       colorForOption: _bubbleColorPalette.colorFor,
       shakeCountForOption: (index) => _shakeCounts[index] ?? 0,
@@ -800,5 +796,56 @@ class _SlotAssemblyTaskWidgetState<TOption>
       for (var i = 0; i < slots.length; i++)
         if (slots[i] == null) i,
     };
+  }
+
+  Widget _buildFallingContent() {
+    // Прокручуваний макет: висота необмежена, область фіксованого розміру.
+    if (widget.interactionScrollable) {
+      _fallingAreaWidthNow = _fallingAreaWidth;
+
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildFlightAnimation(),
+          _buildFallingArea(
+            width: _fallingAreaWidth,
+            height: _fallingAreaHeight,
+          ),
+          _buildAudioControllerHosts(),
+          const SizedBox(height: AppSpacing.md),
+          _buildSlots(maxWidth: _fallingAreaWidth),
+        ],
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        _fallingAreaWidthNow = width;
+
+        return SizedBox.expand(
+          child: Column(
+            children: [
+              _buildFlightAnimation(),
+              // Область бере висоту, що лишилася після слотів.
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, area) => Align(
+                    alignment: Alignment.topCenter,
+                    child: _buildFallingArea(
+                      width: width,
+                      height: area.maxHeight,
+                    ),
+                  ),
+                ),
+              ),
+              _buildAudioControllerHosts(),
+              const SizedBox(height: AppSpacing.md),
+              _buildSlots(maxWidth: width),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
