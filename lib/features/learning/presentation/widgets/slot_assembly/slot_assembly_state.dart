@@ -138,4 +138,22 @@ class SlotAssemblyState<TOption> {
 
   /// Зібрана відповідь у порядку слотів. Лише для заповнених слотів.
   List<TOption> get answer => [for (final index in _slots) _options[index!]];
+
+  /// Перший невикористаний варіант, що правильний для слота, або null
+  /// (слот зайнятий, поза межами, або такого варіанта немає).
+  int? findOptionForSlot(int slotIndex) {
+    if (slotIndex < 0 ||
+        slotIndex >= _slots.length ||
+        _slots[slotIndex] != null) {
+      return null;
+    }
+
+    for (var i = 0; i < _options.length; i++) {
+      if (!_used.contains(i) && _options[i] == _correctAnswers[slotIndex]) {
+        return i;
+      }
+    }
+
+    return null;
+  }
 }

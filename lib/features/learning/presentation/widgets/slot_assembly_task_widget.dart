@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
 import 'package:school_tasks/features/learning/domain/tasks/slot_assembly_task.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_color_palette.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_geometry.dart';
@@ -19,6 +22,7 @@ import 'package:school_tasks/features/learning/presentation/widgets/slot_assembl
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_options.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_slots.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_state.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_typing.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_audio_widget.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_interaction_layout.dart';
 
@@ -71,6 +75,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
   static const double _fallingAreaHeight = 360;
 
   bool _isFlying = false;
+  SlotAssemblyTyping? _typing;
 
   TOption? _activeAudioOption;
   final SlotAssemblyAudio _audio = SlotAssemblyAudio();
@@ -196,11 +201,14 @@ class _SlotAssemblyTaskWidgetState<TOption>
       widget.task.correctAnswers.length,
       (_) => GlobalKey(),
     );
+    _rebuildTyping();
+    HardwareKeyboard.instance.addHandler(_onKey);
   }
 
   @override
   void dispose() {
     _audio.dispose();
+    HardwareKeyboard.instance.removeHandler(_onKey);
     super.dispose();
   }
 
@@ -220,6 +228,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
       );
 
       _resetSlots();
+      _rebuildTyping();
       _activeAudioOption = null;
     }
   }
@@ -409,6 +418,8 @@ class _SlotAssemblyTaskWidgetState<TOption>
   }
 
   Widget _buildSlots({double? maxWidth}) {
+    _syncTyping();
+    final typing = _typing;
     return SlotAssemblySlots(
       slotKeys: _slotKeys,
       uiConfig: widget.task.uiConfig,
@@ -423,6 +434,8 @@ class _SlotAssemblyTaskWidgetState<TOption>
       flashSlots: _flashSlots,
       flashToken: _flashToken,
       maxWidth: maxWidth,
+      typingSlot: typing == null ? null : _state.nextEmptySlot,
+      typedText: typing?.typedText ?? '',
     );
   }
 
@@ -639,6 +652,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
           _pressMode?.edgeRestartDelay ?? const Duration(milliseconds: 600),
       onReachedEdge: _onFallingReachedEdge,
       onOptionTapped: _onFallingOptionTapped,
+      optionKey: (index) => _optionKeys[index],
     );
   }
 
@@ -846,6 +860,119 @@ class _SlotAssemblyTaskWidgetState<TOption>
           ),
         );
       },
+    );
+  }
+
+  void _rebuildTyping() {
+    final config = _pressMode?.keyboard;
+
+    if (config == null) {
+      _typing = null;
+      return;
+    }
+
+    _typing = SlotAssemblyTyping(
+      KeyMatcher(
+        config.language,
+        caseSensitive: config.caseSensitive,
+        targets: [
+          for (final answer in widget.task.correctAnswers)
+            if (answer is TextContent) answer.text,
+        ],
+      ),
+    );
+  }
+
+  /// Текст, який треба набрати для слота (лише текстові варіанти).
+  String? _typingTextFor(int? slot) {
+    if (slot == null) return null;
+
+    final answer = widget.task.correctAnswers[slot];
+    return answer is TextContent ? answer.text : null;
+  }
+
+  /// Синхронізує буфер з поточним слотом: після заповнення слота
+  /// (мишею чи клавіатурою) буфер скидається.
+  void _syncTyping() {
+    final slot = _state.nextEmptySlot;
+    _typing?.syncTarget(slot, _typingTextFor(slot));
+  }
+
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
+    if (_typing == null || !mounted) return false;
+    if (_interactionLocked || _isFlying || widget.paused) return false;
+
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return false;
+    }
+
+    final char = event.character;
+    if (char == null || char.isEmpty || char.characters.length != 1) {
+      return false;
+    }
+
+    return _handleTypedChar(char);
+  }
+
+  /// Обробляє символ; true — клавішу використано (пробіл не натисне кнопку).
+  bool _handleTypedChar(String char) {
+    final typing = _typing!;
+    final slot = _state.nextEmptySlot;
+    if (slot == null) return false;
+
+    _syncTyping();
+
+    switch (typing.press(char)) {
+      case TypingResult.progress:
+        setState(() {});
+        return true;
+
+      case TypingResult.complete:
+        final option = _state.findOptionForSlot(slot);
+        typing.reset();
+        setState(() {});
+
+        if (option != null) _selectByKeyboard(option);
+        return true;
+
+      case TypingResult.wrong:
+        // Бульбашку ніхто не натискав, тож блимає лише слот.
+        _recordIncorrectAttempt(slot, flashSlots: {slot});
+        return true;
+
+      case TypingResult.wrongCase:
+        return true;
+
+      case TypingResult.foreign:
+      case TypingResult.noTarget:
+        return false;
+    }
+  }
+
+  /// Вибір варіанта, набраного з клавіатури: як натискання на бульбашку.
+  void _selectByKeyboard(int optionIndex) {
+    if (!_fallingElementsEnabled) {
+      unawaited(_onStaticOptionTapped(optionIndex));
+      return;
+    }
+
+    final rect = _getOptionRect(optionIndex);
+
+    if (rect == null) {
+      _onOptionSelected(optionIndex);
+      return;
+    }
+
+    unawaited(
+      _onFallingOptionTapped(
+        optionIndex,
+        rect,
+        _bubbleColorPalette.colorFor(optionIndex),
+      ),
     );
   }
 }

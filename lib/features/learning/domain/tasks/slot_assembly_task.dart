@@ -33,6 +33,13 @@ class SlotAssemblyTask<TOption>
     if (correctAnswers.isEmpty) {
       throw ArgumentError('correctAnswers must not be empty.');
     }
+    if (interactionMode is PressForSlotInteractionMode &&
+        interactionMode.keyboard != null &&
+        !requiresSequentialSelection) {
+      throw ArgumentError(
+        'Keyboard control requires requiresSequentialSelection.',
+      );
+    }
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'package:school_tasks/features/learning/domain/word_content/language.dart';
+
 sealed class SlotAssemblyInteractionMode {
   const SlotAssemblyInteractionMode();
 }
@@ -19,6 +21,7 @@ class PressForSlotInteractionMode extends SlotAssemblyInteractionMode {
     this.flightDuration = const Duration(milliseconds: 700),
     this.edgeBehavior = FallingEdgeBehavior.failAndRestart,
     this.edgeRestartDelay = const Duration(milliseconds: 600),
+    this.keyboard,
   });
 
   final bool fallingElementsEnabled;
@@ -36,6 +39,10 @@ class PressForSlotInteractionMode extends SlotAssemblyInteractionMode {
   /// Скільки блок стоїть унизу перед новим падінням
   /// ([FallingEdgeBehavior.failAndRestart]).
   final Duration edgeRestartDelay;
+
+  /// Клавіатурне керування; null — вимкнено. Потрібне послідовне
+  /// заповнення слотів зліва направо.
+  final SlotAssemblyKeyboardConfig? keyboard;
 }
 
 class DragToSlotInteractionMode extends SlotAssemblyInteractionMode {
@@ -43,4 +50,18 @@ class DragToSlotInteractionMode extends SlotAssemblyInteractionMode {
 
   /// Масштаб бульбашки під час перетягування.
   final double dragScale;
+}
+
+/// Керування падаючими/натискуваними варіантами з фізичної клавіатури.
+class SlotAssemblyKeyboardConfig {
+  const SlotAssemblyKeyboardConfig({
+    required this.language,
+    this.caseSensitive = false,
+  });
+
+  /// Мова розкладки: за нею визначається, які символи мають значення.
+  final Language language;
+
+  /// Чи важливий регістр (РИ ≠ ри).
+  final bool caseSensitive;
 }

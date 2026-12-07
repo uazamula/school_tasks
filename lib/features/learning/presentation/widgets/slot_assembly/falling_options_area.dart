@@ -37,6 +37,7 @@ class FallingOptionsArea extends StatefulWidget {
     this.height = 360,
     this.elementSize = 60,
     this.spacing = 8,
+    required this.optionKey,
   });
 
   final List<int> optionIndices;
@@ -84,6 +85,10 @@ class FallingOptionsArea extends StatefulWidget {
 
   /// Горизонтальна відстань між бульбашками й стартовий крок рядів.
   final double spacing;
+
+  /// Ключ бульбашки варіанта: потрібен, щоб знайти її координати
+  /// (політ при виборі з клавіатури).
+  final Key Function(int optionIndex) optionKey;
 
   @override
   State<FallingOptionsArea> createState() => _FallingOptionsAreaState();
@@ -271,6 +276,7 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
     final width = widget.itemWidths[optionIndex] * scale;
 
     return SizedBox(
+      key: widget.optionKey(optionIndex),
       width: width,
       height: height,
       child: Builder(

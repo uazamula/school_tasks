@@ -12,6 +12,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_multiplication_
 import 'package:school_tasks/features/learning/data/topics/topic_percents.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_position_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_selection.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_slot_assembly_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test_audio.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_word_input.dart';
@@ -95,6 +96,11 @@ abstract final class LearningContent {
             LearningNode(
               id: 'keyboard_letters',
               titleKey: 'Test Keyboard Game',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'slot_assembly_demo',
+              titleKey: 'Slot Assembly Demo',
               type: LearningNodeType.topic,
             ),
             LearningNode(
@@ -273,6 +279,7 @@ abstract final class LearningContent {
     'keyboard_letters_en': TopicKeyboardLanguages.topicEn,
     'memory_endless_en': MemoryEndlessEn.topic,
     'keyboard_words_uk': TopicTypeWords.topic,
+    'slot_assembly_demo': SlotAssemblyDemo.topic,
   };
 
   static Topic getTopic(String topicId) {

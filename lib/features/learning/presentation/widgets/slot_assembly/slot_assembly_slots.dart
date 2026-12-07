@@ -18,6 +18,8 @@ class SlotAssemblySlots extends StatelessWidget {
     this.flashSlots = const {},
     this.flashToken = 0,
     this.maxWidth,
+    this.typingSlot,
+    this.typedText = '',
   });
 
   /// Поточний вміст слотів (null — слот порожній).
@@ -42,6 +44,10 @@ class SlotAssemblySlots extends StatelessWidget {
 
   /// Найбільша ширина слота й рядка слотів. null — без обмеження.
   final double? maxWidth;
+
+  /// Слот, що зараз набирається з клавіатури, і вже набраний префікс.
+  final int? typingSlot;
+  final String typedText;
 
   static const double _hintAlpha = 0.22;
 
@@ -119,6 +125,33 @@ class SlotAssemblySlots extends StatelessWidget {
                     color: isOccupied ? brightColor : paleColor,
                   );
 
+              // Набраний з клавіатури префікс яскравий; решта (лише з
+              // підказками) блідна, щоб не виказувати зайвого.
+              Widget? typingChild;
+
+              if (!isOccupied && i == typingSlot && typedText.isNotEmpty) {
+                final full = SlotAssemblyContent.text(correctAnswers[i]);
+                final rest = showHints
+                    ? full.characters.skip(typedText.characters.length).join()
+                    : '';
+
+                typingChild = Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: typedText,
+                        style: TextStyle(color: brightColor),
+                      ),
+                      TextSpan(
+                        text: rest,
+                        style: TextStyle(color: paleColor),
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
+                );
+              }
               return SlotFlash(
                 token: flashToken,
                 active: flashSlots.contains(i),
@@ -142,7 +175,7 @@ class SlotAssemblySlots extends StatelessWidget {
                       child: AnimatedDefaultTextStyle(
                         style: textStyle,
                         duration: const Duration(milliseconds: 200),
-                        child: SlotAssemblyContent.build(shown),
+                        child: typingChild ?? SlotAssemblyContent.build(shown),
                       ),
                     ),
                   );
