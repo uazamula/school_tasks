@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/word_picture.dart';
+import 'package:school_tasks/features/learning/data/generation/slot_assembly_letters.dart';
 import 'package:school_tasks/features/learning/data/generation/task_data_generator.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
@@ -40,6 +41,17 @@ enum SlotAssemblyDistractorMode {
   similarToCorrect,
 }
 
+/// З чого складається слово.
+enum SlotAssemblyUnit {
+  /// Зі складів: склади слова, дистрактори з пулу `syllableAudio`.
+  syllable,
+
+  /// З літер: кожна графема слова це слот, дистрактори з абетки мови.
+  /// Не діють `syllableAudio`, `distractorPattern`, `distractorMode`,
+  /// `requireSyllableAudio`.
+  letter,
+}
+
 /// Генератор завдань SlotAssembly зі слів банку.
 ///
 /// Мови. [language] це мова слова, яке складають зі складів (М1): за нею
@@ -75,7 +87,9 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     this.targetEffect,
     this.targetFontSize,
     this.promptContent = const [TextContent('Склади слово')],
-    this.textCase = MatchingTextCase.unchanged,
+    this.unit = SlotAssemblyUnit.syllable,
+    this.textCase,
+    Map<String, String> letterAudio = const {},
     Map<String, String> syllableAudio = const {},
     this.syllableHasSound = true,
     this.requireSyllableAudio = true,
@@ -86,6 +100,10 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     Random? random,
   }) : syllableAudio = Map.unmodifiable({
          for (final entry in syllableAudio.entries)
+           normalizeWordKey(entry.key): entry.value,
+       }),
+       letterAudio = Map.unmodifiable({
+         for (final entry in letterAudio.entries)
            normalizeWordKey(entry.key): entry.value,
        }),
        _random = random ?? Random();
@@ -125,7 +143,18 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
 
   /// Розмір шрифта цілі, якщо вона текстова. null — стандартний.
   final double? targetFontSize;
-  final MatchingTextCase textCase;
+
+  final SlotAssemblyUnit unit;
+
+  /// Регістр складів і слова в цілі. null: склади й ціль без змін,
+  /// літери в нижньому регістрі.
+  final MatchingTextCase? textCase;
+
+  /// Літера (нормалізована) → файл озвучки. Необов'язкова: літера без
+  /// озвучки просто мовчить.
+  final Map<String, String> letterAudio;
+
+  MatchingTextCase get _wordCase => textCase ?? MatchingTextCase.unchanged;
 
   /// Контент умови завдання (текст, аудіо тощо). Ціль (target)
   /// сюди не входить: вона визначається [targetType], [targetEffect]
@@ -148,6 +177,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
   final bool printDiagnostics;
 
   Language get _targetLang => targetLanguage ?? language;
+
   Language get _targetAudioLang => targetAudioLanguage ?? _targetLang;
 
   /// Чи показує ціль слово.
@@ -203,15 +233,36 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
 
     return List<SlotAssemblyTaskData<TaskContent>>.generate(taskCount, (index) {
       final match = matches[index];
-      final syllables = match.entry.syllables;
 
-      // Усі склади вибраного слова є правильними відповідями.
-      final correctAnswers = syllables.map(_createSyllableContent).toList();
+      final List<TaskContent> correctAnswers;
+      final List<TaskContent> wrongAnswers;
 
-      final wrongAnswers = _pickDistractors(
-        syllables,
-        selection.pool,
-      ).map(_createSyllableContent).toList();
+      if (unit == SlotAssemblyUnit.letter) {
+        final letters = SlotAssemblyLetters.split(match.entry.word, language)!;
+
+        // Одна літера — один об'єкт: повтори («мама») збігаються за
+        // ідентичністю, навіть якщо TextContent не має ==.
+        final cache = <String, TaskContent>{};
+        TaskContent contentOf(String letter) =>
+            cache.putIfAbsent(letter, () => _createLetterContent(letter));
+
+        correctAnswers = letters.map(contentOf).toList();
+        wrongAnswers = SlotAssemblyLetters.pickDistractors(
+          wordLetters: letters,
+          language: language,
+          count: wrongAnswerCount,
+          random: _random,
+        ).map(contentOf).toList();
+      } else {
+        final syllables = match.entry.syllables;
+
+        // Усі склади вибраного слова є правильними відповідями.
+        correctAnswers = syllables.map(_createSyllableContent).toList();
+        wrongAnswers = _pickDistractors(
+          syllables,
+          selection.pool,
+        ).map(_createSyllableContent).toList();
+      }
 
       return SlotAssemblyTaskData<TaskContent>(
         prompt: TaskPrompt(
@@ -241,11 +292,13 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
   // ---------------------------------------------------------------------
 
   _Selection _select() {
+    final isLetters = unit == SlotAssemblyUnit.letter;
     final targets = <String, TaskContent>{};
     final usedWordKeys = <String>{};
-    final pool = _createDistractorPool();
+    final pool = isLetters ? <String, String>{} : _createDistractorPool();
 
-    final needsSyllableAudio = syllableHasSound && requireSyllableAudio;
+    final needsSyllableAudio =
+        !isLetters && syllableHasSound && requireSyllableAudio;
     var effectiveFilter = needsSyllableAudio
         ? filter.copyWith(requireSyllableAudio: SyllableAudioRequirement.all)
         : filter;
@@ -272,12 +325,17 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     );
 
     // Слово має складатися з непорожніх складів.
-    funnel = funnel.refine(
-      'склади',
-      (m) =>
-          m.entry.syllables.isNotEmpty &&
-          m.entry.syllables.every((s) => s.trim().isNotEmpty),
-    );
+    funnel = isLetters
+        ? funnel.refine(
+            'літери',
+            (m) => SlotAssemblyLetters.split(m.entry.word, language) != null,
+          )
+        : funnel.refine(
+            'склади',
+            (m) =>
+                m.entry.syllables.isNotEmpty &&
+                m.entry.syllables.every((s) => s.trim().isNotEmpty),
+          );
 
     // Потрібні ресурси для цілі (картинка, аудіо слова).
     funnel = funnel.refine('ресурси цілі', (m) {
@@ -299,6 +357,15 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
 
     // Достатньо унікальних дистракторів, не рахуючи правильних складів.
     funnel = funnel.refine('дистрактори', (m) {
+      if (isLetters) {
+        final letters = SlotAssemblyLetters.split(m.entry.word, language)!;
+        return SlotAssemblyLetters.distractorCandidates(
+              letters,
+              language,
+            ).length >=
+            wrongAnswerCount;
+      }
+
       final correctKeys = m.entry.syllables.map(normalizeWordKey).toSet();
       final overlap = correctKeys.where(pool.containsKey).length;
       return pool.length - overlap >= wrongAnswerCount;
@@ -499,7 +566,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
         }
 
         return TextContent(
-          textCase.format(targetEntry.word, _targetLang),
+          _wordCase.format(targetEntry.word, _targetLang),
           audio: audio,
         );
 
@@ -509,7 +576,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
   }
 
   TaskContent _createSyllableContent(String syllable) {
-    final formattedSyllable = textCase.format(syllable, language);
+    final formattedSyllable = _wordCase.format(syllable, language);
 
     if (!syllableHasSound) {
       return TextContent(formattedSyllable);
@@ -523,6 +590,24 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
 
     return TextContent(
       formattedSyllable,
+      audio: AudioContent.fixed(AudioPaths.resolvePronunciation(audioPath)),
+    );
+  }
+
+  TaskContent _createLetterContent(String letter) {
+    final text = (textCase ?? MatchingTextCase.lowercase).format(
+      letter,
+      language,
+    );
+
+    final audioPath = letterAudio[normalizeWordKey(letter)]?.trim();
+
+    if (audioPath == null || audioPath.isEmpty) {
+      return TextContent(text);
+    }
+
+    return TextContent(
+      text,
       audio: AudioContent.fixed(AudioPaths.resolvePronunciation(audioPath)),
     );
   }

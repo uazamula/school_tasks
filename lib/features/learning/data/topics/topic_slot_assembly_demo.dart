@@ -22,7 +22,31 @@ import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart
 import 'package:school_tasks/features/learning/domain/topic.dart';
 import 'package:school_tasks/features/learning/domain/topic_layout.dart';
 import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
+import 'package:school_tasks/features/learning/domain/word_content/int_range.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
+import 'package:school_tasks/features/learning/domain/word_content/word_filter.dart';
+
+final letterGenerator = SlotAssemblyTaskDataGenerator(
+  bank: ukEnTrWordBank,
+  taskCount: 3,
+  wrongAnswerCount: 4,
+  language: Language.uk,
+  targetLanguage: Language.tr,
+  targetType: SlotAssemblyTargetType.wordWithAudio,
+  unit: SlotAssemblyUnit.letter,
+  filter: WordFilter(wordLength: IntRange(min: 3, max: 5)),
+  requiresSequentialSelection: true,
+  interactionMode: PressForSlotInteractionMode(
+    fallingElementsEnabled: true,
+    flightAnimationEnabled: true,
+    floor: FallingLettersFloor.spikes,
+    keyboard: SlotAssemblyKeyboardConfig(language: Language.uk),
+  ),
+  uiConfig: SlotAssemblyUiConfig(
+    slotMinWidth: 24,
+    slotWidthMode: SlotWidthMode.growing,
+  ),
+);
 
 // Бачимо турецьке слово й чуємо його, складаємо українське:
 final slotAtdGenerator1 = SlotAssemblyTaskDataGenerator(
@@ -155,6 +179,7 @@ abstract final class SlotAssemblyDemo {
     taskTypeCounts: {LearningTaskType.memory: 1},
     taskOrderMode: TaskOrderMode.deterministic,
     dataSource: CompositeTaskDataSource([
+      GeneratedTaskDataSource([letterGenerator]),
       FixedTaskDataSource([..._slotAssemblyWord]),
       GeneratedTaskDataSource([slotAtdGenerator1]),
     ]),
