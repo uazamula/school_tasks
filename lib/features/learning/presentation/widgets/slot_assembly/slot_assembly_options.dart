@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_geometry.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/pop_on_hide.dart';
 
 class SlotAssemblyOptions extends StatelessWidget {
   const SlotAssemblyOptions({
@@ -14,6 +15,7 @@ class SlotAssemblyOptions extends StatelessWidget {
     required this.optionKey,
     required this.optionBuilder,
     this.spacing = AppSpacing.md,
+    this.popOnPick = false,
   });
 
   /// Ширина кожного варіанта; довжина списку — кількість варіантів.
@@ -25,17 +27,18 @@ class SlotAssemblyOptions extends StatelessWidget {
   /// Відстань між бульбашками по горизонталі й між рядами.
   final double spacing;
 
+  /// Чи лопаються вибрані варіанти (режим натискання без польоту).
+  final bool popOnPick;
+
   final bool Function(int index) isOptionVisible;
   final Key Function(int index) optionKey;
   final Widget Function(int index) optionBuilder;
 
   Widget _buildOptionSlot(int index) {
-    return Visibility(
+    return PopOnHide(
       key: ValueKey(index),
-      visible: isOptionVisible(index),
-      maintainState: true,
-      maintainAnimation: true,
-      maintainSize: true,
+      hidden: !isOptionVisible(index),
+      pop: popOnPick,
       child: KeyedSubtree(key: optionKey(index), child: optionBuilder(index)),
     );
   }

@@ -22,19 +22,18 @@ import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart
 import 'package:school_tasks/features/learning/domain/topic.dart';
 import 'package:school_tasks/features/learning/domain/topic_layout.dart';
 import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
-import 'package:school_tasks/features/learning/domain/word_content/int_range.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
 import 'package:school_tasks/features/learning/domain/word_content/word_filter.dart';
 
-final letterGenerator = SlotAssemblyTaskDataGenerator(
+final letterGenerator1 = SlotAssemblyTaskDataGenerator(
   bank: ukEnTrWordBank,
-  taskCount: 3,
+  taskCount: 1,
   wrongAnswerCount: 4,
   language: Language.uk,
   targetLanguage: Language.tr,
   targetType: SlotAssemblyTargetType.wordWithAudio,
   unit: SlotAssemblyUnit.letter,
-  filter: WordFilter(wordLength: IntRange(min: 3, max: 5)),
+  filter: WordFilter(allowedChars: {'з', 'р', 'и', 'б', 'а', 'т', 'в'}),
   requiresSequentialSelection: true,
   interactionMode: PressForSlotInteractionMode(
     fallingElementsEnabled: true,
@@ -46,6 +45,18 @@ final letterGenerator = SlotAssemblyTaskDataGenerator(
     slotMinWidth: 24,
     slotWidthMode: SlotWidthMode.growing,
   ),
+);
+
+final letterGenerator2 = SlotAssemblyTaskDataGenerator(
+  bank: ukEnTrWordBank,
+  taskCount: 1,
+  wrongAnswerCount: 4,
+  language: Language.uk,
+  targetLanguage: Language.tr,
+  targetType: SlotAssemblyTargetType.wordWithAudio,
+  unit: SlotAssemblyUnit.letter,
+  filter: WordFilter(excludedChars: {'з', 'р'}),
+  requiresSequentialSelection: true,
 );
 
 // Бачимо турецьке слово й чуємо його, складаємо українське:
@@ -179,7 +190,7 @@ abstract final class SlotAssemblyDemo {
     taskTypeCounts: {LearningTaskType.memory: 1},
     taskOrderMode: TaskOrderMode.deterministic,
     dataSource: CompositeTaskDataSource([
-      GeneratedTaskDataSource([letterGenerator]),
+      GeneratedTaskDataSource([letterGenerator1, letterGenerator2]),
       FixedTaskDataSource([..._slotAssemblyWord]),
       GeneratedTaskDataSource([slotAtdGenerator1]),
     ]),

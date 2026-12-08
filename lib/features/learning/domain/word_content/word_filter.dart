@@ -1,7 +1,6 @@
 import 'dart:math';
 
-import 'package:school_tasks/features/learning/domain/word_content/alphabets.dart';
-
+import 'alphabets.dart';
 import 'content_tag.dart';
 import 'double_range.dart';
 import 'image_meta.dart';
@@ -13,6 +12,7 @@ import 'syllable_search_position.dart';
 import 'wildcard_pattern.dart';
 import 'word_bank.dart';
 import 'word_builder.dart';
+import 'word_chars.dart';
 import 'word_concept.dart';
 import 'word_entry.dart';
 import 'word_text.dart';
@@ -178,6 +178,8 @@ class WordFilter {
     this.includeIds = const {},
     this.excludeIds = const {},
     this.onlyAlphabetLetters = false,
+    this.excludedChars = const {},
+    this.allowedChars = const {},
   });
 
   /// Слово складається лише з літер абетки своєї мови
@@ -242,6 +244,16 @@ class WordFilter {
   /// Виключені id концептів.
   final Set<String> excludeIds;
 
+  /// Слова, що містять хоча б один із цих символів, відсіюються.
+  /// Регістр неважливий, різні апострофи рівнозначні. Перевіряється слово
+  /// основної мови (яке складають).
+  final Set<String> excludedChars;
+
+  /// Якщо не порожній, слово має складатися лише із цих символів
+  /// (дефіс і апостроф теж треба дозволити явно). Зручно, коли діти
+  /// вивчили лише частину абетки.
+  final Set<String> allowedChars;
+
   /// Копія з заміною вказаних полів. Скинути поле в null не можна.
   WordFilter copyWith({
     String? wordPattern,
@@ -262,6 +274,8 @@ class WordFilter {
     Set<String>? includeIds,
     Set<String>? excludeIds,
     bool? onlyAlphabetLetters,
+    Set<String>? excludedChars,
+    Set<String>? allowedChars,
   }) {
     return WordFilter(
       wordPattern: wordPattern ?? this.wordPattern,
@@ -283,6 +297,8 @@ class WordFilter {
       includeIds: includeIds ?? this.includeIds,
       excludeIds: excludeIds ?? this.excludeIds,
       onlyAlphabetLetters: onlyAlphabetLetters ?? this.onlyAlphabetLetters,
+      excludedChars: excludedChars ?? this.excludedChars,
+      allowedChars: allowedChars ?? this.allowedChars,
     );
   }
 
@@ -519,6 +535,34 @@ class WordFilter {
         WordFilterRule(
           'літери абетки',
           (m) => Alphabets.lettersOf(m.entry.word, m.entry.language) != null
+              ? m
+              : null,
+        ),
+      );
+    }
+
+    if (excludedChars.isNotEmpty) {
+      rules.add(
+        WordFilterRule(
+          'заборонені символи',
+          (m) =>
+              WordChars.containsAny(
+                m.entry.word,
+                excludedChars,
+                m.entry.language,
+              )
+              ? null
+              : m,
+        ),
+      );
+    }
+
+    if (allowedChars.isNotEmpty) {
+      rules.add(
+        WordFilterRule(
+          'дозволені символи',
+          (m) =>
+              WordChars.onlyFrom(m.entry.word, allowedChars, m.entry.language)
               ? m
               : null,
         ),

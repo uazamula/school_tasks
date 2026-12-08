@@ -449,6 +449,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
         spacing: AppSpacing.md,
       ),
       spacing: AppSpacing.md,
+      popOnPick: _isPressInteraction && !_flightAnimationEnabled,
       isOptionVisible: (index) =>
           !_state.isOptionUsed(index) && !_flyingOptionIndices.contains(index),
       optionKey: (index) => _optionKeys[index],
