@@ -8,6 +8,7 @@ import 'package:school_tasks/features/learning/domain/dashboard_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';
 import 'package:school_tasks/features/learning/domain/fixed_task_data_source.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
@@ -44,6 +45,23 @@ final slotAtdGenerator1 = SlotAssemblyTaskDataGenerator(
 final _path = 'assets/audio/pronunciation/';
 
 final List<TaskData> _slotAssemblyWord = [
+  SlotAssemblyTaskData(
+    prompt: _prompt('Склади слово РИБА'),
+    correctAnswers: [TextContent('РИ'), TextContent('БА')],
+    wrongAnswers: [],
+    wrongAnswerCount: 0,
+  ),
+  SlotAssemblyTaskData(
+    prompt: _prompt('Склади слово РИБА'),
+    correctAnswers: [TextContent('РИ'), TextContent('БА')],
+    wrongAnswers: [TextContent('РУ')],
+    wrongAnswerCount: 0,
+    interactionMode: PressForSlotInteractionMode(
+      fallingElementsEnabled: true,
+      flightAnimationEnabled: false,
+      floor: FallingLettersFloor.fence,
+    ),
+  ),
   SlotAssemblyTaskData(
     prompt: _prompt('Набери на клавіатурі слово РИБА'),
     correctAnswers: [

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/falling_letters/falling_letters_painters.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_block_layout.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/pop_on_hide.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/shake_on_trigger.dart';
 
 /// Область, у якій блок бульбашок падає як ціле.
@@ -38,6 +41,10 @@ class FallingOptionsArea extends StatefulWidget {
     this.elementSize = 60,
     this.spacing = 8,
     required this.optionKey,
+    required this.floor,
+    required this.floorHeight,
+    required this.floorOverlap,
+    required this.popOnPick,
   });
 
   final List<int> optionIndices;
@@ -90,6 +97,13 @@ class FallingOptionsArea extends StatefulWidget {
   /// (політ при виборі з клавіатури).
   final Key Function(int optionIndex) optionKey;
 
+  final FallingLettersFloor floor;
+  final double floorHeight;
+  final double floorOverlap;
+
+  /// Чи лопаються вибрані бульбашки (режим без польоту).
+  final bool popOnPick;
+
   @override
   State<FallingOptionsArea> createState() => _FallingOptionsAreaState();
 }
@@ -113,6 +127,20 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
 
   /// Момент (за [_clock]), коли блок повернеться нагору; null — не чекаємо.
   Duration? _restartAt;
+
+  static const Duration _flashDuration = Duration(milliseconds: 400);
+
+  /// Сила червоного спалаху підлоги (1 → 0) після краю.
+  final ValueNotifier<double> _flash = ValueNotifier(0);
+  Duration? _flashStart;
+
+  /// Лінія зіткнення вища за низ області на висоту підлоги без заходження.
+  double get _collisionOffset => widget.floor == FallingLettersFloor.none
+      ? 0
+      : widget.floorHeight - widget.floorOverlap;
+
+  /// Висота, у межах якої падає блок.
+  double get _playHeight => widget.height - _collisionOffset;
 
   bool get _isFalling => !_edgeReached && _restartAt == null;
 
@@ -155,6 +183,7 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
   void dispose() {
     _ticker.dispose();
     _top.dispose();
+    _flash.dispose();
     super.dispose();
   }
 
@@ -165,9 +194,24 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
     spacing: widget.spacing,
     baseRowSpacing: widget.spacing,
     areaWidth: widget.width,
-    areaHeight: widget.height,
+    areaHeight: _playHeight,
     maxWidth: widget.maxBubbleWidth,
   );
+
+  void _updateFlash() {
+    final start = _flashStart;
+    if (start == null) return;
+
+    final t = (_clock - start).inMicroseconds / _flashDuration.inMicroseconds;
+
+    if (t >= 1) {
+      _flashStart = null;
+      _flash.value = 0;
+      return;
+    }
+
+    _flash.value = 1 - t;
+  }
 
   void _onTick(Duration elapsed) {
     final delta = elapsed - _lastTick;
@@ -176,6 +220,7 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
     if (!widget.running) return;
 
     _clock += delta;
+    _updateFlash();
 
     final restartAt = _restartAt;
 
@@ -190,14 +235,14 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
     if (_edgeReached) return;
 
     final velocity = _layout.velocity(
-      areaHeight: widget.height,
+      areaHeight: _playHeight,
       fallDuration: widget.fallDuration,
     );
 
     if (velocity <= 0) return;
 
     final edgeTop = _layout.edgeTop(
-      areaHeight: widget.height,
+      areaHeight: _playHeight,
       hiddenIndices: widget.hiddenOptionIndices,
     );
 
@@ -206,6 +251,8 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
     if (top >= edgeTop) {
       _top.value = edgeTop;
       _edgeReached = true;
+      _flashStart = _clock;
+      _flash.value = 1;
 
       widget.onReachedEdge();
       return;
@@ -263,6 +310,36 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
                 ),
               ),
             ),
+            if (widget.floor != FallingLettersFloor.none)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: widget.floorHeight,
+                child: IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _flash,
+                    builder: (context, _) {
+                      final colors = Theme.of(context).colorScheme;
+
+                      return CustomPaint(
+                        painter: FallingLettersFloorPainter(
+                          floor: widget.floor,
+                          color: widget.floor == FallingLettersFloor.spikes
+                              ? colors.outline
+                              : Color.lerp(
+                                  const Color(0xFF8D6E63),
+                                  colors.surface,
+                                  0.1,
+                                )!,
+                          flashColor: colors.error,
+                          flash: _flash.value,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -283,11 +360,9 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
         builder: (bubbleContext) {
           final errorColor = Theme.of(bubbleContext).colorScheme.error;
 
-          return Visibility(
-            visible: !widget.hiddenOptionIndices.contains(optionIndex),
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
+          return PopOnHide(
+            hidden: widget.hiddenOptionIndices.contains(optionIndex),
+            pop: widget.popOnPick,
             child: ShakeOnTrigger(
               trigger: widget.shakeCountForOption(optionIndex),
               builder: (_, flash) => FallingOptionBubble(

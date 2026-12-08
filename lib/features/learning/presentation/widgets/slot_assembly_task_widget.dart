@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:school_tasks/core/theme/app_spacing.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
+import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
 import 'package:school_tasks/features/learning/domain/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
@@ -653,6 +654,10 @@ class _SlotAssemblyTaskWidgetState<TOption>
       onReachedEdge: _onFallingReachedEdge,
       onOptionTapped: _onFallingOptionTapped,
       optionKey: (index) => _optionKeys[index],
+      floor: _pressMode?.floor ?? FallingLettersFloor.none,
+      floorHeight: _pressMode?.floorHeight ?? 20,
+      floorOverlap: _pressMode?.floorOverlap ?? 5,
+      popOnPick: !_flightAnimationEnabled,
     );
   }
 

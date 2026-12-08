@@ -1,3 +1,4 @@
+import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
 
 sealed class SlotAssemblyInteractionMode {
@@ -22,7 +23,11 @@ class PressForSlotInteractionMode extends SlotAssemblyInteractionMode {
     this.edgeBehavior = FallingEdgeBehavior.failAndRestart,
     this.edgeRestartDelay = const Duration(milliseconds: 600),
     this.keyboard,
-  });
+    this.floor = FallingLettersFloor.none,
+    this.floorHeight = 20,
+    this.floorOverlap = 5,
+  }) : assert(floorHeight >= 0),
+       assert(floorOverlap >= 0 && floorOverlap <= floorHeight);
 
   final bool fallingElementsEnabled;
   final bool flightAnimationEnabled;
@@ -43,6 +48,15 @@ class PressForSlotInteractionMode extends SlotAssemblyInteractionMode {
   /// Клавіатурне керування; null — вимкнено. Потрібне послідовне
   /// заповнення слотів зліва направо.
   final SlotAssemblyKeyboardConfig? keyboard;
+
+  /// Підлога внизу області падіння: паркан, шпичаки або нічого.
+  final FallingLettersFloor floor;
+
+  /// Висота підлоги в пікселях.
+  final double floorHeight;
+
+  /// На скільки пікселів видимий низ блока заходить у підлогу.
+  final double floorOverlap;
 }
 
 class DragToSlotInteractionMode extends SlotAssemblyInteractionMode {
