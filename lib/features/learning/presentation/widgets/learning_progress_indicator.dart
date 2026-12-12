@@ -10,7 +10,11 @@ class LearningProgressIndicator extends StatelessWidget {
     this.maximumTime,
     this.showProgress = true,
     this.showTimer = true,
+    this.retryLabel,
   });
+
+  /// Під час повтору помилок замінює смугу прогресу цим текстом.
+  final String? retryLabel;
 
   final bool showProgress;
   final bool showTimer;
@@ -42,6 +46,9 @@ class LearningProgressIndicator extends StatelessWidget {
 
     final displayedTime = _displayedTime;
 
+    final label = retryLabel;
+    final showBar = showProgress && label == null;
+
     return Container(
       padding: EdgeInsets.all(showProgress ? _indicatorPadding : 0),
       decoration: showProgress
@@ -55,7 +62,7 @@ class LearningProgressIndicator extends StatelessWidget {
             ? MainAxisAlignment.start
             : MainAxisAlignment.center,
         children: [
-          if (showProgress)
+          if (showBar)
             Expanded(
               child: _AnimatedProgressBar(
                 value: progressValue,
@@ -65,7 +72,26 @@ class LearningProgressIndicator extends StatelessWidget {
                 backgroundColor: colorScheme.surfaceContainerHighest,
               ),
             ),
-          if (showProgress && showTimer) const SizedBox(width: AppSpacing.md),
+          if (label != null)
+            showProgress
+                ? Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  )
+                : Text(
+                    label,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colorScheme.primary,
+                    ),
+                  ),
+          if ((showBar || label != null) && showTimer)
+            const SizedBox(width: AppSpacing.md),
           if (showTimer)
             Text(
               _formatDuration(displayedTime),

@@ -151,7 +151,7 @@ abstract final class TopicKeyboardLanguages {
         weights: {EvaluationCriterionType.accuracy: 1},
       ),
       layout: TopicLayout.minimalPrompt(),
-      automaticTermination: AutomaticTerminationConfig(failureLimit: 3),
+      // automaticTermination: AutomaticTerminationConfig(failureLimit: 3),
       progressionMode: TopicProgressionMode.automaticWithFeedback,
       feedbackDuration: Duration(milliseconds: 1000),
       dashboard: DashboardConfig(showRemainingAttempts: true),

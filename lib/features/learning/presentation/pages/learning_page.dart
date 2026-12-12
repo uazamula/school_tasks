@@ -103,10 +103,11 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     if (!mounted) return;
 
     final addedSteps = progress - _targetProgress;
+    final isRetry = _attempt.isRetryPhase;
 
     setState(() {
       _targetProgress = progress;
-      if (addedSteps > 0) {
+      if (addedSteps > 0 && !isRetry) {
         _completedProgressSteps += addedSteps;
       }
     });
@@ -202,8 +203,9 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     super.dispose();
   }
 
-  int get _totalProgressSteps =>
-      totalProgressSteps(_attempt.tasks.map((attemptTask) => attemptTask.task));
+  int get _totalProgressSteps => totalProgressSteps(
+    _attempt.firstPassTasks.map((attemptTask) => attemptTask.task),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -215,6 +217,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
         currentTask.isAnswered;
 
     final taskWidget = TaskWidget(
+      instanceKey: currentTask,
       task: currentTask.task,
       promptScrollable: _topic.layout.prompt.scrollable,
       result: result,
@@ -359,11 +362,12 @@ class _LearningPageState extends ConsumerState<LearningPage> {
       maximumTime: _topic.automaticTermination?.countdown,
       showProgress: showProgress,
       showTimer: showProgress ? _topic.dashboard.showTimer : true,
+      retryLabel: _attempt.isRetryPhase ? 'Виправляємо помилки' : null,
     );
   }
 
   void _onProgressStep() {
-    if (!mounted) {
+    if (!mounted || _attempt.isRetryPhase) {
       return;
     }
 
@@ -391,7 +395,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     // (_onCorrectPair/_onIncorrectPair) і самі рахують прогрес.
     if (!reportsOwnProgress(currentTask.task)) {
       _playFeedback(isCorrect: result.isCorrect);
-      _completedProgressSteps++;
+      if (!currentTask.isRetry) _completedProgressSteps++;
     }
 
     switch (_topic.progressionMode) {

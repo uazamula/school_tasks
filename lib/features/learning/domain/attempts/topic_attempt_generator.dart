@@ -1,53 +1,54 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
-import 'package:school_tasks/features/learning/data/generation/predefined_answer_selector.dart';
-import 'package:school_tasks/features/learning/data/generation/weighted_memory_board_source.dart';
-import 'package:school_tasks/features/learning/domain/attempts/attempt_task.dart';
-import 'package:school_tasks/features/learning/domain/attempts/topic_attempt.dart';
-import 'package:school_tasks/features/learning/domain/grid_position.dart';
-import 'package:school_tasks/features/learning/domain/rational.dart';
-import 'package:school_tasks/features/learning/domain/task_data/falling_letters_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/falling_word_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/fraction_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/input_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/matching_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/memory_board_mode.dart';
-import 'package:school_tasks/features/learning/domain/task_data/memory_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/selection_count_range.dart';
-import 'package:school_tasks/features/learning/domain/task_data/selection_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/word_input_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data_pool.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/matching_answer.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/matching_pair.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/memory_answer.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/memory_pair.dart';
-import 'package:school_tasks/features/learning/domain/tasks/falling_letters_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/fraction_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/input_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/keyboard/falling_word_picker.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
-import 'package:school_tasks/features/learning/domain/tasks/matching_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/memory_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/position_selection_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/selection_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/slot_assembly_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/approximate_equals_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/equals_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/set_equals_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/tolerance_config.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
-import 'package:school_tasks/features/learning/domain/tasks/word_input_task.dart';
-import 'package:school_tasks/features/learning/domain/topic.dart';
-import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
-import 'package:school_tasks/features/learning/domain/topic_result_kind.dart';
-import 'package:school_tasks/features/learning/domain/word_content/alphabets.dart';
+
+import '../../data/generation/linguistic/matching_text_case.dart';
+import '../../data/generation/predefined_answer_selector.dart';
+import '../../data/generation/weighted_memory_board_source.dart';
+import '../grid_position.dart';
+import '../rational.dart';
+import '../task_data/falling_letters_task_data.dart';
+import '../task_data/falling_word_task_data.dart';
+import '../task_data/fraction_task_data.dart';
+import '../task_data/input_task_data.dart';
+import '../task_data/matching_task_data.dart';
+import '../task_data/memory_board_mode.dart';
+import '../task_data/memory_task_data.dart';
+import '../task_data/position_selection_task_data.dart';
+import '../task_data/selection_count_range.dart';
+import '../task_data/selection_task_data.dart';
+import '../task_data/slot_assembly_task_data.dart';
+import '../task_data/task_data.dart';
+import '../task_data/word_input_task_data.dart';
+import '../task_data_pool.dart';
+import '../tasks/content/matching_answer.dart';
+import '../tasks/content/matching_pair.dart';
+import '../tasks/content/memory_answer.dart';
+import '../tasks/content/memory_pair.dart';
+import '../tasks/falling_letters_task.dart';
+import '../tasks/fraction_task.dart';
+import '../tasks/input_task.dart';
+import '../tasks/keyboard/falling_word_picker.dart';
+import '../tasks/learning_task_type.dart';
+import '../tasks/matching_task.dart';
+import '../tasks/memory_task.dart';
+import '../tasks/position_selection_task.dart';
+import '../tasks/selection_task.dart';
+import '../tasks/slot_assembly_task.dart';
+import '../tasks/solutions/approximate_equals_evaluator.dart';
+import '../tasks/solutions/equals_evaluator.dart';
+import '../tasks/solutions/set_equals_evaluator.dart';
+import '../tasks/solutions/solution.dart';
+import '../tasks/solutions/solution_evaluator.dart';
+import '../tasks/solutions/tolerance_config.dart';
+import '../tasks/task_order_mode.dart';
+import '../tasks/word_input_task.dart';
+import '../topic.dart';
+import '../topic_progression_mode.dart';
+import '../topic_result_kind.dart';
+import '../word_content/alphabets.dart';
+import 'attempt_task.dart';
+import 'topic_attempt.dart';
 
 class TopicAttemptGenerator {
   TopicAttemptGenerator({
@@ -141,7 +142,10 @@ class TopicAttemptGenerator {
     if (topic.taskOrderMode == TaskOrderMode.deterministic) {
       final data = topic.dataSource.getData();
       final tasks = data.map(_createTaskFromData).toList();
-      return TopicAttempt(tasks: _arrangeEndlessLast(topic, tasks));
+      return TopicAttempt(
+        tasks: _arrangeEndlessLast(topic, tasks),
+        mistakeRetry: topic.mistakeRetry,
+      );
     }
 
     final taskTypes = <LearningTaskType>[];
@@ -168,7 +172,10 @@ class TopicAttemptGenerator {
       return supplier();
     }).toList();
 
-    return TopicAttempt(tasks: _arrangeEndlessLast(topic, tasks));
+    return TopicAttempt(
+      tasks: _arrangeEndlessLast(topic, tasks),
+      mistakeRetry: topic.mistakeRetry,
+    );
   }
 
   List<AttemptTask<dynamic, dynamic>> _arrangeEndlessLast(
@@ -184,6 +191,9 @@ class TopicAttemptGenerator {
 
     if (endless.length > 1) {
       throw StateError('A topic can contain at most one endless memory task.');
+    }
+    if (topic.mistakeRetry != null) {
+      throw StateError('Endless memory does not support mistake retry.');
     }
     final memory = endless.single.task as MemoryTask;
     final hasGoal = memory.targetStreak != null;

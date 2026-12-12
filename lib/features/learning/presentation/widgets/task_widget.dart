@@ -40,8 +40,14 @@ class TaskWidget extends StatelessWidget {
     this.targetProgress = 0,
     this.feedbackDuration,
     this.paused = false,
+    this.instanceKey,
   });
 
+  /// Ідентифікує конкретну появу завдання на екрані. Повтор використовує
+  /// те саме завдання, тому ключ береться з AttemptTask.
+  final Object? instanceKey;
+
+  Object get _key => instanceKey ?? task;
   final Duration? feedbackDuration;
 
   final LearningTask<dynamic, dynamic> task;
@@ -63,7 +69,7 @@ class TaskWidget extends StatelessWidget {
 
   Widget buildPrompt() {
     return TaskPromptWidget(
-      key: ObjectKey(task),
+      key: ObjectKey(_key),
       prompt: task.prompt,
       scrollable: promptScrollable,
       targetProgress: targetProgress,
@@ -91,6 +97,7 @@ class TaskWidget extends StatelessWidget {
   Widget? _buildScalableInteraction() {
     if (task is SelectionTask) {
       return SelectionTaskWidget<dynamic, dynamic, dynamic>(
+        key: ObjectKey(_key),
         task: task as SelectionTask<dynamic, dynamic, dynamic>,
         result: result,
         interactionScrollable: interactionScrollable,
@@ -101,6 +108,7 @@ class TaskWidget extends StatelessWidget {
 
     if (task is FractionTask) {
       return FractionTaskWidget(
+        key: ObjectKey(_key),
         task: task as FractionTask,
         result: result as TaskResult<Set<int>, int>?,
         interactionScrollable: interactionScrollable,
@@ -111,6 +119,7 @@ class TaskWidget extends StatelessWidget {
 
     if (task is PositionSelectionTask) {
       return PositionSelectionTaskWidget(
+        key: ObjectKey(_key),
         task: task as PositionSelectionTask,
         result: result as TaskResult<List<GridPosition>, List<GridPosition>>?,
         interactionScrollable: interactionScrollable,
@@ -121,7 +130,7 @@ class TaskWidget extends StatelessWidget {
 
     if (task is WordInputTask) {
       return WordInputTaskWidget(
-        key: ObjectKey(task),
+        key: ObjectKey(_key),
         task: task as WordInputTask,
         result: result as TaskResult<String, String>?,
         interactionScrollable: interactionScrollable,
@@ -132,6 +141,7 @@ class TaskWidget extends StatelessWidget {
 
     if (task is InputTask) {
       return InputTaskWidget(
+        key: ObjectKey(_key),
         task: task as InputTask,
         result: result as TaskResult<Rational, Rational>?,
         interactionScrollable: interactionScrollable,
@@ -158,7 +168,7 @@ class TaskWidget extends StatelessWidget {
 
   Widget _buildMatching() {
     return MatchingTaskWidget(
-      key: ObjectKey(task),
+      key: ObjectKey(_key),
       task: task as MatchingTask,
       result: result as TaskResult<MatchingAnswer, List<MatchingPair>>?,
       onTaskAnswered: callbacks.onTaskAnswered,
@@ -173,7 +183,7 @@ class TaskWidget extends StatelessWidget {
 
   Widget _buildSlotAssembly() {
     return SlotAssemblyTaskWidget<dynamic>(
-      key: ObjectKey(task),
+      key: ObjectKey(_key),
       task: task as SlotAssemblyTask<dynamic>,
       result: result as TaskResult<List<dynamic>, List<dynamic>>?,
       interactionScrollable: interactionScrollable,
@@ -197,7 +207,7 @@ class TaskWidget extends StatelessWidget {
 
   Widget _buildMemory() {
     return MemoryTaskWidget(
-      key: ObjectKey(task),
+      key: ObjectKey(_key),
       task: task as MemoryTask,
       onTaskAnswered: callbacks.onTaskAnswered,
       onProgressStep: callbacks.onProgressStep,
@@ -213,7 +223,7 @@ class TaskWidget extends StatelessWidget {
 
   Widget _buildFallingLetters() {
     return FallingLettersTaskWidget(
-      key: ObjectKey(task),
+      key: ObjectKey(_key),
       task: task as FallingLettersTask,
       onTaskAnswered: callbacks.onTaskAnswered,
       onProgressStep: callbacks.onProgressStep,

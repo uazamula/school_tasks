@@ -10,6 +10,8 @@ import 'package:school_tasks/features/learning/domain/topic_layout.dart';
 import 'package:school_tasks/features/learning/domain/topic_progression_mode.dart';
 import 'package:school_tasks/features/learning/domain/topic_result_kind.dart';
 
+import 'attempts/mistake_retry_config.dart';
+
 class Topic {
   Topic({
     required this.id,
@@ -28,11 +30,16 @@ class Topic {
     this.helpAudio,
     this.helpAudioAutoplay = false,
     this.pauseTimerOnHelpAudio = true,
+    this.mistakeRetry,
   }) : assert(
          resultKind != TopicResultKind.streak ||
              automaticTermination?.failureLimit != null ||
              automaticTermination?.countdown != null,
          'Streak topics need failureLimit or countdown.',
+       ),
+       assert(
+         mistakeRetry == null || resultKind != TopicResultKind.streak,
+         'Mistake retry is not supported for streak topics.',
        );
 
   final TopicResultKind resultKind;
@@ -58,4 +65,7 @@ class Topic {
 
   /// Зупиняти секундомір, поки грає довідка.
   final bool pauseTimerOnHelpAudio;
+
+  /// Повтор завдань з помилками в кінці теми. null — вимкнено.
+  final MistakeRetryConfig? mistakeRetry;
 }
