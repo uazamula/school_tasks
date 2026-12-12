@@ -84,6 +84,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     this.answerMode = SelectionAnswerMode.subset,
     this.allowSameWordDistractors = true,
     this.skipRepeatedParts = false,
+    Set<String>? targetParts,
     this.distractorMode = SelectionDistractorMode.random,
     Map<String, String> syllableAudio = const {},
     Random? random,
@@ -91,7 +92,12 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
          for (final e in syllableAudio.entries)
            normalizeWordKey(e.key): e.value,
        }),
-       _random = random ?? Random() {
+       _random = random ?? Random(),
+       _targetKeys = targetParts == null
+           ? null
+           : Set.unmodifiable({
+               for (final p in targetParts) normalizeWordKey(p),
+             }) {
     _validate();
   }
 
@@ -159,6 +165,11 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
 
   /// Склад (нормалізований) → файл озвучки.
   final Map<String, String> syllableAudio;
+
+  /// Частини слова (літери чи склади), які можуть бути ціллю, у
+  /// нормалізованому вигляді. null — ціллю може бути будь-яка частина
+  /// слів відбору. Лише коли в умові склад чи літера.
+  final Set<String>? _targetKeys;
 
   SelectionCountRange get _range =>
       countRange ??
@@ -264,6 +275,12 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
 
     if (_usesLetters) {
       for (final letter in Alphabets.of(language)) {
+        // Озвучені варіанти: лише літери, для яких є файл озвучки.
+        if (optionAudio == SelectionAudio.syllable &&
+            !_hasSyllableAudio(letter)) {
+          continue;
+        }
+
         result.putIfAbsent(_key(letter), () => letter);
       }
       return result;
@@ -381,14 +398,17 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
       );
     }
 
-    if (promptAudio == SelectionAudio.syllable &&
-        promptElement != SelectionElement.syllable) {
-      throw ArgumentError('Prompt syllable audio needs a syllable prompt.');
+    // Озвучка складів працює і для літер: файли беруться з одного словника.
+    if (promptAudio == SelectionAudio.syllable && !_isPart(promptElement)) {
+      throw ArgumentError(
+        'Prompt syllable audio needs a syllable or letter prompt.',
+      );
     }
 
-    if (optionAudio == SelectionAudio.syllable &&
-        optionElement != SelectionElement.syllable) {
-      throw ArgumentError('Option syllable audio needs syllable options.');
+    if (optionAudio == SelectionAudio.syllable && !_isPart(optionElement)) {
+      throw ArgumentError(
+        'Option syllable audio needs syllable or letter options.',
+      );
     }
 
     switch (_relation) {
@@ -425,6 +445,20 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
         }
     }
 
+    final targets = _targetKeys;
+
+    if (targets != null) {
+      if (_relation != _Relation.wordsWithPart) {
+        throw ArgumentError(
+          'targetParts works only when the prompt is a syllable or letter.',
+        );
+      }
+
+      if (targets.isEmpty) {
+        throw ArgumentError('targetParts must not be empty.');
+      }
+    }
+
     if (distractorPoolSize < _range.optionCount - 1) {
       throw ArgumentError.value(
         distractorPoolSize,
@@ -444,6 +478,13 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
       debugPrint(
         'Selection: ${selection.funnel.funnel}'
         '${rules.isEmpty ? '' : '\n$rules'}',
+      );
+    }
+
+    if (selection.missingTargets.isNotEmpty) {
+      throw StateError(
+        'Unusable targetParts: ${selection.missingTargets.join('; ')}. '
+        'Funnel: ${selection.funnel.funnel}.',
       );
     }
 
@@ -811,6 +852,8 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     final targets = <String, _PartTarget>{};
 
     for (final entry in allKeys.entries) {
+      // Явно задані цілі: решта частин не розглядається.
+      if (_targetKeys != null && !_targetKeys.contains(entry.key)) continue;
       if (promptAudio == SelectionAudio.syllable &&
           !_hasSyllableAudio(entry.value)) {
         continue;
@@ -854,6 +897,24 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
       targets[entry.key] = _PartTarget(entry.value, correct, wrong);
     }
 
+    // Явно названа ціль, яку не вдалося використати, — помилка конфігурації.
+    final missing = <String>[];
+
+    for (final key in _targetKeys ?? const <String>{}) {
+      if (targets.containsKey(key)) continue;
+
+      final raw = allKeys[key];
+
+      missing.add(
+        raw == null
+            ? '"$key": no word contains it'
+            : (promptAudio == SelectionAudio.syllable &&
+                  !_hasSyllableAudio(raw))
+            ? '"$key": no audio in syllableAudio'
+            : '"$key": not enough correct or wrong options',
+      );
+    }
+
     funnel = funnel.refine(
       'слова цілей',
       (m) => targets.keys.any(relationKeys[m.record.id]!.contains),
@@ -865,6 +926,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
       options: options,
       partsById: partsById,
       targets: targets,
+      missingTargets: missing,
     );
   }
 
@@ -1068,6 +1130,7 @@ class _Selection {
     this.partsById = const {},
     this.partPool = const {},
     this.targets = const {},
+    this.missingTargets = const [],
   });
 
   final WordFilterResult funnel;
@@ -1089,4 +1152,7 @@ class _Selection {
 
   /// Ключ частини → ціль («слова з частиною»).
   final Map<String, _PartTarget> targets;
+
+  /// Явно задані цілі, які не вдалося використати (з причиною).
+  final List<String> missingTargets;
 }

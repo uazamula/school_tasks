@@ -5,6 +5,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_english_words.d
 import 'package:school_tasks/features/learning/data/topics/topic_fractions.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_keyboard_trainer.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_languages_demo.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_letter_a.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_matching_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_memory_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_mult_sel.dart';
@@ -23,6 +24,25 @@ import 'package:school_tasks/features/learning/domain/topic.dart';
 
 abstract final class LearningContent {
   static const List<LearningNode> items = [
+    LearningNode(
+      id: 'letters',
+      titleKey: 'Letters',
+      type: LearningNodeType.knowledgeLevel,
+      children: [
+        LearningNode(
+          id: 'letters_at_start',
+          titleKey: 'Letters At Start',
+          type: LearningNodeType.section,
+          children: [
+            LearningNode(
+              id: 'topic_letter_a_',
+              titleKey: 'Letter A 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
+          ],
+        ),
+      ],
+    ),
     LearningNode(
       id: 'grade_1',
       titleKey: 'grade1',
@@ -280,6 +300,7 @@ abstract final class LearningContent {
     'memory_endless_en': MemoryEndlessEn.topic,
     'keyboard_words_uk': TopicTypeWords.topic,
     'slot_assembly_demo': SlotAssemblyDemo.topic,
+    'topic_letter_a_': TopicLetter.topic,
   };
 
   static Topic getTopic(String topicId) {
