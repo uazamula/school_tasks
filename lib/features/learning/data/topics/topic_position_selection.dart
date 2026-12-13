@@ -31,7 +31,7 @@ abstract final class TopicPositionSelection {
       GeneratedTaskDataSource([
         HiddenWordTaskDataGenerator(
           bank: ukWordBank,
-          taskCount: 10,
+          taskCount: 2,
           rows: 5,
           columns: 6,
           directions: {WordDirection.right},

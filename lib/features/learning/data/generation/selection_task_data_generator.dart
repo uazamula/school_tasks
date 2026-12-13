@@ -439,6 +439,14 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
           throw ArgumentError('Syllable or letter options have no word audio.');
         }
 
+        // У довгому слові «всередині» може бути кілька правильних частин.
+        if (position == SyllableSearchPosition.middle) {
+          throw ArgumentError(
+            'Position middle works only when the prompt is a syllable '
+            'or letter, not for options.',
+          );
+        }
+
       case _Relation.wordsWithPart:
         if (promptAudio == SelectionAudio.word) {
           throw ArgumentError('A syllable or letter prompt has no word audio.');
@@ -967,6 +975,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
       SyllableSearchPosition.any => '',
       SyllableSearchPosition.first => ' на початку',
       SyllableSearchPosition.last => ' в кінці',
+      SyllableSearchPosition.middle => ' всередині слова',
     };
 
     if (range.isSingle) {

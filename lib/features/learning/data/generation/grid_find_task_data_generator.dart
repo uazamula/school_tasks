@@ -45,6 +45,7 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
     required this.rows,
     required this.columns,
     required this.target,
+    TaskContent? gridTarget,
     required List<TaskContent> distractors,
     this.selectionMode = SelectionMode.multiple,
     this.minTargets = 1,
@@ -56,7 +57,8 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
     this.gridContentScale = 0.55,
     this.gridMaxHeightFraction = 0.45,
     Random? random,
-  }) : distractors = List.unmodifiable(distractors),
+  }) : gridTarget = gridTarget ?? target,
+       distractors = List.unmodifiable(distractors),
        maxTargets = maxTargets ?? minTargets,
        _random = random ?? Random() {
     _validate();
@@ -79,6 +81,11 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
 
   /// Що треба знайти.
   final TaskContent target;
+
+  /// Що показується в клітинках сітки на місці цілі. За замовчуванням
+  /// збігається з [target]. Потрібне, коли ціль в умові не видима
+  /// (наприклад, звук), а в сітці треба шукати літеру.
+  final TaskContent gridTarget;
 
   /// Пул відволікаючих елементів (вибираються випадково з повтореннями).
   final List<TaskContent> distractors;
@@ -125,7 +132,7 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
       throw ArgumentError('distractors must not be empty.');
     }
 
-    if (distractors.contains(target)) {
+    if (distractors.contains(target) || distractors.contains(gridTarget)) {
       throw ArgumentError('distractors must not contain the target.');
     }
   }
@@ -153,7 +160,7 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
         [
           for (var column = 0; column < columns; column++)
             targetIndices.contains(row * columns + column)
-                ? target
+                ? gridTarget
                 : distractors[_random.nextInt(distractors.length)],
         ],
     ];

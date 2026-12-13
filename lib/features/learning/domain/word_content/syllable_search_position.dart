@@ -6,6 +6,9 @@ enum SyllableSearchPosition {
   /// Only the first syllable may match.
   first,
 
+  /// Лише склади (літери) всередині слова: без першого й останнього.
+  middle,
+
   /// Лише останній склад може збігатися.
   last,
 }
@@ -19,6 +22,10 @@ extension SyllableSearchPositionSelect on SyllableSearchPosition {
       SyllableSearchPosition.any => syllables,
       SyllableSearchPosition.first => [syllables.first],
       SyllableSearchPosition.last => [syllables.last],
+      SyllableSearchPosition.middle =>
+        syllables.length < 3
+            ? const []
+            : syllables.sublist(1, syllables.length - 1),
     };
   }
 }

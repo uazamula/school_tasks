@@ -5,7 +5,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_english_words.d
 import 'package:school_tasks/features/learning/data/topics/topic_fractions.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_keyboard_trainer.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_languages_demo.dart';
-import 'package:school_tasks/features/learning/data/topics/topic_letter_a.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_start_letter.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_matching_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_memory_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_mult_sel.dart';
@@ -37,6 +37,26 @@ abstract final class LearningContent {
             LearningNode(
               id: 'topic_letter_a_',
               titleKey: 'Letter A 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'topic_letter_e_',
+              titleKey: 'Letter E 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'topic_letter_i_',
+              titleKey: 'Letter I 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'topic_letter_o_',
+              titleKey: 'Letter O 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'topic_letter_u_',
+              titleKey: 'Letter U 🇺🇦',
               type: LearningNodeType.topic,
             ),
           ],
@@ -300,7 +320,11 @@ abstract final class LearningContent {
     'memory_endless_en': MemoryEndlessEn.topic,
     'keyboard_words_uk': TopicTypeWords.topic,
     'slot_assembly_demo': SlotAssemblyDemo.topic,
-    'topic_letter_a_': TopicLetter.topic,
+    'topic_letter_a_': TopicStartLetter.topicA,
+    'topic_letter_e_': TopicStartLetter.topicE,
+    'topic_letter_i_': TopicStartLetter.topicI,
+    'topic_letter_o_': TopicStartLetter.topicO,
+    'topic_letter_u_': TopicStartLetter.topicU,
   };
 
   static Topic getTopic(String topicId) {
