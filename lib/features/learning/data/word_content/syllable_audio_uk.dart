@@ -77,6 +77,7 @@ const Map<String, String> syllableAudioUk = {
   'кріт': 'uk_krit.mp3',
   'куб': 'uk_kub.mp3',
   'кущ': 'uk_kushch.mp3',
+  'как': 'uk_kak.mp3',
 
   'а': 'uk_a.mp3',
   'аб': 'uk_ab.mp3',
