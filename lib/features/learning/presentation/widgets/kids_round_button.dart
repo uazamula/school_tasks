@@ -50,12 +50,60 @@ class KidsRoundButton extends StatelessWidget {
   }
 }
 
+/// Товста стрілка «Вийти» без фону: розміром і кольором як звичайна іконка.
+class KidsBackButton extends StatelessWidget {
+  const KidsBackButton({
+    super.key,
+    required this.onPressed,
+    this.iconSize = 32,
+  });
+
+  final VoidCallback onPressed;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Вийти',
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkResponse(
+          onTap: onPressed,
+          radius: 28,
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: SizedBox.square(
+                dimension: iconSize,
+                child: CustomPaint(
+                  painter: _KidsIconPainter(
+                    icon: KidsButtonIcon.back,
+                    color: Theme.of(context).colorScheme.primary,
+                    strokeFactor: 0.14,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Малює іконку товстими лініями із заокругленими кінцями.
 class _KidsIconPainter extends CustomPainter {
-  const _KidsIconPainter({required this.icon, required this.color});
+  const _KidsIconPainter({
+    required this.icon,
+    required this.color,
+    this.strokeFactor = 0.18,
+  });
 
   final KidsButtonIcon icon;
   final Color color;
+
+  /// Товщина лінії в частках розміру іконки.
+  final double strokeFactor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -64,7 +112,7 @@ class _KidsIconPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = size.width * 0.18;
+      ..strokeWidth = size.width * strokeFactor;
 
     // Точки задані в частках розміру; для «назад» дзеркалимо по горизонталі.
     final mirror = icon == KidsButtonIcon.back;
@@ -98,5 +146,7 @@ class _KidsIconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _KidsIconPainter oldDelegate) =>
-      oldDelegate.icon != icon || oldDelegate.color != color;
+      oldDelegate.icon != icon ||
+      oldDelegate.color != color ||
+      oldDelegate.strokeFactor != strokeFactor;
 }

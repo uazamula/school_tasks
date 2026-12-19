@@ -253,19 +253,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                   children: [
                     Transform.translate(
                       offset: const Offset(-8, 0),
-                      child: kidsUi
-                          ? Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: KidsRoundButton(
-                          icon: KidsButtonIcon.back,
-                          color: KidsRoundButton.exitColor,
-                          tooltip: 'Вийти',
-                          size: 36,
-                          onPressed: () =>
-                              rootNavigatorKey.currentState?.maybePop(),
-                        ),
-                      )
-                          : IconButton(
+                      child: IconButton(
                         onPressed: () {
                           rootNavigatorKey.currentState?.maybePop();
                         },
@@ -312,19 +300,27 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                     dimmed: isManualAnswered,
                     promptOverlay: isManualAnswered
                         ? (kidsUi
-                        ? KidsRoundButton(
-                      icon: _attempt.isFinished
-                          ? KidsButtonIcon.finish
-                          : KidsButtonIcon.next,
-                      color: KidsRoundButton.forwardColor,
-                      tooltip: _attempt.isFinished ? 'Завершити' : 'Далі',
-                      size: 96,
-                      onPressed: _attempt.isFinished ? _finishAttempt : _onManualNext,
-                    )
-                        : FilledButton(
-                      onPressed: _attempt.isFinished ? _finishAttempt : _onManualNext,
-                      child: Text(_attempt.isFinished ? 'Завершити' : 'Далі'),
-                    ))
+                              ? KidsRoundButton(
+                                  icon: _attempt.isFinished
+                                      ? KidsButtonIcon.finish
+                                      : KidsButtonIcon.next,
+                                  color: KidsRoundButton.forwardColor,
+                                  tooltip: _attempt.isFinished
+                                      ? 'Завершити'
+                                      : 'Далі',
+                                  size: 96,
+                                  onPressed: _attempt.isFinished
+                                      ? _finishAttempt
+                                      : _onManualNext,
+                                )
+                              : FilledButton(
+                                  onPressed: _attempt.isFinished
+                                      ? _finishAttempt
+                                      : _onManualNext,
+                                  child: Text(
+                                    _attempt.isFinished ? 'Завершити' : 'Далі',
+                                  ),
+                                ))
                         : null,
                   ),
                 ),
