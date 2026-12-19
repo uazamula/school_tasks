@@ -27,7 +27,7 @@ class VisualAnswerButton extends StatelessWidget {
         onPressed: onPressed,
         style: _buttonStyle(context),
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(2),
           child: FittedBox(fit: BoxFit.contain, child: child),
         ),
       ),

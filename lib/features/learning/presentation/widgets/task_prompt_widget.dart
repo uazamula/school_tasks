@@ -6,6 +6,8 @@ import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.
 import 'package:school_tasks/features/learning/presentation/widgets/task_prompt/prompt_content_builder.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/task_prompt/prompt_target_view.dart';
 
+import '../../domain/tasks/content/audio_content.dart';
+
 /// Умова завдання: розкладка контенту й цілі.
 /// Побудову самих елементів виконують [PromptContentBuilder]
 /// та [PromptTargetView].
@@ -151,6 +153,22 @@ class TaskPromptWidget extends StatelessWidget {
     final height =
         target.height ??
         (target.target is EmojiContent ? 180.0 : _targetHeight);
+
+    // Кнопка аудіо не має власної ширини: без обмеження вона розтягується
+    // на весь рядок, тому робимо її квадратною зі стороною height.
+    if (target.target is AudioContent) {
+      return SizedBox(
+        width: maxWidth,
+        height: height,
+        child: Center(
+          child: SizedBox(
+            width: height,
+            height: height,
+            child: _buildTarget(target, textStyle),
+          ),
+        ),
+      );
+    }
 
     return SizedBox(
       width: maxWidth,

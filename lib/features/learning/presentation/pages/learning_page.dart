@@ -41,6 +41,7 @@ import 'package:school_tasks/features/learning/domain/topic_result.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/kids_result_overlay.dart';
 
 import '../../../../core/services/audio/audio_service_provider.dart';
+import '../widgets/kids_round_button.dart';
 
 class LearningPage extends ConsumerStatefulWidget {
   const LearningPage({
@@ -252,19 +253,24 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                   children: [
                     Transform.translate(
                       offset: const Offset(-8, 0),
-                      child: IconButton(
+                      child: kidsUi
+                          ? Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: KidsRoundButton(
+                          icon: KidsButtonIcon.back,
+                          color: KidsRoundButton.exitColor,
+                          tooltip: 'Вийти',
+                          size: 36,
+                          onPressed: () =>
+                              rootNavigatorKey.currentState?.maybePop(),
+                        ),
+                      )
+                          : IconButton(
                         onPressed: () {
                           rootNavigatorKey.currentState?.maybePop();
                         },
                         tooltip: 'Вийти',
-                        // Дитячий режим: більша, закруглена, кольорова, але не кричуща.
-                        iconSize: kidsUi ? 32 : null,
-                        color: kidsUi
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
-                        icon: Icon(
-                          kidsUi ? Icons.arrow_back_rounded : Icons.arrow_back,
-                        ),
+                        icon: const Icon(Icons.arrow_back),
                       ),
                     ),
                     Expanded(
@@ -305,14 +311,20 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                     interaction: taskWidget.buildInteraction(),
                     dimmed: isManualAnswered,
                     promptOverlay: isManualAnswered
-                        ? FilledButton(
-                            onPressed: _attempt.isFinished
-                                ? _finishAttempt
-                                : _onManualNext,
-                            child: Text(
-                              _attempt.isFinished ? 'Завершити' : 'Далі',
-                            ),
-                          )
+                        ? (kidsUi
+                        ? KidsRoundButton(
+                      icon: _attempt.isFinished
+                          ? KidsButtonIcon.finish
+                          : KidsButtonIcon.next,
+                      color: KidsRoundButton.forwardColor,
+                      tooltip: _attempt.isFinished ? 'Завершити' : 'Далі',
+                      size: 96,
+                      onPressed: _attempt.isFinished ? _finishAttempt : _onManualNext,
+                    )
+                        : FilledButton(
+                      onPressed: _attempt.isFinished ? _finishAttempt : _onManualNext,
+                      child: Text(_attempt.isFinished ? 'Завершити' : 'Далі'),
+                    ))
                         : null,
                   ),
                 ),

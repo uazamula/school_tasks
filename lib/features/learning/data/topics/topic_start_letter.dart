@@ -86,7 +86,7 @@ abstract final class TopicStartLetter {
         interaction: InteractionLayout(scrollable: false),
         areaOrder: TopicAreaOrder.promptFirst,
       ),
-      progressionMode: TopicProgressionMode.automaticWithFeedback,
+      progressionMode: TopicProgressionMode.manual,
       feedbackDuration: const Duration(milliseconds: 1500),
       automaticTermination: const AutomaticTerminationConfig(
         failureLimit: 3,
