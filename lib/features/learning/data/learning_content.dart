@@ -3,9 +3,11 @@ import 'package:school_tasks/features/learning/data/topics/topic_addition_within
 import 'package:school_tasks/features/learning/data/topics/topic_coding.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_english_words.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_fractions.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_image_letter_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_keyboard_trainer.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_languages_demo.dart';
-import 'package:school_tasks/features/learning/data/topics/topic_start_letter.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_letter_image_selection.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_letter_position_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_matching_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_memory_demo.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_mult_sel.dart';
@@ -35,28 +37,28 @@ abstract final class LearningContent {
           type: LearningNodeType.section,
           children: [
             LearningNode(
-              id: 'topic_letter_a_',
-              titleKey: 'Letter A 🇺🇦',
+              id: 'aieou_start_selection',
+              titleKey: 'Letter AOEIU_ 🇺🇦',
               type: LearningNodeType.topic,
             ),
             LearningNode(
-              id: 'topic_letter_e_',
-              titleKey: 'Letter E 🇺🇦',
+              id: 'aieou_middle_selection',
+              titleKey: 'Letter _AOEIU_ 🇺🇦',
               type: LearningNodeType.topic,
             ),
             LearningNode(
-              id: 'topic_letter_i_',
-              titleKey: 'Letter I 🇺🇦',
+              id: 'aieou_last_selection',
+              titleKey: 'Letter _AOEIU 🇺🇦',
               type: LearningNodeType.topic,
             ),
             LearningNode(
-              id: 'topic_letter_o_',
-              titleKey: 'Letter O 🇺🇦',
+              id: 'aieouy_pos_selection',
+              titleKey: 'PosSel letters 🇺🇦',
               type: LearningNodeType.topic,
             ),
             LearningNode(
-              id: 'topic_letter_u_',
-              titleKey: 'Letter U 🇺🇦',
+              id: 'img_prompt_letters_start_sel',
+              titleKey: 'image prompt sel letters 🇺🇦',
               type: LearningNodeType.topic,
             ),
           ],
@@ -320,11 +322,11 @@ abstract final class LearningContent {
     'memory_endless_en': MemoryEndlessEn.topic,
     'keyboard_words_uk': TopicTypeWords.topic,
     'slot_assembly_demo': SlotAssemblyDemo.topic,
-    'topic_letter_a_': TopicStartLetter.topicA,
-    'topic_letter_e_': TopicStartLetter.topicE,
-    'topic_letter_i_': TopicStartLetter.topicI,
-    'topic_letter_o_': TopicStartLetter.topicO,
-    'topic_letter_u_': TopicStartLetter.topicU,
+    'aieou_start_selection': TopicLettersImageSelection.topicAEIOUStart,
+    'aieou_middle_selection': TopicLettersImageSelection.topicAEIOUMiddle,
+    'aieou_last_selection': TopicLettersImageSelection.topicAEIOULast,
+    'aieouy_pos_selection': TopicLettersPositionSelection.topicAEIOUYPosSel,
+    'img_prompt_letters_start_sel': TopicImageLetterSelection.topicLettersStart,
   };
 
   static Topic getTopic(String topicId) {
