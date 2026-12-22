@@ -16,6 +16,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_percents.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_position_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_slot_assembly_demo.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_slot_syllables.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_test_audio.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_word_input.dart';
@@ -59,6 +60,11 @@ abstract final class LearningContent {
             LearningNode(
               id: 'img_prompt_letters_start_sel',
               titleKey: 'image prompt sel letters 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'slot_syllable_b',
+              titleKey: 'Put word together 🇺🇦',
               type: LearningNodeType.topic,
             ),
           ],
@@ -327,6 +333,7 @@ abstract final class LearningContent {
     'aieou_last_selection': TopicLettersImageSelection.topicAEIOULast,
     'aieouy_pos_selection': TopicLettersPositionSelection.topicAEIOUYPosSel,
     'img_prompt_letters_start_sel': TopicImageLetterSelection.topicLettersStart,
+    'slot_syllable_b': TopicSlotSyllables.topicLetterB,
   };
 
   static Topic getTopic(String topicId) {

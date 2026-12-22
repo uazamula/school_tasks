@@ -245,7 +245,7 @@ const Map<String, ImageMeta> generatedImageMeta = {
   'assets/images/toilet_brush.png': ImageMeta(156, 338),
   'assets/images/towel.png': ImageMeta(280, 275),
   'assets/images/toys.png': ImageMeta(300, 205),
-  'assets/images/tracktor_unit.png': ImageMeta(300, 250),
+  'assets/images/tractor_unit.png': ImageMeta(300, 250),
   'assets/images/tray.png': ImageMeta(330, 155),
   'assets/images/tulip.png': ImageMeta(205, 310),
   'assets/images/tyre.png': ImageMeta(300, 300),
