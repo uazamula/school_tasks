@@ -79,7 +79,7 @@ TaskDataGenerator _dataGenerated(String syllablePattern) =>
     SlotAssemblyTaskDataGenerator(
       bank: ukWordBank,
       taskCount: 2,
-      wrongAnswerCount: 4,
+      wrongAnswerCount: 3,
       targetType: SlotAssemblyTargetType.imageWithAudio,
       unit: SlotAssemblyUnit.syllable,
       filter: WordFilter(
@@ -87,11 +87,12 @@ TaskDataGenerator _dataGenerated(String syllablePattern) =>
         syllablePattern: syllablePattern,
         position: SyllableSearchPosition.first,
       ),
+      matchDistractorLength: true,
       requiresSequentialSelection: true,
       interactionMode: DragToSlotInteractionMode(dragScale: 1.25),
       syllableAudio: syllableAudioUk,
       uiConfig: SlotAssemblyUiConfig(
         slotMinWidth: 24,
-        slotWidthMode: SlotWidthMode.growing,
+        slotWidthMode: SlotWidthMode.perCorrectAnswer,
       ),
     );

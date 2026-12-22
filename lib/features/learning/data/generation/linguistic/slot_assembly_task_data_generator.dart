@@ -19,6 +19,7 @@ import '../../../domain/word_content/word_filter.dart';
 import '../../../domain/word_content/word_text.dart';
 import '../task_data_generator.dart';
 import 'matching_text_case.dart';
+import 'slot_assembly_distractors.dart';
 import 'slot_assembly_letters.dart';
 import 'word_picture.dart';
 
@@ -98,6 +99,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     this.requiresSequentialSelection = true,
     this.interactionMode = const PressForSlotInteractionMode(),
     this.printDiagnostics = true,
+    this.matchDistractorLength = false,
     Random? random,
   }) : syllableAudio = Map.unmodifiable({
          for (final entry in syllableAudio.entries)
@@ -177,6 +179,10 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
   /// Друкувати воронку відбору в консоль (лише в debug).
   final bool printDiagnostics;
 
+  /// Дистрактори лише тієї ж довжини, що й склади слова.
+  /// Для [SlotAssemblyUnit.letter] не діє.
+  final bool matchDistractorLength;
+
   Language get _targetLang => targetLanguage ?? language;
 
   Language get _targetAudioLang => targetAudioLanguage ?? _targetLang;
@@ -248,10 +254,15 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
             cache.putIfAbsent(letter, () => _createLetterContent(letter));
 
         correctAnswers = letters.map(contentOf).toList();
+        final available = SlotAssemblyLetters.distractorCandidates(
+          letters,
+          language,
+        ).length;
+
         wrongAnswers = SlotAssemblyLetters.pickDistractors(
           wordLetters: letters,
           language: language,
-          count: wrongAnswerCount,
+          count: min(wrongAnswerCount, available),
           random: _random,
         ).map(contentOf).toList();
       } else {
@@ -264,7 +275,12 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
           selection.pool,
         ).map(_createSyllableContent).toList();
       }
-
+      if (kDebugMode && wrongAnswers.length < wrongAnswerCount) {
+        debugPrint(
+          'SlotAssembly "${match.entry.word}": дистракторів '
+          '${wrongAnswers.length} з $wrongAnswerCount.',
+        );
+      }
       return SlotAssemblyTaskData<TaskContent>(
         prompt: TaskPrompt(
           content: promptContent,
@@ -276,7 +292,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
         ),
         correctAnswers: List.unmodifiable(correctAnswers),
         wrongAnswers: List.unmodifiable(wrongAnswers),
-        wrongAnswerCount: wrongAnswerCount,
+        wrongAnswerCount: wrongAnswers.length,
         uiConfig: uiConfig,
         requiresSequentialSelection: requiresSequentialSelection,
         interactionMode: interactionMode,
@@ -356,22 +372,6 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
       });
     }
 
-    // Достатньо унікальних дистракторів, не рахуючи правильних складів.
-    funnel = funnel.refine('дистрактори', (m) {
-      if (isLetters) {
-        final letters = SlotAssemblyLetters.split(m.entry.word, language)!;
-        return SlotAssemblyLetters.distractorCandidates(
-              letters,
-              language,
-            ).length >=
-            wrongAnswerCount;
-      }
-
-      final correctKeys = m.entry.syllables.map(normalizeWordKey).toSet();
-      final overlap = correctKeys.where(pool.containsKey).length;
-      return pool.length - overlap >= wrongAnswerCount;
-    });
-
     // Однакові слова (омоніми різних концептів) не повторюються.
     funnel = funnel.refine('унікальність слова', (m) {
       final key = normalizeWordKey(m.entry.word);
@@ -433,10 +433,12 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
 
     final correctKeys = correctSyllables.map(normalizeWordKey).toSet();
 
-    final available = [
-      for (final entry in pool.entries)
-        if (!correctKeys.contains(entry.key)) entry,
-    ];
+    final available = SlotAssemblyDistractors.candidates(
+      correctKeys: correctKeys,
+      pool: pool,
+      matchLength: matchDistractorLength,
+      pattern: _effectiveDistractorPattern,
+    );
 
     switch (distractorMode) {
       case SlotAssemblyDistractorMode.pool:
