@@ -1,7 +1,7 @@
 import 'package:school_tasks/features/learning/data/generation/generated_task_data_source.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/data/generation/selection_task_data_generator.dart';
-import 'package:school_tasks/features/learning/data/word_content/word_bank.dart';
+import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/sources/composite_task_data_source.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';

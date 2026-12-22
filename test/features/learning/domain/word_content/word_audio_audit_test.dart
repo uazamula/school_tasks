@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_tasks/features/learning/data/word_content/syllable_audio_tr.dart';
 import 'package:school_tasks/features/learning/data/word_content/syllable_audio_uk.dart';
-import 'package:school_tasks/features/learning/data/word_content/word_bank.dart';
+import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/word_content/audio_asset_listing.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
 import 'package:school_tasks/features/learning/domain/word_content/word_audio_audit.dart';

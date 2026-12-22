@@ -14,7 +14,7 @@ import 'topic_result_kind.dart';
 class Topic {
   Topic({
     required this.id,
-    required this.taskTypeCounts,
+    this.taskTypeCounts,
     required this.dataSource,
     required this.help,
     required this.evaluation,
@@ -44,7 +44,11 @@ class Topic {
   final TopicResultKind resultKind;
 
   final String id;
-  final Map<LearningTaskType, int> taskTypeCounts;
+
+  /// Скільки завдань кожного типу брати у випадковому режимі.
+  /// null — усі завдання. Тип, якого немає в мапі, не береться.
+  final Map<LearningTaskType, int>? taskTypeCounts;
+
   final TaskDataSource dataSource;
   final String help;
   final EvaluationConfig evaluation;

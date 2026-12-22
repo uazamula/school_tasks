@@ -1,7 +1,7 @@
 import 'package:school_tasks/features/learning/data/generation/generated_task_data_source.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/slot_assembly_task_data_generator.dart';
 import 'package:school_tasks/features/learning/data/word_content/syllable_audio_uk.dart';
-import 'package:school_tasks/features/learning/data/word_content/word_bank.dart';
+import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/topic/automatic_termination_config.dart';
 import 'package:school_tasks/features/learning/domain/sources/composite_task_data_source.dart';
 import 'package:school_tasks/features/learning/domain/topic/dashboard_config.dart';

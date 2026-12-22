@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:school_tasks/features/learning/data/word_content/word_bank.dart';
+import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/selection_button_config.dart';
 import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_task_data.dart';
 import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';

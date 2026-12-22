@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../data/generation/linguistic/matching_text_case.dart';
 import '../../data/generation/predefined_answer_selector.dart';
@@ -47,6 +48,7 @@ import '../topic/topic_progression_mode.dart';
 import '../topic/topic_result_kind.dart';
 import '../word_content/alphabets.dart';
 import 'attempt_task.dart';
+import 'task_type_plan.dart';
 import 'topic_attempt.dart';
 
 class TopicAttemptGenerator {
@@ -147,15 +149,27 @@ class TopicAttemptGenerator {
       );
     }
 
-    final taskTypes = <LearningTaskType>[];
+    final data = topic.dataSource.getData();
 
-    for (final entry in topic.taskTypeCounts.entries) {
-      taskTypes.addAll(List.filled(entry.value, entry.key));
+    final counts = TaskTypePlan.resolve(
+      requested: topic.taskTypeCounts,
+      available: {
+        for (final type in LearningTaskType.values)
+          type: data.where(_factoryFor(type).accepts).length,
+      },
+      onWarning: (message) {
+        if (kDebugMode) debugPrint('Topic "${topic.id}": $message');
+      },
+    );
+
+    if (counts.isEmpty) {
+      throw StateError('Topic "${topic.id}" has no tasks.');
     }
 
-    taskTypes.shuffle(_random);
-
-    final data = topic.dataSource.getData();
+    final taskTypes = [
+      for (final entry in counts.entries)
+        ...List.filled(entry.value, entry.key),
+    ]..shuffle(_random);
 
     // Пул даних створюється один раз на тип, щоб завдання одного типу
     // не повторювали дані, доки пул не вичерпається.

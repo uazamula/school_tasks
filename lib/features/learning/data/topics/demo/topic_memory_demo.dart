@@ -2,7 +2,7 @@ import 'package:school_tasks/core/theme/app_text_styles.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/matching_column_element.dart';
 import 'package:school_tasks/features/learning/data/generation/linguistic/memory_pair_builder.dart';
 import 'package:school_tasks/features/learning/data/word_content/syllable_audio_uk.dart';
-import 'package:school_tasks/features/learning/data/word_content/word_bank.dart';
+import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/topic/automatic_termination_config.dart';
 import 'package:school_tasks/features/learning/domain/topic/dashboard_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
