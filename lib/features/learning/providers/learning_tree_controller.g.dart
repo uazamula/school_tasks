@@ -7,7 +7,7 @@ part of 'learning_tree_controller.dart';
 // **************************************************************************
 
 String _$learningTreeControllerHash() =>
-    r'01931876c646de0b189d591ffa92ce83b194d4ee';
+    r'980ec49f6f9bcbf658953193bdae7b1d126dfe52';
 
 /// See also [LearningTreeController].
 @ProviderFor(LearningTreeController)

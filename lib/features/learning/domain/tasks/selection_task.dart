@@ -1,8 +1,8 @@
-import 'package:school_tasks/features/learning/domain/task_data/selection_button_config.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
+import '../results/task_result.dart';
+import '../task_data/selection_button_config.dart';
+import 'interactions/selection_interaction.dart';
+import 'learning_task.dart';
+import 'task_answer_state.dart';
 
 class SelectionTask<TOption, TAnswer, TSolution>
     extends LearningTask<TAnswer, TSolution> {
@@ -15,11 +15,11 @@ class SelectionTask<TOption, TAnswer, TSolution>
     this.buttonConfig,
     this.allowEmptyAnswer = false,
   }) : super(
-    interaction: SelectionInteraction(
-      isMultiple: isMultiple,
-      requiresConfirmation: isMultiple || requiresConfirmation,
-      allowEmptyAnswer: isMultiple && allowEmptyAnswer,
-    ),
+         interaction: SelectionInteraction(
+           isMultiple: isMultiple,
+           requiresConfirmation: isMultiple || requiresConfirmation,
+           allowEmptyAnswer: isMultiple && allowEmptyAnswer,
+         ),
        );
 
   final List<TOption> options;

@@ -14,7 +14,7 @@ abstract final class FractionData {
       parts: 40,
       selectionMode: FractionSelectionMode.both,
       decoration: FractionDecoration.sprinkles,
-      baseColor: Color(0xFFF8BBD0),   // рожева глазур
+      baseColor: Color(0xFFF8BBD0), // рожева глазур
       selectedColor: Color(0xFF8D6E63), // таця
     ),
     FractionTaskData(

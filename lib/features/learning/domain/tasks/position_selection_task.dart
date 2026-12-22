@@ -1,14 +1,14 @@
-import 'package:school_tasks/features/learning/domain/grid_position.dart';
-import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/content_grid.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_mode.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/any_equals_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/set_equals_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
+import '../math/grid_position.dart';
+import '../results/task_result.dart';
+import '../task_data/position_selection_task_data.dart';
+import 'content/content_grid.dart';
+import 'interactions/selection_interaction.dart';
+import 'interactions/selection_mode.dart';
+import 'learning_task.dart';
+import 'solutions/any_equals_evaluator.dart';
+import 'solutions/set_equals_evaluator.dart';
+import 'solutions/solution.dart';
+import 'task_answer_state.dart';
 
 class PositionSelectionTask
     extends LearningTask<List<GridPosition>, List<GridPosition>> {

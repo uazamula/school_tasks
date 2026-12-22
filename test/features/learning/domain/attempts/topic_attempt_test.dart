@@ -3,7 +3,7 @@ import 'package:school_tasks/features/learning/domain/attempts/attempt_task.dart
 import 'package:school_tasks/features/learning/domain/attempts/mistake_retry_config.dart';
 import 'package:school_tasks/features/learning/domain/attempts/topic_attempt.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
+import 'package:school_tasks/features/learning/domain/results/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
 

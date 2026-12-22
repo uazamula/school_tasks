@@ -1,8 +1,8 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
-import 'package:school_tasks/features/learning/domain/tasks/input_mode.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/input_keyboard.dart';
+
+import '../../features/learning/domain/tasks/input_mode.dart';
+import '../../features/learning/presentation/widgets/input/input_keyboard.dart';
 
 /// Показує батьківський контроль. Повертає true, якщо відповідь правильна.
 /// Тап поза діалогом закриває його (false).

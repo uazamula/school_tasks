@@ -1,6 +1,6 @@
-import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/evaluation_result.dart';
-import 'package:school_tasks/features/learning/domain/topic_result_kind.dart';
+import '../evaluation/accuracy_result.dart';
+import '../evaluation/evaluation_result.dart';
+import '../topic/topic_result_kind.dart';
 
 class TopicAttemptResult {
   const TopicAttemptResult({

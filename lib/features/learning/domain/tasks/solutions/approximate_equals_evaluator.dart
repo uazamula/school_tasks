@@ -1,5 +1,5 @@
-import 'package:school_tasks/features/learning/domain/rational.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution_evaluator.dart';
+import '../../math/rational.dart';
+import 'solution_evaluator.dart';
 
 class ApproximateEqualsEvaluator extends SolutionEvaluator<Rational, Rational> {
   const ApproximateEqualsEvaluator({

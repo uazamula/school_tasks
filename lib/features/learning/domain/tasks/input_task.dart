@@ -1,9 +1,9 @@
-import 'package:school_tasks/features/learning/domain/rational.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/input_mode.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/input_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
+import '../math/rational.dart';
+import '../results/task_result.dart';
+import 'input_mode.dart';
+import 'interactions/input_interaction.dart';
+import 'learning_task.dart';
+import 'task_answer_state.dart';
 
 class InputTask extends LearningTask<Rational, Rational> {
   InputTask({

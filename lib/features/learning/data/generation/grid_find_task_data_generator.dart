@@ -1,14 +1,14 @@
 import 'dart:math';
 
-import 'package:school_tasks/features/learning/data/generation/task_data_generator.dart';
-import 'package:school_tasks/features/learning/domain/grid_position.dart';
-import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/content_grid.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_mode.dart';
+import '../../domain/math/grid_position.dart';
+import '../../domain/task_data/position_selection_task_data.dart';
+import '../../domain/task_data/task_data.dart';
+import '../../domain/tasks/content/content_grid.dart';
+import '../../domain/tasks/content/target_content.dart';
+import '../../domain/tasks/content/task_content.dart';
+import '../../domain/tasks/content/task_prompt.dart';
+import '../../domain/tasks/interactions/selection_mode.dart';
+import 'task_data_generator.dart';
 
 /// Генератор завдань «знайди ціль у сітці».
 ///

@@ -1,9 +1,9 @@
-import 'package:school_tasks/features/learning/domain/attempts/topic_completion_reason.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/criterion_evaluation_result.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/evaluation_result.dart';
-import 'package:school_tasks/features/learning/domain/topic_result_kind.dart';
+import '../evaluation/accuracy_result.dart';
+import '../evaluation/criterion_evaluation_result.dart';
+import '../evaluation/evaluation_criterion_type.dart';
+import '../evaluation/evaluation_result.dart';
+import '../topic/topic_result_kind.dart';
+import 'topic_completion_reason.dart';
 
 class TopicAttemptSnapshot {
   const TopicAttemptSnapshot({

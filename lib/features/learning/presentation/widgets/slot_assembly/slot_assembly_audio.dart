@@ -1,6 +1,6 @@
-import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/task_audio_widget.dart';
+import '../../../domain/tasks/content/audio_content.dart';
+import '../../../domain/tasks/content/task_content.dart';
+import '../shared/task_audio_widget.dart';
 
 /// Аудіо варіантів SlotAssembly: контролери відтворення за індексом
 /// варіанта та очікування останнього відтворення перед завершенням завдання.

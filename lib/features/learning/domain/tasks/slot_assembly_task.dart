@@ -1,13 +1,13 @@
-import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/progress_reporting_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/real_time_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
+import '../results/task_result.dart';
+import '../task_data/slot_assembly_ui_config.dart';
+import 'interactions/slot_assembly_interaction.dart';
+import 'interactions/slot_assembly_interaction_mode.dart';
+import 'learning_task.dart';
+import 'progress_reporting_task.dart';
+import 'real_time_task.dart';
+import 'solutions/solution.dart';
+import 'solutions/solution_evaluator.dart';
+import 'task_answer_state.dart';
 
 class SlotAssemblyTask<TOption>
     extends LearningTask<List<TOption>, List<TOption>>

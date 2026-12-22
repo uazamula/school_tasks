@@ -1,4 +1,4 @@
-import 'package:school_tasks/features/learning/domain/rational.dart';
+import '../../math/rational.dart';
 
 abstract class ToleranceConfig {
   const ToleranceConfig();

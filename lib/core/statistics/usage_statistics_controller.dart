@@ -1,7 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:school_tasks/core/model/usage_statistics.dart';
-
+import 'usage_statistics.dart';
 part 'usage_statistics_controller.g.dart';
 
 @Riverpod(keepAlive: true)

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:school_tasks/features/learning/domain/grid_position.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
+
+import '../../math/grid_position.dart';
+import 'task_content.dart';
 
 /// Прямокутна сітка контенту для завдань на вибір позиції.
 /// Не плутати з GridContent: той малює один елемент, повторений у сітці.

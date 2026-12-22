@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:school_tasks/core/navigation/kids_shell_bar.dart';
-import 'package:school_tasks/core/preferences/preferences_provider.dart';
-import 'package:school_tasks/core/ui/kids_ui_controller.dart';
-import 'package:school_tasks/features/learning/data/learning_content.dart';
-import 'package:school_tasks/features/learning/domain/learning_node.dart';
-import 'package:school_tasks/features/learning/presentation/dialogs/topic_dialog.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/learning_node_widget.dart';
-import 'package:school_tasks/features/learning/providers/learning_results_controller.dart';
-import 'package:school_tasks/features/learning/providers/learning_tree_controller.dart';
-import 'package:school_tasks/routing/app_routes.dart';
 
+import '../../../core/navigation/kids_shell_bar.dart';
+import '../../../core/preferences/preferences_provider.dart';
+import '../../../core/ui/kids_ui_controller.dart';
 import '../../../core/widgets/app_scaffold.dart';
+import '../../../routing/app_routes.dart';
+import '../../learning/data/learning_content.dart';
+import '../../learning/domain/topic/learning_node.dart';
+import '../../learning/presentation/dialogs/topic_dialog.dart';
+import '../../learning/presentation/widgets/tree/learning_node_widget.dart';
+import '../../learning/providers/learning_results_controller.dart';
+import '../../learning/providers/learning_tree_controller.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});

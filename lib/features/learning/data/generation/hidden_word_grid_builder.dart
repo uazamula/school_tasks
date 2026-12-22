@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:school_tasks/features/learning/domain/grid_position.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_direction.dart';
+import '../../domain/math/grid_position.dart';
+import '../../domain/word_content/word_direction.dart';
 
 /// Сітка із захованим словом.
 class HiddenWordGrid {

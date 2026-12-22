@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import 'package:school_tasks/core/extensions/context_extension.dart';
-import 'package:school_tasks/core/formatters/duration_formatter.dart';
-import 'package:school_tasks/core/theme/app_spacing.dart';
-import 'package:school_tasks/features/learning/domain/attempts/topic_completion_reason.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';
-import 'package:school_tasks/features/learning/domain/topic.dart';
-import 'package:school_tasks/features/learning/domain/topic_result.dart';
+import '../../../../core/extensions/context_extension.dart';
+import '../../../../core/formatters/duration_formatter.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../domain/attempts/topic_completion_reason.dart';
+import '../../domain/evaluation/evaluation_criterion_type.dart';
+import '../../domain/results/topic_result.dart';
+import '../../domain/topic/topic.dart';
 
 class TopicEvaluationDetails extends StatelessWidget {
   const TopicEvaluationDetails({

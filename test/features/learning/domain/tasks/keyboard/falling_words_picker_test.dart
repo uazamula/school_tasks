@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:school_tasks/features/learning/domain/tasks/keyboard/falling_word_picker.dart';
+import 'package:school_tasks/features/learning/domain/tasks/keyboard/falling_words_picker.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
 
 void main() {

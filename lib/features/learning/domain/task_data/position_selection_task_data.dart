@@ -1,7 +1,7 @@
-import 'package:school_tasks/features/learning/domain/grid_position.dart';
-import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/content_grid.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_mode.dart';
+import '../math/grid_position.dart';
+import '../tasks/content/content_grid.dart';
+import '../tasks/interactions/selection_mode.dart';
+import 'task_data.dart';
 
 /// Перетягування по сітці: вимкнено або виділення прямої лінії.
 enum PositionDragMode { none, line }

@@ -2,17 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:school_tasks/core/extensions/context_extension.dart';
 
-import 'package:school_tasks/core/formatters/duration_formatter.dart';
-import 'package:school_tasks/core/theme/app_spacing.dart';
-import 'package:school_tasks/features/learning/domain/attempts/topic_attempt_snapshot.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/grade_scale.dart';
-import 'package:school_tasks/features/learning/domain/topic.dart';
-import 'package:school_tasks/features/learning/domain/topic_result.dart';
-import 'package:school_tasks/features/learning/domain/topic_result_kind.dart';
-import 'package:school_tasks/features/learning/providers/effective_grade_scale_provider.dart';
-
+import '../../../../core/extensions/context_extension.dart';
+import '../../../../core/formatters/duration_formatter.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../domain/attempts/topic_attempt_snapshot.dart';
+import '../../domain/evaluation/grade_scale.dart';
+import '../../domain/results/topic_result.dart';
+import '../../domain/topic/topic.dart';
+import '../../domain/topic/topic_result_kind.dart';
+import '../../providers/effective_grade_scale_provider.dart';
 import 'topic_evaluation_details.dart';
 
 class TopicResultDialog extends ConsumerStatefulWidget {

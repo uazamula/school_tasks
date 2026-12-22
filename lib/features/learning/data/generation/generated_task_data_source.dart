@@ -1,5 +1,5 @@
-import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data_source.dart';
+import '../../domain/sources/task_data_source.dart';
+import '../../domain/task_data/task_data.dart';
 import 'task_data_generator.dart';
 
 class GeneratedTaskDataSource extends TaskDataSource {

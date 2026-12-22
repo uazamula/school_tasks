@@ -24,11 +24,11 @@ void main() {
 
   group('SlotWidths.compute', () {
     List<double> compute(
-        SlotWidthMode mode, {
-          List<double> correct = const [60, 100],
-          List<double?> shown = const [null, null],
-          double? maxWidth,
-        }) => SlotWidths.compute(
+      SlotWidthMode mode, {
+      List<double> correct = const [60, 100],
+      List<double?> shown = const [null, null],
+      double? maxWidth,
+    }) => SlotWidths.compute(
       correctWidths: correct,
       shownWidths: shown,
       mode: mode,

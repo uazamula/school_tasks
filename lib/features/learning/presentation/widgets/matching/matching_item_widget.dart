@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:school_tasks/core/theme/app_spacing.dart';
-import 'package:school_tasks/features/learning/domain/task_data/matching_button_config.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/matching/matching_content_widget.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/task_audio_widget.dart';
+import '../../../../../core/theme/app_spacing.dart';
+import '../../../domain/task_data/matching_button_config.dart';
+import '../../../domain/tasks/content/task_content.dart';
+import '../shared/task_audio_widget.dart';
+import 'matching_content_widget.dart';
 
 class MatchingItemWidget extends StatefulWidget {
   const MatchingItemWidget({

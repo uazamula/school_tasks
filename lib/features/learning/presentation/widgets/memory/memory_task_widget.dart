@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:math';
-
 import 'package:flutter/material.dart';
-import 'package:school_tasks/core/theme/app_spacing.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/streak_progress.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/memory_answer.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/memory_pair.dart';
-import 'package:school_tasks/features/learning/domain/tasks/memory_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/memory/memory_board_layout.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/memory/memory_card_view.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/task_audio_widget.dart';
+
+import '../../../../../core/theme/app_spacing.dart';
+import '../../../domain/evaluation/accuracy_result.dart';
+import '../../../domain/evaluation/streak_progress.dart';
+import '../../../domain/results/task_result.dart';
+import '../../../domain/tasks/content/audio_content.dart';
+import '../../../domain/tasks/content/memory_answer.dart';
+import '../../../domain/tasks/content/memory_pair.dart';
+import '../../../domain/tasks/memory_task.dart';
+import '../../../domain/tasks/task_answer_state.dart';
+import '../shared/task_audio_widget.dart';
+import 'memory_board_layout.dart';
+import 'memory_card_view.dart';
 
 enum _Phase { idle, bRevealing, awaitingA, resolving, boardChange }
 

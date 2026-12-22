@@ -1,12 +1,10 @@
 import 'dart:collection';
-
-import 'package:school_tasks/features/learning/domain/attempts/attempt_task.dart';
-import 'package:school_tasks/features/learning/domain/attempts/topic_attempt_result.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_progress.dart';
-
+import '../evaluation/accuracy_result.dart';
+import '../results/task_result.dart';
+import '../tasks/task_progress.dart';
+import 'attempt_task.dart';
 import 'mistake_retry_config.dart';
+import 'topic_attempt_result.dart';
 
 class TopicAttempt {
   TopicAttempt({

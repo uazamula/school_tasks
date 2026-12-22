@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:school_tasks/core/theme/app_spacing.dart';
-import 'package:school_tasks/features/learning/domain/learning_node.dart';
-import 'package:school_tasks/features/learning/domain/topic.dart';
-import 'package:school_tasks/features/learning/domain/topic_result.dart';
-
+import '../../../../core/theme/app_spacing.dart';
+import '../../domain/results/topic_result.dart';
+import '../../domain/topic/learning_node.dart';
+import '../../domain/topic/topic.dart';
 import 'topic_result_dialog.dart';
 
 class TopicDialog extends StatelessWidget {

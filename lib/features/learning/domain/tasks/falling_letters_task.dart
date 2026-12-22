@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
-import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/task_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/progress_reporting_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/real_time_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
-import 'package:school_tasks/features/learning/domain/word_content/language.dart';
+
+import '../../data/generation/linguistic/matching_text_case.dart';
+import '../results/task_result.dart';
+import '../task_data/falling_letters_config.dart';
+import '../word_content/language.dart';
+import 'interactions/task_interaction.dart';
+import 'keyboard/key_matcher.dart';
+import 'learning_task.dart';
+import 'progress_reporting_task.dart';
+import 'real_time_task.dart';
+import 'solutions/solution.dart';
+import 'solutions/solution_evaluator.dart';
+import 'task_answer_state.dart';
 
 /// Завдання «натискай літери, що падають».
 ///

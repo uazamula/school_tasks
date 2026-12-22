@@ -1,12 +1,12 @@
-import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
-import 'package:school_tasks/features/learning/domain/task_data/word_input_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/word_input_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/equals_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
-import 'package:school_tasks/features/learning/domain/word_content/language.dart';
+import '../../data/generation/linguistic/matching_text_case.dart';
+import '../results/task_result.dart';
+import '../task_data/word_input_task_data.dart';
+import '../word_content/language.dart';
+import 'interactions/word_input_interaction.dart';
+import 'learning_task.dart';
+import 'solutions/equals_evaluator.dart';
+import 'solutions/solution.dart';
+import 'task_answer_state.dart';
 
 class WordInputTask extends LearningTask<String, String> {
   WordInputTask({

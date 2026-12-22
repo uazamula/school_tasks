@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/accuracy_result.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
+import 'package:school_tasks/features/learning/domain/results/task_result.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/matching_answer.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/matching_pair.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
@@ -10,7 +10,7 @@ import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.
 import 'package:school_tasks/features/learning/domain/tasks/matching_task.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
 import 'package:school_tasks/features/learning/presentation/widgets/matching/matching_column.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/matching_task_widget.dart';
+import 'package:school_tasks/features/learning/presentation/widgets/matching/matching_task_widget.dart';
 
 /// Збирає виклики колбеків віджета.
 class _Harness {

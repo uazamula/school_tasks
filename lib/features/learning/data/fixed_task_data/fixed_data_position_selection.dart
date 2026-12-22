@@ -1,7 +1,6 @@
-import 'package:school_tasks/features/learning/domain/grid_position.dart';
+import 'package:school_tasks/features/learning/domain/math/grid_position.dart';
 import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/content_grid.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/emoji_grid.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_mode.dart';

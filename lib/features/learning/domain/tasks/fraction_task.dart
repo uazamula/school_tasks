@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'package:school_tasks/features/learning/domain/task_data/fraction_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/fraction_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/fraction_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
+import '../results/task_result.dart';
+import '../task_data/fraction_task_data.dart';
+import 'interactions/fraction_interaction.dart';
+import 'learning_task.dart';
+import 'solutions/fraction_evaluator.dart';
+import 'solutions/solution.dart';
+import 'task_answer_state.dart';
 
 class FractionTask extends LearningTask<Set<int>, int> {
   FractionTask({

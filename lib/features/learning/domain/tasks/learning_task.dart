@@ -1,7 +1,7 @@
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/task_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
+import '../results/task_result.dart';
+import 'content/task_prompt.dart';
+import 'interactions/task_interaction.dart';
+import 'solutions/solution.dart';
 
 abstract class LearningTask<TAnswer, TSolution> {
   const LearningTask({

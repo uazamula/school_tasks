@@ -1,25 +1,26 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/word_picture.dart';
-import 'package:school_tasks/features/learning/data/generation/slot_assembly_letters.dart';
-import 'package:school_tasks/features/learning/data/generation/task_data_generator.dart';
-import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
-import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
-import 'package:school_tasks/features/learning/domain/word_content/audio_paths.dart';
-import 'package:school_tasks/features/learning/domain/word_content/language.dart';
-import 'package:school_tasks/features/learning/domain/word_content/wildcard_pattern.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_bank.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_entry.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_filter.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_text.dart';
+
+import '../../../domain/task_data/slot_assembly_task_data.dart';
+import '../../../domain/task_data/slot_assembly_ui_config.dart';
+import '../../../domain/task_data/task_data.dart';
+import '../../../domain/tasks/content/audio_content.dart';
+import '../../../domain/tasks/content/target_content.dart';
+import '../../../domain/tasks/content/task_content.dart';
+import '../../../domain/tasks/content/task_prompt.dart';
+import '../../../domain/tasks/interactions/slot_assembly_interaction_mode.dart';
+import '../../../domain/word_content/audio_paths.dart';
+import '../../../domain/word_content/language.dart';
+import '../../../domain/word_content/wildcard_pattern.dart';
+import '../../../domain/word_content/word_bank.dart';
+import '../../../domain/word_content/word_entry.dart';
+import '../../../domain/word_content/word_filter.dart';
+import '../../../domain/word_content/word_text.dart';
+import '../task_data_generator.dart';
+import 'matching_text_case.dart';
+import 'slot_assembly_letters.dart';
+import 'word_picture.dart';
 
 enum SlotAssemblyTargetType {
   image,

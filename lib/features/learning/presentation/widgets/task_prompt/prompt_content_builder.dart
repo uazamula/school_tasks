@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:school_tasks/core/theme/app_spacing.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/math_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/math_content_widget.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/task_audio_widget.dart';
+
+import '../../../../../core/theme/app_spacing.dart';
+import '../../../domain/tasks/content/audio_content.dart';
+import '../../../domain/tasks/content/math_content.dart';
+import '../../../domain/tasks/content/task_content.dart';
+import '../shared/math_content_widget.dart';
+import '../shared/task_audio_widget.dart';
 
 typedef ImageContentBuilder = Widget Function(ImageContent content);
 typedef TextContentBuilder =

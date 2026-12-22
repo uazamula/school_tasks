@@ -1,13 +1,13 @@
-import 'package:school_tasks/features/learning/domain/task_data/matching_button_config.dart';
-import 'package:school_tasks/features/learning/domain/task_result.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/matching_answer.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/matching_pair.dart';
-import 'package:school_tasks/features/learning/domain/tasks/progress_reporting_task.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/matching_evaluator.dart';
-import 'package:school_tasks/features/learning/domain/tasks/solutions/solution.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/matching_interaction.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_answer_state.dart';
+import '../results/task_result.dart';
+import '../task_data/matching_button_config.dart';
+import 'content/matching_answer.dart';
+import 'content/matching_pair.dart';
+import 'interactions/matching_interaction.dart';
+import 'learning_task.dart';
+import 'progress_reporting_task.dart';
+import 'solutions/matching_evaluator.dart';
+import 'solutions/solution.dart';
+import 'task_answer_state.dart';
 
 class MatchingTask extends LearningTask<MatchingAnswer, List<MatchingPair>>
     with ProgressReportingTask {

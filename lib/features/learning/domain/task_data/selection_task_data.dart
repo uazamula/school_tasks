@@ -8,7 +8,7 @@ class SelectionTaskData<TOption> extends TaskData {
     required this.correctAnswers,
     required this.wrongAnswers,
     this.correctAnswerCount = 1,
-    this.wrongAnswerCount = 0,   // було required
+    this.wrongAnswerCount = 0, // було required
     this.countRange,
     this.requiresConfirmation = false,
     this.buttonConfig,

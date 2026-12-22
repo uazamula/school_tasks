@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:school_tasks/features/learning/domain/topic_result.dart';
 
+import '../domain/results/topic_result.dart';
 part 'learning_results_controller.g.dart';
 
 @Riverpod(keepAlive: true)

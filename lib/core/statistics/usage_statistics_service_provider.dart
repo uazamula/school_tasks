@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:school_tasks/core/preferences/preferences_provider.dart';
-import 'package:school_tasks/core/services/usage_statistics_service.dart';
-import 'package:school_tasks/core/statistics/usage_statistics_controller.dart';
-
+import '../preferences/preferences_provider.dart';
+import 'usage_statistics_controller.dart';
+import 'usage_statistics_service.dart';
 part 'usage_statistics_service_provider.g.dart';
 
 @Riverpod(keepAlive: true)

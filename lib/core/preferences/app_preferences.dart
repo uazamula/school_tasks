@@ -1,18 +1,17 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:school_tasks/core/config/app_config.dart';
-import 'package:school_tasks/core/model/usage_statistics.dart';
-import 'package:school_tasks/core/preferences/preference_values.dart';
-import 'package:school_tasks/core/theme/theme_app_theme_choice.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/grade_scale.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/topic_result_attempt.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/topic_result_display.dart';
-import 'package:school_tasks/features/learning/domain/topic_result.dart';
-import 'package:school_tasks/features/profile/model/user_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/learning/domain/evaluation/grade_scale.dart';
+import '../../features/learning/domain/evaluation/topic_result_attempt.dart';
+import '../../features/learning/domain/evaluation/topic_result_display.dart';
+import '../../features/learning/domain/results/topic_result.dart';
+import '../../features/profile/model/user_profile.dart';
+import '../config/app_config.dart';
+import '../statistics/usage_statistics.dart';
+import '../theme/theme_app_theme_choice.dart';
 import 'preference_keys.dart';
+import 'preference_values.dart';
 
 class AppPreferences {
   AppPreferences(this._prefs);
