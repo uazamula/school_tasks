@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:school_tasks/features/learning/domain/tasks/keyboard/key_matcher.dart';
+
+import '../../../domain/tasks/keyboard/key_matcher.dart';
 
 /// Результат натискання клавіші в слоті, що набирається.
 enum TypingResult {

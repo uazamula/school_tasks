@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../../../domain/tasks/content/task_content.dart';
+import '../../../domain/topic/learning_node_style.dart';
+import 'tile_tone_colors.dart';
 import 'topic_title_content.dart';
 
 /// «Піднята» плитка теми: результат зліва, назва справа.
@@ -15,6 +17,7 @@ class TopicTile extends StatefulWidget {
     required this.fallbackTitle,
     this.titleContent = const [],
     this.kidsMode = false,
+    this.style = const LearningNodeStyle(),
   });
 
   final VoidCallback? onTap;
@@ -22,6 +25,7 @@ class TopicTile extends StatefulWidget {
   final String fallbackTitle;
   final List<TaskContent> titleContent;
   final bool kidsMode;
+  final LearningNodeStyle style;
 
   @override
   State<TopicTile> createState() => _TopicTileState();
@@ -46,8 +50,25 @@ class _TopicTileState extends State<TopicTile> {
     final resultWidth = kids ? 88.0 : 56.0;
     final radius = BorderRadius.circular(kids ? 28 : 14);
 
+    // у build, перед edgeColor
+    final isDark = colors.brightness == Brightness.dark;
+    final tileColor = widget.style.tileTone?.background(
+      colors,
+      strength: isDark ? 0.22 : 0.16,
+    );
+    final resultColor =
+        widget.style.resultTone?.background(
+          colors,
+          strength: isDark ? 0.42 : 0.36,
+        ) ??
+        colors.primaryContainer.withValues(alpha: 0.4);
+
     // Основа темніша за межу лицьової частини.
-    final edgeColor = Color.lerp(colors.outlineVariant, colors.shadow, 0.35)!;
+    final edgeColor = Color.lerp(
+      tileColor ?? colors.outlineVariant,
+      colors.shadow,
+      0.35,
+    )!;
 
     final face = DecoratedBox(
       decoration: BoxDecoration(
@@ -55,7 +76,12 @@ class _TopicTileState extends State<TopicTile> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [colors.surfaceContainerLowest, colors.surfaceContainerHigh],
+          colors: tileColor == null
+              ? [colors.surfaceContainerLowest, colors.surfaceContainerHigh]
+              : [
+                  Color.lerp(tileColor, colors.surfaceContainerLowest, 0.5)!,
+                  tileColor,
+                ],
         ),
         border: Border.all(color: colors.outlineVariant, width: kids ? 2 : 1),
       ),
@@ -76,7 +102,7 @@ class _TopicTileState extends State<TopicTile> {
                   Container(
                     width: resultWidth,
                     decoration: BoxDecoration(
-                      color: colors.primaryContainer.withValues(alpha: 0.4),
+                      color: resultColor,
                       borderRadius: BorderRadius.circular(kids ? 20 : 10),
                     ),
                     child: Center(child: widget.result),

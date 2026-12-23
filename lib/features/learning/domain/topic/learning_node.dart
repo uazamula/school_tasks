@@ -1,4 +1,5 @@
 import '../tasks/content/task_content.dart';
+import 'learning_node_style.dart';
 import 'learning_node_type.dart';
 
 class LearningNode {
@@ -17,7 +18,10 @@ class LearningNode {
     required this.type,
     this.children = const [],
     this.titleContent = const [],
+    this.style = const LearningNodeStyle(),
   });
+
+  final LearningNodeStyle style;
 
   bool get hasChildren => children.isNotEmpty;
 

@@ -25,6 +25,8 @@ import 'package:school_tasks/features/learning/domain/topic/learning_node_type.d
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/topic/topic.dart';
 
+import '../domain/topic/learning_node_style.dart';
+
 abstract final class LearningContent {
   static const List<LearningNode> items = [
     LearningNode(
@@ -41,6 +43,10 @@ abstract final class LearningContent {
               id: 'aieou_start_selection',
               titleKey: 'Letter AOEIU_ 🇺🇦',
               type: LearningNodeType.topic,
+              style: LearningNodeStyle(
+                tileTone: TileTone.blue,
+                resultTone: TileTone.orange,
+              ),
             ),
             LearningNode(
               id: 'aieou_middle_selection',
@@ -80,6 +86,10 @@ abstract final class LearningContent {
           id: 'keyboard_game',
           titleKey: 'Keyboard Games',
           type: LearningNodeType.section,
+          style: LearningNodeStyle(
+            tileTone: TileTone.blue,
+            resultTone: TileTone.orange,
+          ),
           children: [
             LearningNode(
               id: 'keyboard_letters_uk',

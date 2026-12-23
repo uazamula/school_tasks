@@ -4,6 +4,7 @@ import '../../../../../core/theme/app_spacing.dart';
 import '../../../../../core/theme/app_text_styles.dart';
 import '../../../domain/results/topic_result.dart';
 import '../../../domain/topic/learning_node.dart';
+import '../../../domain/topic/learning_node_style.dart';
 import '../../../domain/topic/learning_node_type.dart';
 import '../result/topic_result_indicator.dart';
 import 'topic_tile.dart';
@@ -18,6 +19,7 @@ class LearningNodeWidget extends StatelessWidget {
     this.isNodeExpanded,
     this.onExpansionChanged,
     this.kidsMode = false,
+    this.inheritedStyle = const LearningNodeStyle(),
   });
 
   /// Дитячий режим: більші плитки тем.
@@ -30,6 +32,12 @@ class LearningNodeWidget extends StatelessWidget {
 
   final bool Function(String nodeId)? isNodeExpanded;
   final ValueChanged<String>? onExpansionChanged;
+
+  /// Стиль, успадкований від батьківських вузлів.
+  final LearningNodeStyle inheritedStyle;
+
+  /// Власний стиль вузла, доповнений успадкованим.
+  LearningNodeStyle get _style => node.style.inheritFrom(inheritedStyle);
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +58,7 @@ class LearningNodeWidget extends StatelessWidget {
               (child) => LearningNodeWidget(
                 node: child,
                 level: level + 1,
+                inheritedStyle: _style,
                 onTopicPressed: onTopicPressed,
                 getTopicResult: getTopicResult,
                 isNodeExpanded: isNodeExpanded,
@@ -94,6 +103,7 @@ class LearningNodeWidget extends StatelessWidget {
       ),
       titleContent: node.titleContent,
       fallbackTitle: node.titleKey,
+      style: _style,
     );
   }
 
