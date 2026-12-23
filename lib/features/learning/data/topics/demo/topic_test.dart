@@ -38,8 +38,8 @@ import '../../../domain/tasks/input_mode.dart';
 final FallingWordsTaskData _wordsData = FallingWordsTaskData(
   prompt: const TaskPrompt(content: [TextContent('Набирай слова, що падають')]),
   words: const ['кіт', 'собака', 'яблуко', 'добрий день', 'сонце'],
-  count: 5,
-  maxRepeats: 1,
+  count: 7,
+  maxRepeats: 2,
   language: Language.uk,
   // config: FallingLettersConfig(speed: 0.5, secondsPerChar: 1)
 );
@@ -85,6 +85,9 @@ final TaskDataSource _manyTypesTasks = CompositeTaskDataSource([
       denominator: 2,
       parts: 4,
     ),
+
+    _wordsData,
+
     const SelectionTaskData(
       prompt: TaskPrompt(content: [TextContent('Скільки буде 2 + 2?')]),
       correctAnswers: ['4'],

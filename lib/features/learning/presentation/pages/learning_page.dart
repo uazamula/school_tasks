@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../routing/app_router.dart';
 import '../../../../routing/app_routes.dart';
 import '../../data/learning_content.dart';
+import '../../domain/attempts/attempt_task.dart';
 import '../../domain/attempts/topic_attempt.dart';
 import '../../domain/attempts/topic_attempt_generator.dart';
 import '../../domain/attempts/topic_attempt_result.dart';
@@ -39,6 +40,7 @@ import '../widgets/result/kids_result_overlay.dart';
 import '../widgets/shared/kids_round_button.dart';
 import '../widgets/shared/task_audio_widget.dart';
 import '../widgets/shared/task_callbacks.dart';
+import '../widgets/shared/task_transition.dart';
 import '../widgets/shared/task_widget.dart';
 import '../widgets/shared/topic_layout_widget.dart';
 
@@ -244,7 +246,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
       interactionScrollable: _topic.layout.interaction.scrollable,
       targetProgress: _targetProgress,
       callbacks: TaskCallbacks(
-        onTaskAnswered: _onTaskAnswered,
+        onTaskAnswered: (result) => _onTaskAnswered(currentTask, result),
         onProgressStep: _onProgressStep,
         onCorrectPair: _onCorrectPair,
         onIncorrectPair: _onIncorrectPair,
@@ -312,35 +314,40 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                 ),
                 const SizedBox(height: 16),
                 Expanded(
-                  child: TopicLayoutWidget(
-                    layout: _topic.layout,
-                    prompt: taskWidget.buildPrompt(),
-                    interaction: taskWidget.buildInteraction(),
-                    dimmed: isManualAnswered,
-                    promptOverlay: isManualAnswered
-                        ? (kidsUi
-                              ? KidsRoundButton(
-                                  icon: _attempt.isFinished
-                                      ? KidsButtonIcon.finish
-                                      : KidsButtonIcon.next,
-                                  color: KidsRoundButton.forwardColor,
-                                  tooltip: _attempt.isFinished
-                                      ? 'Завершити'
-                                      : 'Далі',
-                                  size: 96,
-                                  onPressed: _attempt.isFinished
-                                      ? _finishAttempt
-                                      : _onManualNext,
-                                )
-                              : FilledButton(
-                                  onPressed: _attempt.isFinished
-                                      ? _finishAttempt
-                                      : _onManualNext,
-                                  child: Text(
-                                    _attempt.isFinished ? 'Завершити' : 'Далі',
-                                  ),
-                                ))
-                        : null,
+                  child: TaskTransition(
+                    taskKey: currentTask,
+                    child: TopicLayoutWidget(
+                      layout: _topic.layout,
+                      prompt: taskWidget.buildPrompt(),
+                      interaction: taskWidget.buildInteraction(),
+                      dimmed: isManualAnswered,
+                      promptOverlay: isManualAnswered
+                          ? (kidsUi
+                                ? KidsRoundButton(
+                                    icon: _attempt.isFinished
+                                        ? KidsButtonIcon.finish
+                                        : KidsButtonIcon.next,
+                                    color: KidsRoundButton.forwardColor,
+                                    tooltip: _attempt.isFinished
+                                        ? 'Завершити'
+                                        : 'Далі',
+                                    size: 96,
+                                    onPressed: _attempt.isFinished
+                                        ? _finishAttempt
+                                        : _onManualNext,
+                                  )
+                                : FilledButton(
+                                    onPressed: _attempt.isFinished
+                                        ? _finishAttempt
+                                        : _onManualNext,
+                                    child: Text(
+                                      _attempt.isFinished
+                                          ? 'Завершити'
+                                          : 'Далі',
+                                    ),
+                                  ))
+                          : null,
+                    ),
                   ),
                 ),
               ],
@@ -403,8 +410,15 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     });
   }
 
-  void _onTaskAnswered(TaskResult<dynamic, dynamic> result) {
+  void _onTaskAnswered(
+    AttemptTask<dynamic, dynamic> task,
+    TaskResult<dynamic, dynamic> result,
+  ) {
     final currentTask = _attempt.currentTask;
+
+    if (!identical(task, currentTask) || currentTask.isAnswered) {
+      return;
+    }
 
     if (currentTask.isAnswered) {
       return;

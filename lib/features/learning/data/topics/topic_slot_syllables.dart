@@ -1,4 +1,5 @@
 import 'package:school_tasks/features/learning/data/generation/generated_task_data_source.dart';
+import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/data/word_content/syllable_audio_uk.dart';
 import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/attempts/mistake_retry_config.dart';
@@ -79,7 +80,7 @@ TaskDataGenerator _dataGenerated(String syllablePattern) =>
     SlotAssemblyTaskDataGenerator(
       bank: ukWordBank,
       taskCount: 5,
-      wrongAnswerCount: 6,
+      wrongAnswerCount: 4,
       targetType: SlotAssemblyTargetType.imageWithAudio,
       unit: SlotAssemblyUnit.syllable,
       filter: WordFilter(
@@ -92,8 +93,12 @@ TaskDataGenerator _dataGenerated(String syllablePattern) =>
       requiresSequentialSelection: true,
       interactionMode: DragToSlotInteractionMode(dragScale: 1.25),
       syllableAudio: syllableAudioUk,
+      textCase: MatchingTextCase.uppercase,
       uiConfig: SlotAssemblyUiConfig(
         slotMinWidth: 24,
+        bubbleHeight: 70,
+        bubbleFontSizeFactor: 1.8,
         slotWidthMode: SlotWidthMode.perCorrectAnswer,
+        bubbleExpandsHorizontally: true,
       ),
     );
