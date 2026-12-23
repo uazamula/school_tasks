@@ -27,7 +27,7 @@ abstract final class TopicSlotSyllables {
   // 1. Просто додаєш потрібні теми в один рядок
   static final Topic topicLetterB = _topicData(
     id: 'slot_syllable_b',
-    syllablePattern: 'б*',
+    syllablePattern: '*б',
     help: 'починаються на цей склад',
   );
 

@@ -335,7 +335,10 @@ class _SlotAssemblyTaskWidgetState<TOption>
     final sequence = ReadAloudSequence(
       slotCount: count,
       playSlot: (slot) => _readerFor(slot).playAndWait(),
-      playWord: () => _readerFor(count).playAndWait(),
+      // Один склад без аудіо слова: озвучуємо сам склад.
+      playWord: () => _readerFor(
+        count == 1 && widget.task.readAloud?.wordAudio == null ? 0 : count,
+      ).playAndWait(),
       onHighlight: (slots) {
         if (mounted) setState(() => _highlightSlots = slots);
       },

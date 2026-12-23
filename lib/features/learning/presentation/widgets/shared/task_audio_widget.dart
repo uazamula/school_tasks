@@ -209,18 +209,13 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
   }
 
   Future<void> _togglePlayback({bool force = false}) async {
-    debugPrint('AUDIO: toggle started, state=$_playerState');
-
     if (!widget.interactive && !force) {
-      debugPrint('AUDIO: interaction disabled');
       return;
     }
 
     final audioPath = _resolveAudioPath();
-    debugPrint('AUDIO: path=$audioPath');
 
     if (audioPath == null || audioPath.trim().isEmpty) {
-      debugPrint('AUDIO: path is empty');
       return;
     }
 
@@ -229,19 +224,15 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
     switch (_playerState) {
       case PlayerState.playing:
       case PlayerState.paused:
-        debugPrint('AUDIO: stopping');
         await _player.stop();
         break;
 
       case PlayerState.stopped:
       case PlayerState.completed:
-        debugPrint('AUDIO: starting playback');
         await _player.play(AssetSource(_assetPath(audioPath)));
-        debugPrint('AUDIO: playback started');
         break;
 
       case PlayerState.disposed:
-        debugPrint('AUDIO: player disposed');
         return;
     }
   }

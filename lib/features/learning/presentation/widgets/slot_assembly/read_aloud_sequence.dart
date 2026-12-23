@@ -7,6 +7,7 @@ class ReadAloudSequence {
     required this.playSlot,
     required this.playWord,
     required this.onHighlight,
+    this.startPause = const Duration(milliseconds: 300),
     this.minStep = const Duration(milliseconds: 700),
     this.pause = const Duration(milliseconds: 400),
     this.wordPause = const Duration(milliseconds: 600),
@@ -16,6 +17,9 @@ class ReadAloudSequence {
   final Future<void> Function(int slot) playSlot;
   final Future<void> Function() playWord;
   final void Function(Set<int> slots) onHighlight;
+
+  /// Пауза між складанням слова і початком читання.
+  final Duration startPause;
 
   /// Найменша тривалість підсвічування (коли звуку немає або він короткий).
   final Duration minStep;
@@ -31,15 +35,22 @@ class ReadAloudSequence {
   }
 
   Future<void> run() async {
-    for (var i = 0; i < slotCount && !isSkipped; i++) {
-      onHighlight({i});
-      await _orSkip(Future.wait([playSlot(i), Future<void>.delayed(minStep)]));
-      if (isSkipped) break;
+    await _orSkip(Future<void>.delayed(startPause));
 
-      onHighlight(const {});
-      await _orSkip(
-        Future<void>.delayed(i == slotCount - 1 ? wordPause : pause),
-      );
+    // Односкладове слово не повторюємо: одразу читаємо все.
+    if (slotCount > 1) {
+      for (var i = 0; i < slotCount && !isSkipped; i++) {
+        onHighlight({i});
+        await _orSkip(
+          Future.wait([playSlot(i), Future<void>.delayed(minStep)]),
+        );
+        if (isSkipped) break;
+
+        onHighlight(const {});
+        await _orSkip(
+          Future<void>.delayed(i == slotCount - 1 ? wordPause : pause),
+        );
+      }
     }
 
     if (!isSkipped) {
