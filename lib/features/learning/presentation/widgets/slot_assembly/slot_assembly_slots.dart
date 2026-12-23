@@ -20,6 +20,7 @@ class SlotAssemblySlots extends StatelessWidget {
     this.maxWidth,
     this.typingSlot,
     this.typedText = '',
+    this.highlightSlots = const {},
   });
 
   /// Поточний вміст слотів (null — слот порожній).
@@ -48,6 +49,9 @@ class SlotAssemblySlots extends StatelessWidget {
   /// Слот, що зараз набирається з клавіатури, і вже набраний префікс.
   final int? typingSlot;
   final String typedText;
+
+  /// Слоти, підсвічені під час озвучення.
+  final Set<int> highlightSlots;
 
   static const double _hintAlpha = 0.22;
 
@@ -113,6 +117,8 @@ class SlotAssemblySlots extends StatelessWidget {
             builder: (context, candidateData, rejectedData) {
               final isOccupied = contents[i] != null;
 
+              final highlighted = highlightSlots.contains(i);
+
               // Підказка і доставлений елемент однакові за змістом,
               // тому відрізняються лише кольором — він плавно змінюється.
               final Object? shown = isOccupied
@@ -122,7 +128,9 @@ class SlotAssemblySlots extends StatelessWidget {
               final textStyle =
                   (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
                     fontSize: uiConfig.slotFontSize,
-                    color: isOccupied ? brightColor : paleColor,
+                    color: highlighted
+                        ? colorScheme.onPrimaryContainer
+                        : (isOccupied ? brightColor : paleColor),
                   );
 
               // Набраний з клавіатури префікс яскравий; решта (лише з
@@ -152,34 +160,41 @@ class SlotAssemblySlots extends StatelessWidget {
                   softWrap: false,
                 );
               }
-              return SlotFlash(
-                token: flashToken,
-                active: flashSlots.contains(i),
-                builder: (_, flash) {
-                  return Container(
-                    key: slotKeys[i],
-                    // Ширина й висота точні: слоти однакової висоти не
-                    // зсуваються по вертикалі, а Wrap їх не розтягує.
-                    constraints: BoxConstraints.tightFor(
-                      width: widths[i],
-                      height: uiConfig.slotHeight,
-                    ),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      // Спалах не повністю червоний, щоб текст лишався читабельним.
-                      color: Color.lerp(slotColor, errorColor, flash * 0.6),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: AnimatedDefaultTextStyle(
-                        style: textStyle,
-                        duration: const Duration(milliseconds: 200),
-                        child: typingChild ?? SlotAssemblyContent.build(shown),
+              return AnimatedScale(
+                scale: highlighted ? 1.12 : 1,
+                duration: const Duration(milliseconds: 150),
+                child: SlotFlash(
+                  token: flashToken,
+                  active: flashSlots.contains(i),
+                  builder: (_, flash) {
+                    return Container(
+                      key: slotKeys[i],
+                      // Ширина й висота точні: слоти однакової висоти не
+                      // зсуваються по вертикалі, а Wrap їх не розтягує.
+                      constraints: BoxConstraints.tightFor(
+                        width: widths[i],
+                        height: uiConfig.slotHeight,
                       ),
-                    ),
-                  );
-                },
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        // Спалах не повністю червоний, щоб текст лишався читабельним.
+                        color: highlighted
+                            ? colorScheme.primaryContainer
+                            : Color.lerp(slotColor, errorColor, flash * 0.6),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: AnimatedDefaultTextStyle(
+                          style: textStyle,
+                          duration: const Duration(milliseconds: 200),
+                          child:
+                              typingChild ?? SlotAssemblyContent.build(shown),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               );
             },
           ),

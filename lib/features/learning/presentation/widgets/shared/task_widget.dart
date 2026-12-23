@@ -202,6 +202,7 @@ class TaskWidget extends StatelessWidget {
       },
       onElementReachedEdge: callbacks.onElementReachedEdge,
       paused: paused,
+      onReadAloudChanged: callbacks.onReadAloudChanged,
     );
   }
 

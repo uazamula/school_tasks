@@ -1,4 +1,5 @@
 import '../results/task_result.dart';
+import '../task_data/slot_assembly_read_aloud.dart';
 import '../task_data/slot_assembly_ui_config.dart';
 import 'interactions/slot_assembly_interaction.dart';
 import 'interactions/slot_assembly_interaction_mode.dart';
@@ -20,6 +21,7 @@ class SlotAssemblyTask<TOption>
     this.uiConfig = const SlotAssemblyUiConfig(),
     SlotAssemblyInteractionMode interactionMode =
         const PressForSlotInteractionMode(),
+    this.readAloud,
   }) : super(
          interaction: SlotAssemblyInteraction(
            requiresSequentialSelection: requiresSequentialSelection,
@@ -52,6 +54,9 @@ class SlotAssemblyTask<TOption>
   List<TOption> get correctAnswers => solution.value;
 
   final SlotAssemblyUiConfig uiConfig;
+
+  /// null: без озвучення по складанню.
+  final SlotAssemblyReadAloud? readAloud;
 
   @override
   TaskResult<List<TOption>, List<TOption>> checkAnswer(List<TOption> answer) {

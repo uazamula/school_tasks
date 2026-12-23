@@ -16,6 +16,7 @@ class TaskCallbacks {
     this.onCorrectSlotFilled,
     this.onElementReachedEdge,
     this.onStreakChanged,
+    this.onReadAloudChanged,
   });
 
   /// Лише для endless Memory. Викликати ДО onIncorrectPairAttempt.
@@ -44,4 +45,7 @@ class TaskCallbacks {
 
   /// Падаючий елемент досяг краю.
   final VoidCallback? onElementReachedEdge;
+
+  /// Почалося (true) або закінчилося (false) озвучення складеного слова.
+  final ValueChanged<bool>? onReadAloudChanged;
 }

@@ -27,7 +27,7 @@ abstract final class TopicSlotSyllables {
   // 1. Просто додаєш потрібні теми в один рядок
   static final Topic topicLetterB = _topicData(
     id: 'slot_syllable_b',
-    syllablePattern: '???б',
+    syllablePattern: 'б*',
     help: 'починаються на цей склад',
   );
 
@@ -59,7 +59,7 @@ abstract final class TopicSlotSyllables {
         areaOrder: TopicAreaOrder.promptFirst,
       ),
       progressionMode: TopicProgressionMode.automaticWithFeedback,
-      feedbackDuration: const Duration(milliseconds: 2000),
+      feedbackDuration: const Duration(milliseconds: 1000),
       automaticTermination: const AutomaticTerminationConfig(
         failureLimit: 10,
         pauseOnExitDialog: true,
@@ -87,6 +87,7 @@ TaskDataGenerator _dataGenerated(String syllablePattern) =>
         syllablePattern: syllablePattern,
         position: SyllableSearchPosition.first,
       ),
+      readAloud: true,
       matchDistractorLength: true,
       requiresSequentialSelection: true,
       interactionMode: DragToSlotInteractionMode(dragScale: 1.25),

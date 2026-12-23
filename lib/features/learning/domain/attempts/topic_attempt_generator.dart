@@ -423,6 +423,7 @@ class TopicAttemptGenerator {
         requiresSequentialSelection: data.requiresSequentialSelection,
         uiConfig: data.uiConfig,
         interactionMode: data.interactionMode,
+        readAloud: data.readAloud,
       ),
     );
   }

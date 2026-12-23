@@ -12,6 +12,7 @@ import '../../../domain/tasks/interactions/slot_assembly_interaction.dart';
 import '../../../domain/tasks/interactions/slot_assembly_interaction_mode.dart';
 import '../../../domain/tasks/keyboard/key_matcher.dart';
 import '../../../domain/tasks/slot_assembly_task.dart';
+import '../../../domain/tasks/task_answer_state.dart';
 import '../shared/task_audio_widget.dart';
 import '../shared/task_interaction_layout.dart';
 import 'bubble_color_palette.dart';
@@ -19,6 +20,7 @@ import 'bubble_geometry.dart';
 import 'bubble_sizing.dart';
 import 'falling_option_bubble.dart';
 import 'falling_options_area.dart';
+import 'read_aloud_sequence.dart';
 import 'shake_on_trigger.dart';
 import 'slot_assembly_audio.dart';
 import 'slot_assembly_content.dart';
@@ -42,6 +44,7 @@ class SlotAssemblyTaskWidget<TOption> extends StatefulWidget {
     this.onElementReachedEdge,
     this.showSlotHints,
     this.paused = false,
+    this.onReadAloudChanged,
   });
 
   final SlotAssemblyTask<TOption> task;
@@ -59,6 +62,9 @@ class SlotAssemblyTaskWidget<TOption> extends StatefulWidget {
 
   /// Поки true (діалог виходу), падіння стоїть, а натискання ігноруються.
   final bool paused;
+
+  /// true: почалося озвучення, false: закінчилося.
+  final ValueChanged<bool>? onReadAloudChanged;
 
   @override
   State<SlotAssemblyTaskWidget<TOption>> createState() =>
@@ -112,6 +118,15 @@ class _SlotAssemblyTaskWidgetState<TOption>
 
   /// Ширина області падіння на поточній розкладці (для обмеження бульбашок).
   double? _fallingAreaWidthNow;
+
+  ReadAloudSequence? _readAloud;
+  Set<int> _highlightSlots = const {};
+
+  /// Окремі плеєри для озвучення: індекс слота, останній для слова.
+  final Map<int, AudioPlaybackController> _readers = {};
+
+  AudioPlaybackController _readerFor(int index) =>
+      _readers.putIfAbsent(index, AudioPlaybackController.new);
 
   /// Ширини бульбашок у порядку варіантів. Без розтягування це кола.
   List<double> get _bubbleWidths {
@@ -208,6 +223,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
 
   @override
   void dispose() {
+    _readAloud?.skip();
     _audio.dispose();
     HardwareKeyboard.instance.removeHandler(_onKey);
     super.dispose();
@@ -238,7 +254,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
   Widget build(BuildContext context) {
     final fallingEnabled = _fallingElementsEnabled;
 
-    return TaskInteractionLayout(
+    final layout = TaskInteractionLayout(
       scrollable: widget.interactionScrollable,
       alignment: Alignment.topCenter,
       // Вміст сам займає доступний простір, FittedBox не потрібен.
@@ -268,6 +284,70 @@ class _SlotAssemblyTaskWidgetState<TOption>
               ),
             ),
     );
+
+    final reading = _readAloud;
+
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        layout,
+        if (reading != null) ...[
+          Positioned(left: 0, top: 0, child: _buildReaders()),
+          // Дотик пропускає озвучення.
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: reading.skip,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildReaders() {
+    final contents = [
+      for (final answer in widget.task.correctAnswers)
+        SlotAssemblyAudio.audioFor(answer),
+      widget.task.readAloud?.wordAudio,
+    ];
+
+    return Offstage(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < contents.length; i++)
+            if (contents[i] case final audio?)
+              TaskAudioWidget(
+                content: audio,
+                interactive: false,
+                showIcon: false,
+                controller: _readerFor(i),
+              ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _runReadAloud() async {
+    final count = widget.task.correctAnswers.length;
+
+    final sequence = ReadAloudSequence(
+      slotCount: count,
+      playSlot: (slot) => _readerFor(slot).playAndWait(),
+      playWord: () => _readerFor(count).playAndWait(),
+      onHighlight: (slots) {
+        if (mounted) setState(() => _highlightSlots = slots);
+      },
+    );
+
+    setState(() => _readAloud = sequence);
+
+    // Плеєри зʼявляються в дереві лише після кадру.
+    await WidgetsBinding.instance.endOfFrame;
+    await sequence.run();
+
+    if (mounted) setState(() => _readAloud = null);
   }
 
   Widget _buildFlightAnimation() {
@@ -403,6 +483,13 @@ class _SlotAssemblyTaskWidgetState<TOption>
       accuracy: _state.accuracy,
     );
 
+    final readAloud =
+        widget.task.readAloud != null &&
+        result.state == TaskAnswerState.correct;
+
+    // Час зупиняється ще до кінця звуку останнього складу.
+    if (readAloud) widget.onReadAloudChanged?.call(true);
+
     final playback = _audio.takePendingPlayback();
 
     if (playback != null) {
@@ -414,6 +501,19 @@ class _SlotAssemblyTaskWidgetState<TOption>
     }
 
     if (!mounted) return;
+
+    if (readAloud) {
+      await _runReadAloud();
+
+      // Поки відкрито діалог виходу, далі не переходимо.
+      while (mounted && widget.paused) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+
+      if (!mounted) return;
+
+      widget.onReadAloudChanged?.call(false);
+    }
 
     widget.onTaskAnswered(result);
   }
@@ -437,6 +537,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
       maxWidth: maxWidth,
       typingSlot: typing == null ? null : _state.nextEmptySlot,
       typedText: typing?.typedText ?? '',
+      highlightSlots: _highlightSlots,
     );
   }
 

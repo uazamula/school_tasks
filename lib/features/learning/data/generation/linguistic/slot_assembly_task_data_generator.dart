@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../domain/task_data/slot_assembly_read_aloud.dart';
 import '../../../domain/task_data/slot_assembly_task_data.dart';
 import '../../../domain/task_data/slot_assembly_ui_config.dart';
 import '../../../domain/task_data/task_data.dart';
@@ -100,6 +101,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     this.interactionMode = const PressForSlotInteractionMode(),
     this.printDiagnostics = true,
     this.matchDistractorLength = false,
+    this.readAloud = false,
     Random? random,
   }) : syllableAudio = Map.unmodifiable({
          for (final entry in syllableAudio.entries)
@@ -182,6 +184,9 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
   /// Дистрактори лише тієї ж довжини, що й склади слова.
   /// Для [SlotAssemblyUnit.letter] не діє.
   final bool matchDistractorLength;
+
+  /// Після складання озвучити склади (літери) і все слово.
+  final bool readAloud;
 
   Language get _targetLang => targetLanguage ?? language;
 
@@ -297,8 +302,19 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
         uiConfig: uiConfig,
         requiresSequentialSelection: requiresSequentialSelection,
         interactionMode: interactionMode,
+        readAloud: readAloud ? _createReadAloud(match) : null,
       );
     });
+  }
+
+  SlotAssemblyReadAloud _createReadAloud(WordMatch match) {
+    final path = match.entry.audio?.trim();
+
+    return SlotAssemblyReadAloud(
+      wordAudio: path == null || path.isEmpty
+          ? null
+          : AudioContent.fixed(AudioPaths.resolvePronunciation(path)),
+    );
   }
 
   /// Воронка відбору без генерації завдань і без винятків:

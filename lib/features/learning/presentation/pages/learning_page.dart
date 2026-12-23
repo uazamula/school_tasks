@@ -207,6 +207,25 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     _attempt.firstPassTasks.map((attemptTask) => attemptTask.task),
   );
 
+  bool _isReadingAloud = false;
+  bool _resumeStopwatchAfterReading = false;
+
+  /// Секундомір і відлік стоять, поки озвучується складене слово.
+  void _onReadAloudChanged(bool reading) {
+    if (!mounted || _isFinishing || reading == _isReadingAloud) return;
+
+    if (reading) {
+      _stopHelpAudio();
+      _isReadingAloud = true;
+      _resumeStopwatchAfterReading = _stopwatch.isRunning;
+      _stopwatch.stop();
+      return;
+    }
+
+    _isReadingAloud = false;
+    if (_resumeStopwatchAfterReading && !_isExitPaused) _stopwatch.start();
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentTask = _attempt.currentTask;
@@ -234,6 +253,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
         onCorrectSlotFilled: _onCorrectSlotFilled,
         onElementReachedEdge: _handleElementReachedEdge,
         onStreakChanged: _onStreakChanged,
+        onReadAloudChanged: _onReadAloudChanged,
       ),
       paused: _isExitPaused,
     );
@@ -798,8 +818,8 @@ class _LearningPageState extends ConsumerState<LearningPage> {
   }
 
   /// Чи треба ставити гру на паузу, поки відкрито діалог виходу.
-  /// Чи треба ставити гру на паузу, поки відкрито діалог виходу.
   bool get _pausesOnExit {
+    if (_isReadingAloud) return true;
     if (_hasEndlessMemory) return true;
 
     final Object task = _attempt.currentTask.task;
