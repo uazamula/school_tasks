@@ -27,7 +27,7 @@ abstract final class TopicSlotSyllables {
   // 1. Просто додаєш потрібні теми в один рядок
   static final Topic topicLetterB = _topicData(
     id: 'slot_syllable_b',
-    syllablePattern: 'б*',
+    syllablePattern: '???б',
     help: 'починаються на цей склад',
   );
 
@@ -40,7 +40,7 @@ abstract final class TopicSlotSyllables {
     return Topic(
       id: id,
       //TODO зважай на загальну кількість завдань
-      taskTypeCounts: const {LearningTaskType.slotAssembly: 2},
+      // taskTypeCounts: const {LearningTaskType.slotAssembly: 5},
       taskOrderMode: TaskOrderMode.random,
       dataSource: GeneratedTaskDataSource([_dataGenerated(syllablePattern)]),
       help: 'Слова, які $help',
@@ -78,8 +78,8 @@ abstract final class TopicSlotSyllables {
 TaskDataGenerator _dataGenerated(String syllablePattern) =>
     SlotAssemblyTaskDataGenerator(
       bank: ukWordBank,
-      taskCount: 2,
-      wrongAnswerCount: 3,
+      taskCount: 5,
+      wrongAnswerCount: 6,
       targetType: SlotAssemblyTargetType.imageWithAudio,
       unit: SlotAssemblyUnit.syllable,
       filter: WordFilter(

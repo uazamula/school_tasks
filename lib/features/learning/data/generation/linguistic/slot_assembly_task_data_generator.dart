@@ -228,17 +228,18 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
       );
     }
 
-    if (matches.length < taskCount) {
-      throw StateError(
-        'Not enough suitable words to generate SlotAssemblyTaskData. '
-        'Requested: $taskCount, available: ${matches.length}. '
-        'Funnel: ${selection.funnel.funnel}.',
+    final count = min(taskCount, matches.length);
+
+    if (kDebugMode && count < taskCount) {
+      debugPrint(
+        'SlotAssembly [${targetType.name}]: слів ${matches.length}, '
+        'потрібно $taskCount. Воронка: ${selection.funnel.funnel}.',
       );
     }
 
     matches.shuffle(_random);
 
-    return List<SlotAssemblyTaskData<TaskContent>>.generate(taskCount, (index) {
+    return List<SlotAssemblyTaskData<TaskContent>>.generate(count, (index) {
       final match = matches[index];
 
       final List<TaskContent> correctAnswers;
