@@ -56,6 +56,7 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
     this.targetHeight,
     this.gridContentScale = 0.55,
     this.gridMaxHeightFraction = 0.45,
+    this.targetFrame = TargetFrame.auto,
     Random? random,
   }) : gridTarget = gridTarget ?? target,
        distractors = List.unmodifiable(distractors),
@@ -107,6 +108,9 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
   final double? targetHeight;
   final double gridContentScale;
   final double gridMaxHeightFraction;
+
+  /// Чи класти під ціль кубик.
+  final TargetFrame targetFrame;
 
   void _validate() {
     if (taskCount < 1) {
@@ -177,6 +181,7 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
           target: target,
           fontSize: targetFontSize,
           height: targetHeight,
+          frame: targetFrame,
         ),
       ),
       grid: ContentGrid(cells),

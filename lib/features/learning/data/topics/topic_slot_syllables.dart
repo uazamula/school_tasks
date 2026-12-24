@@ -3,6 +3,7 @@ import 'package:school_tasks/features/learning/data/generation/linguistic/matchi
 import 'package:school_tasks/features/learning/data/word_content/syllable_audio_uk.dart';
 import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/attempts/mistake_retry_config.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
 import 'package:school_tasks/features/learning/domain/topic/automatic_termination_config.dart';
 import 'package:school_tasks/features/learning/domain/topic/dashboard_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
@@ -89,6 +90,7 @@ TaskDataGenerator _dataGenerated(String syllablePattern) =>
         position: SyllableSearchPosition.first,
       ),
       readAloud: true,
+      targetFrame: TargetFrame.cube,
       matchDistractorLength: true,
       requiresSequentialSelection: true,
       interactionMode: DragToSlotInteractionMode(dragScale: 1.25),

@@ -62,6 +62,9 @@ class PromptContentBuilder {
     );
   }
 
+  /// Відступ підсвічування навколо обʼєкта з аудіо.
+  static const double _audioPadding = 6;
+
   /// Один елемент контенту; якщо до нього привʼязане аудіо — натискання
   /// на елемент відтворює його.
   Widget build(
@@ -72,23 +75,31 @@ class PromptContentBuilder {
     ImageContentBuilder? imageBuilder,
     TextContentBuilder? textBuilder,
   }) {
+    final audio = content.audio;
+
     final built = _buildBase(
       context,
       content,
       textStyle,
-      fullWidthText: fullWidthText,
+      // Натискна область не розтягується на весь рядок.
+      fullWidthText: fullWidthText && audio == null,
       imageBuilder: imageBuilder,
       textBuilder: textBuilder,
     );
 
-    final audio = content.audio;
     if (audio == null) return built;
 
-    return TaskAudioWidget(
-      content: audio,
-      interactive: true,
-      showIcon: false,
-      child: built,
+    return Center(
+      heightFactor: 1,
+      child: TaskAudioWidget(
+        content: audio,
+        interactive: true,
+        showIcon: false,
+        child: Padding(
+          padding: const EdgeInsets.all(_audioPadding),
+          child: built,
+        ),
+      ),
     );
   }
 

@@ -16,6 +16,11 @@ class CubeTargetView extends StatelessWidget {
   });
 
   static const double _defaultFontSize = 64;
+  static const double _defaultPictureSide = 160;
+  static const double _defaultEmojiSide = 180;
+
+  /// Відступ зображення від країв кубика (частка сторони).
+  static const double _picturePadding = 0.08;
 
   final TargetContent target;
   final TextStyle? textStyle;
@@ -29,36 +34,44 @@ class CubeTargetView extends StatelessWidget {
 
     if (cube == null || !target.usesCube) return builder(target, textStyle);
 
-    final item = target.target;
-    final audio = item is TextContent ? item.audio : null;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var view = _buildCube(context, constraints, cube);
+        final audio = target.target.audio;
 
-    final view = Center(
-      child: LayoutBuilder(
-        builder: (context, constraints) =>
-            _buildCube(context, constraints, cube),
-      ),
-    );
+        if (audio != null) {
+          view = TaskAudioWidget(
+            content: audio,
+            interactive: true,
+            showIcon: false,
+            child: view,
+          );
+        }
 
-    if (audio == null) return view;
-
-    // Натискати можна весь кубик, а не лише літеру.
-    return TaskAudioWidget(
-      content: audio,
-      interactive: true,
-      showIcon: false,
-      child: view,
+        return Center(heightFactor: 1, child: view);
+      },
     );
   }
+
+  double get _preferredPictureSide =>
+      target.height ??
+      (target.target is EmojiContent ? _defaultEmojiSide : _defaultPictureSide);
 
   Widget _buildCube(
     BuildContext context,
     BoxConstraints constraints,
     CubeStyle cube,
   ) {
-    final preferred = (target.fontSize ?? _defaultFontSize) / cube.letterScale;
-    final side = constraints.maxHeight < preferred
-        ? constraints.maxHeight
-        : preferred;
+    final item = target.target;
+    final isText = item is TextContent;
+
+    final preferred = isText
+        ? (target.fontSize ?? _defaultFontSize) / cube.letterScale
+        : _preferredPictureSide;
+
+    var side = preferred;
+    if (constraints.maxHeight < side) side = constraints.maxHeight;
+    if (constraints.maxWidth < side) side = constraints.maxWidth;
 
     var fontSize = side * cube.letterScale;
     var width = side;
@@ -70,13 +83,15 @@ class CubeTargetView extends StatelessWidget {
       height: 1.0,
     );
 
-    final item = target.target;
-    var inner = item;
+    // Аудіо вже на всьому кубику, тому з вмісту його прибираємо.
+    final inner = switch (item) {
+      TextContent(:final text) => TextContent(text),
+      ImageContent(:final imagePath) => ImageContent(imagePath),
+      EmojiContent(:final emoji) => EmojiContent(emoji),
+      _ => item,
+    };
 
     if (item is TextContent) {
-      // Аудіо вже на всьому кубику.
-      inner = TextContent(item.text);
-
       final painter = TextPainter(
         text: TextSpan(
           text: item.text,
@@ -100,6 +115,24 @@ class CubeTargetView extends StatelessWidget {
       }
     }
 
+    Widget child = builder(
+      TargetContent(
+        target: inner,
+        effect: target.effect,
+        fontSize: fontSize,
+        height: target.height,
+        frame: TargetFrame.none,
+      ),
+      style,
+    );
+
+    if (!isText) {
+      child = Padding(
+        padding: EdgeInsets.all(side * _picturePadding),
+        child: SizedBox.expand(child: child),
+      );
+    }
+
     return SizedBox(
       width: width,
       height: side,
@@ -108,21 +141,11 @@ class CubeTargetView extends StatelessWidget {
         colors: cube.normal,
         size: side,
         pressed: false,
-        // Кубик має сталий розмір, тому без системного масштабу тексту.
         child: MediaQuery(
           data: MediaQuery.of(
             context,
           ).copyWith(textScaler: TextScaler.noScaling),
-          child: builder(
-            TargetContent(
-              target: inner,
-              effect: target.effect,
-              fontSize: fontSize,
-              height: target.height,
-              frame: TargetFrame.none,
-            ),
-            style,
-          ),
+          child: child,
         ),
       ),
     );

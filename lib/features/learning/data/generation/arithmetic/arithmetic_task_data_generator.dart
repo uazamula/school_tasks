@@ -4,6 +4,7 @@ import '../../../domain/math/rational.dart';
 import '../../../domain/task_data/input_task_data.dart';
 import '../../../domain/task_data/selection_task_data.dart';
 import '../../../domain/task_data/task_data.dart';
+import '../../../domain/tasks/content/target_content.dart';
 import '../../../domain/tasks/content/task_content.dart';
 import '../../../domain/tasks/content/task_prompt.dart';
 import '../../../domain/tasks/input_mode.dart';
@@ -18,6 +19,8 @@ class ArithmeticTaskDataGenerator extends TaskDataGenerator {
     required this.operation,
     this.imageForGrid,
     this.inputMode,
+    this.targetFontSize = 48,
+    this.targetFrame = TargetFrame.auto,
     WrongAnswerGenerator? wrongAnswerGenerator,
     Random? random,
   }) : _wrongAnswerGenerator =
@@ -28,6 +31,10 @@ class ArithmeticTaskDataGenerator extends TaskDataGenerator {
   final ArithmeticOperation operation;
   final String? imageForGrid;
   final InputMode? inputMode;
+  final double targetFontSize;
+
+  /// Чи класти під ціль кубик.
+  final TargetFrame targetFrame;
 
   final WrongAnswerGenerator _wrongAnswerGenerator;
   final Random _random;
@@ -122,12 +129,23 @@ class ArithmeticTaskDataGenerator extends TaskDataGenerator {
       );
     }
 
+    return TaskPrompt(
+      content: const [TextContent('Скільки буде?')],
+      target: TargetContent(
+        target: TextContent(expression(a, operation, b)),
+        fontSize: targetFontSize,
+        frame: targetFrame,
+      ),
+    );
+  }
+
+  static String expression(int a, ArithmeticOperation operation, int b) {
     final operator = switch (operation) {
       ArithmeticOperation.addition => '+',
       ArithmeticOperation.multiplication => '×',
     };
 
-    return TaskPrompt(content: [TextContent('Скільки буде $a $operator $b?')]);
+    return '$a $operator $b =';
   }
 
   List<int> _generateValues({

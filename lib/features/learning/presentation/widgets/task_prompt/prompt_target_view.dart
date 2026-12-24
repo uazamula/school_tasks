@@ -163,7 +163,7 @@ class PromptTargetView extends StatelessWidget {
           style,
           fullWidthText: true,
           textBuilder: (content, textStyle) => SizedBox(
-            width: double.infinity,
+            width: content.audio == null ? double.infinity : null,
             child: OutlineFillText(
               text: content.text,
               style: textStyle,

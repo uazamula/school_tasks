@@ -10,6 +10,7 @@ import 'package:school_tasks/features/learning/domain/sources/fixed_task_data_so
 import 'package:school_tasks/features/learning/domain/layout/interaction_layout.dart';
 import 'package:school_tasks/features/learning/domain/layout/prompt_layout.dart';
 import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_mode.dart';
 import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
@@ -45,6 +46,7 @@ abstract final class TopicPositionSelection {
           dragMode: PositionDragMode.line,
           printDiagnostics: false,
           targetHeight: 250,
+          targetFrame: TargetFrame.cube,
         ),
         GridFindTaskDataGenerator(
           taskCount: 1,

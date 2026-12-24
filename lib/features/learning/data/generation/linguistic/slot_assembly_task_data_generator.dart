@@ -102,6 +102,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     this.printDiagnostics = true,
     this.matchDistractorLength = false,
     this.readAloud = false,
+    this.targetFrame = TargetFrame.auto,
     Random? random,
   }) : syllableAudio = Map.unmodifiable({
          for (final entry in syllableAudio.entries)
@@ -187,6 +188,9 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
 
   /// Після складання озвучити склади (літери) і все слово.
   final bool readAloud;
+
+  /// Чи класти під ціль кубик.
+  final TargetFrame targetFrame;
 
   Language get _targetLang => targetLanguage ?? language;
 
@@ -294,6 +298,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
             target: selection.targets[match.record.id]!,
             effect: targetEffect,
             fontSize: targetFontSize,
+            frame: targetFrame,
           ),
         ),
         correctAnswers: List.unmodifiable(correctAnswers),

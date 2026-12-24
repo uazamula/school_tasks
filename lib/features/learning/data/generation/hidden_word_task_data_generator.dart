@@ -1,25 +1,25 @@
 import 'dart:math';
-
 import 'package:flutter/foundation.dart';
-import 'package:school_tasks/features/learning/data/generation/hidden_word_grid_builder.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/word_picture.dart';
-import 'package:school_tasks/features/learning/data/generation/task_data_generator.dart';
-import 'package:school_tasks/features/learning/domain/task_data/position_selection_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/content_grid.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
-import 'package:school_tasks/features/learning/domain/tasks/interactions/selection_mode.dart';
-import 'package:school_tasks/features/learning/domain/word_content/alphabets.dart';
-import 'package:school_tasks/features/learning/domain/word_content/audio_paths.dart';
-import 'package:school_tasks/features/learning/domain/word_content/language.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_bank.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_direction.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_entry.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_filter.dart';
+
+import '../../domain/task_data/position_selection_task_data.dart';
+import '../../domain/task_data/task_data.dart';
+import '../../domain/tasks/content/audio_content.dart';
+import '../../domain/tasks/content/content_grid.dart';
+import '../../domain/tasks/content/target_content.dart';
+import '../../domain/tasks/content/task_content.dart';
+import '../../domain/tasks/content/task_prompt.dart';
+import '../../domain/tasks/interactions/selection_mode.dart';
+import '../../domain/word_content/alphabets.dart';
+import '../../domain/word_content/audio_paths.dart';
+import '../../domain/word_content/language.dart';
+import '../../domain/word_content/word_bank.dart';
+import '../../domain/word_content/word_direction.dart';
+import '../../domain/word_content/word_entry.dart';
+import '../../domain/word_content/word_filter.dart';
+import 'hidden_word_grid_builder.dart';
+import 'linguistic/matching_text_case.dart';
+import 'linguistic/word_picture.dart';
+import 'task_data_generator.dart';
 
 /// Що показувати в підказці до захованого слова.
 enum HiddenWordHintElement { none, image, word }
@@ -71,6 +71,7 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
     this.targetHeight,
     this.gridContentScale = 0.55,
     this.gridMaxHeightFraction = 0.45,
+    this.targetFrame = TargetFrame.auto,
     Random? random,
   }) : fillerAlphabet = fillerAlphabet == null
            ? null
@@ -120,6 +121,9 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
   final double? targetHeight;
   final double gridContentScale;
   final double gridMaxHeightFraction;
+
+  /// Чи класти під ціль кубик.
+  final TargetFrame targetFrame;
 
   Language get _hintLang => hintLanguage ?? language;
 
@@ -221,7 +225,11 @@ class HiddenWordTaskDataGenerator extends TaskDataGenerator {
         content: [TextContent(promptText), if (visible == null) hint.audio!],
         target: visible == null
             ? null
-            : TargetContent(target: visible, height: targetHeight),
+            : TargetContent(
+                target: visible,
+                height: targetHeight,
+                frame: targetFrame,
+              ),
       ),
       grid: ContentGrid([
         for (final row in grid.cells)
