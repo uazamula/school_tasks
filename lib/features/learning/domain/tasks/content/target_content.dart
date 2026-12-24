@@ -291,12 +291,21 @@ class TargetEffectConfig {
   }
 }
 
+/// Чи класти під ціль кубик.
+enum TargetFrame {
+  /// Кубик лише для короткого тексту (літера, склад).
+  auto,
+  cube,
+  none,
+}
+
 class TargetContent {
   const TargetContent({
     required this.target,
     this.effect,
     this.fontSize,
     this.height,
+    this.frame = TargetFrame.auto,
   }) : assert(fontSize == null || fontSize > 0),
        assert(height == null || height > 0);
 
@@ -313,4 +322,26 @@ class TargetContent {
   /// Розмір шрифта, якщо ціль — текст ([TextContent]).
   /// null — береться розмір зі стилю умови завдання.
   final double? fontSize;
+
+  /// Найбільша довжина тексту, для якої auto дає кубик.
+  static const int autoFrameMaxLength = 3;
+
+  final TargetFrame frame;
+
+  bool get usesCube => switch (frame) {
+    TargetFrame.cube => true,
+    TargetFrame.none => false,
+    TargetFrame.auto => _isShortText,
+  };
+
+  bool get _isShortText {
+    final item = target;
+    if (item is! TextContent) return false;
+
+    final text = item.text;
+
+    return text.isNotEmpty &&
+        text.runes.length <= autoFrameMaxLength &&
+        !text.contains(RegExp(r'\s'));
+  }
 }

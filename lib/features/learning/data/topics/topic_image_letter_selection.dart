@@ -2,6 +2,7 @@ import 'package:school_tasks/features/learning/data/generation/generated_task_da
 import 'package:school_tasks/features/learning/data/word_content/syllable_audio_uk.dart';
 import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/attempts/mistake_retry_config.dart';
+import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
 import 'package:school_tasks/features/learning/domain/topic/automatic_termination_config.dart';
 import 'package:school_tasks/features/learning/domain/topic/dashboard_config.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
@@ -89,6 +90,7 @@ TaskDataGenerator _dataGenerated(String letter) => SelectionTaskDataGenerator(
   position: SyllableSearchPosition.first,
   optionAudio: SelectionAudio.syllable,
   requiresConfirmation: true,
+  targetFrame: TargetFrame.cube,
   distractorMode: SelectionDistractorMode.similar,
   countRange: SelectionCountRange(optionCount: 4, minCorrect: 1, maxCorrect: 3),
 );

@@ -77,6 +77,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     this.promptText,
     this.targetFontSize,
     this.targetHeight,
+    this.targetFrame = TargetFrame.auto,
     this.requiresConfirmation = false,
     this.buttonConfig,
     this.printDiagnostics = true,
@@ -170,6 +171,9 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
   /// нормалізованому вигляді. null — ціллю може бути будь-яка частина
   /// слів відбору. Лише коли в умові склад чи літера.
   final Set<String>? _targetKeys;
+
+  /// Чи класти під ціль кубик.
+  final TargetFrame targetFrame;
 
   SelectionCountRange get _range =>
       countRange ??
@@ -372,6 +376,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
               target: visible,
               fontSize: targetFontSize,
               height: targetHeight,
+              frame: targetFrame,
             ),
     );
   }
@@ -582,6 +587,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
                 target: visible,
                 fontSize: targetFontSize,
                 height: targetHeight,
+                frame: targetFrame,
               ),
       ),
       correctAnswers: [correct],
@@ -956,6 +962,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
           ),
           fontSize: targetFontSize ?? 64,
           height: targetHeight,
+          frame: targetFrame,
         ),
       ),
       correctAnswers: correct.take(distractorPoolSize).toList(),

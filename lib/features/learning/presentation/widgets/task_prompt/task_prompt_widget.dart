@@ -5,6 +5,7 @@ import '../../../domain/tasks/content/audio_content.dart';
 import '../../../domain/tasks/content/target_content.dart';
 import '../../../domain/tasks/content/task_content.dart';
 import '../../../domain/tasks/content/task_prompt.dart';
+import 'cube_target_view.dart';
 import 'prompt_content_builder.dart';
 import 'prompt_target_view.dart';
 
@@ -135,13 +136,17 @@ class TaskPromptWidget extends StatelessWidget {
   }
 
   Widget _buildTarget(TargetContent target, TextStyle? textStyle) {
-    return PromptTargetView(
+    return CubeTargetView(
       target: target,
-      targetProgress: targetProgress,
-      totalSlots: targetTotal,
-      feedbackDuration: feedbackDuration,
-      contentBuilder: _content,
       textStyle: textStyle,
+      builder: (target, textStyle) => PromptTargetView(
+        target: target,
+        targetProgress: targetProgress,
+        totalSlots: targetTotal,
+        feedbackDuration: feedbackDuration,
+        contentBuilder: _content,
+        textStyle: textStyle,
+      ),
     );
   }
 
