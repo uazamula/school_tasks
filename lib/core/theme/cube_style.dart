@@ -27,7 +27,7 @@ class CubeStyle extends ThemeExtension<CubeStyle> {
     this.pressedDepthFraction = 0.4,
     this.borderWidth = 1.5,
     this.letterScale = 0.62,
-    this.letterWeight = FontWeight.w700,
+    this.letterWeight = FontWeight.w900,
     this.fontFamily,
     this.pressDuration = const Duration(milliseconds: 90),
     this.normal = const CubeColors(
@@ -49,6 +49,16 @@ class CubeStyle extends ThemeExtension<CubeStyle> {
       face: Color(0xFFF7B5AE),
       edge: Color(0xFFD9635B),
       content: Color(0xFF4A1612),
+    ),
+    this.audio = const CubeColors(
+      face: Color(0xFFFF9F43),
+      edge: Color(0xFFD9731A),
+      content: Color(0xFFFFFFFF),
+    ),
+    this.audioPlaying = const CubeColors(
+      face: Color(0xFF4FC3F7),
+      edge: Color(0xFF2289BA),
+      content: Color(0xFFFFFFFF),
     ),
   });
 
@@ -74,6 +84,10 @@ class CubeStyle extends ThemeExtension<CubeStyle> {
   final CubeColors selected;
   final CubeColors correct;
   final CubeColors incorrect;
+
+  /// Кнопка відтворення: у спокої та під час звучання.
+  final CubeColors audio;
+  final CubeColors audioPlaying;
 
   @override
   CubeStyle copyWith() => this;

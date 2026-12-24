@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/cube_style.dart';
 import '../../../domain/tasks/content/audio_content.dart';
+import 'cube_tile.dart';
 
 class AudioPlaybackController {
   Future<void> Function()? _togglePlayback;
@@ -74,6 +76,7 @@ class TaskAudioWidget extends StatefulWidget {
     this.onPlayingChanged,
     this.playIcon = Icons.play_arrow,
     this.stopIcon = Icons.stop,
+    this.highlight = true,
   });
 
   final IconData playIcon;
@@ -100,6 +103,9 @@ class TaskAudioWidget extends StatefulWidget {
   /// true — коли isActive змінюється на false, відтворення зупиняється.
   /// false — аудіо, що вже грає, дограє до кінця.
   final bool stopOnDeactivate;
+
+  /// false — без фону й відступу: стан відтворення показує сам child.
+  final bool highlight;
 
   @override
   State<TaskAudioWidget> createState() => _TaskAudioWidgetState();
@@ -302,6 +308,13 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
       if (!widget.interactive) {
         return child;
       }
+      if (!widget.highlight) {
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _togglePlayback(),
+          child: child,
+        );
+      }
 
       final colorScheme = Theme.of(context).colorScheme;
 
@@ -336,7 +349,11 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
     if (!widget.interactive) {
       return icon;
     }
+    final cube = Theme.of(context).extension<CubeStyle>();
 
+    if (cube != null) {
+      return _buildCubeButton(cube, isPlaying);
+    }
     return IconButton.filled(
       onPressed: _resolveAudioPath() == null ? null : () => _togglePlayback(),
       icon: icon,
@@ -379,5 +396,47 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
         _playbackCompleter = null;
       }
     }
+  }
+
+  /// Кнопка відтворення у вигляді кубика.
+  Widget _buildCubeButton(CubeStyle cube, bool isPlaying) {
+    final colors = isPlaying ? cube.audioPlaying : cube.audio;
+    final enabled = _resolveAudioPath() != null;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // У заданому квадраті заповнюємо його, інакше стандартний розмір.
+        final side = constraints.isTight
+            ? constraints.biggest.shortestSide
+            : 72.0;
+
+        return Semantics(
+          button: true,
+          enabled: enabled,
+          label: isPlaying ? 'Зупинити' : 'Відтворити',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: enabled ? () => _togglePlayback() : null,
+            child: Opacity(
+              opacity: enabled ? 1 : 0.4,
+              child: SizedBox.square(
+                dimension: side,
+                child: CubeTile(
+                  style: cube,
+                  colors: colors,
+                  size: side,
+                  pressed: isPlaying,
+                  child: Icon(
+                    isPlaying ? widget.stopIcon : widget.playIcon,
+                    color: widget.iconColor ?? colors.content,
+                    size: side * 0.6,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }

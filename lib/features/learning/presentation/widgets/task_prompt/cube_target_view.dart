@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/cube_style.dart';
+import '../../../domain/tasks/content/audio_content.dart';
 import '../../../domain/tasks/content/target_content.dart';
 import '../../../domain/tasks/content/task_content.dart';
 import '../shared/cube_tile.dart';
@@ -36,17 +37,15 @@ class CubeTargetView extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        var view = _buildCube(context, constraints, cube);
         final audio = target.target.audio;
 
-        if (audio != null) {
-          view = TaskAudioWidget(
-            content: audio,
-            interactive: true,
-            showIcon: false,
-            child: view,
-          );
-        }
+        final view = audio == null
+            ? _buildCube(context, constraints, cube)
+            : _AudioCube(
+                audio: audio,
+                builder: (playing) =>
+                    _buildCube(context, constraints, cube, playing: playing),
+              );
 
         return Center(heightFactor: 1, child: view);
       },
@@ -60,8 +59,9 @@ class CubeTargetView extends StatelessWidget {
   Widget _buildCube(
     BuildContext context,
     BoxConstraints constraints,
-    CubeStyle cube,
-  ) {
+    CubeStyle cube, {
+    bool playing = false,
+  }) {
     final item = target.target;
     final isText = item is TextContent;
 
@@ -138,9 +138,9 @@ class CubeTargetView extends StatelessWidget {
       height: side,
       child: CubeTile(
         style: cube,
-        colors: cube.normal,
+        colors: playing ? cube.selected : cube.normal,
         size: side,
-        pressed: false,
+        pressed: playing,
         child: MediaQuery(
           data: MediaQuery.of(
             context,
@@ -148,6 +148,34 @@ class CubeTargetView extends StatelessWidget {
           child: child,
         ),
       ),
+    );
+  }
+}
+
+/// Кубик з озвучкою: перебудовується, коли звук починається чи стихає.
+class _AudioCube extends StatefulWidget {
+  const _AudioCube({required this.audio, required this.builder});
+
+  final AudioContent audio;
+  final Widget Function(bool playing) builder;
+
+  @override
+  State<_AudioCube> createState() => _AudioCubeState();
+}
+
+class _AudioCubeState extends State<_AudioCube> {
+  bool _playing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return TaskAudioWidget(
+      content: widget.audio,
+      showIcon: false,
+      highlight: false,
+      onPlayingChanged: (playing) {
+        if (mounted) setState(() => _playing = playing);
+      },
+      child: widget.builder(_playing),
     );
   }
 }
