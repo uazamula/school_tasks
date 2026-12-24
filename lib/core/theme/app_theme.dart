@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:school_tasks/core/theme/app_colors.dart';
 
+import 'cube_style.dart';
+
 class AppTheme {
   static ThemeData light() {
     final colorScheme = ColorScheme.fromSeed(
@@ -40,7 +42,7 @@ class AppTheme {
 
     return base.copyWith(
       scaffoldBackgroundColor: colorScheme.surface,
-      // ... cardTheme, filledButtonTheme, elevatedButtonTheme без змін
+      extensions: const [CubeStyle()],
     );
   }
 }

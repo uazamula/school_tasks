@@ -1,26 +1,26 @@
 import 'dart:math';
-
 import 'package:flutter/foundation.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/word_picture.dart';
-import 'package:school_tasks/features/learning/data/generation/task_data_generator.dart';
-import 'package:school_tasks/features/learning/data/helpers/edit_distance.dart';
-import 'package:school_tasks/features/learning/domain/task_data/selection_button_config.dart';
-import 'package:school_tasks/features/learning/domain/task_data/selection_count_range.dart';
-import 'package:school_tasks/features/learning/domain/task_data/selection_task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/target_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
-import 'package:school_tasks/features/learning/domain/word_content/alphabets.dart';
-import 'package:school_tasks/features/learning/domain/word_content/audio_paths.dart';
-import 'package:school_tasks/features/learning/domain/word_content/language.dart';
-import 'package:school_tasks/features/learning/domain/word_content/syllable_search_position.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_bank.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_entry.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_filter.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_text.dart';
+
+import '../../domain/task_data/selection_button_config.dart';
+import '../../domain/task_data/selection_count_range.dart';
+import '../../domain/task_data/selection_task_data.dart';
+import '../../domain/task_data/task_data.dart';
+import '../../domain/tasks/content/audio_content.dart';
+import '../../domain/tasks/content/target_content.dart';
+import '../../domain/tasks/content/task_content.dart';
+import '../../domain/tasks/content/task_prompt.dart';
+import '../../domain/word_content/alphabets.dart';
+import '../../domain/word_content/audio_paths.dart';
+import '../../domain/word_content/language.dart';
+import '../../domain/word_content/syllable_search_position.dart';
+import '../../domain/word_content/word_bank.dart';
+import '../../domain/word_content/word_entry.dart';
+import '../../domain/word_content/word_filter.dart';
+import '../../domain/word_content/word_text.dart';
+import '../helpers/edit_distance.dart';
+import 'linguistic/matching_text_case.dart';
+import 'linguistic/word_picture.dart';
+import 'task_data_generator.dart';
 
 /// Що показувати в умові чи у варіантах (зараз лише для відношення
 /// «той самий концепт»; склади й літери додамо на наступному кроці).

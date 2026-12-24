@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/cube_style.dart';
 import '../../../domain/math/grid_position.dart';
 import '../../../domain/results/task_result.dart';
 import '../../../domain/task_data/position_selection_task_data.dart';
@@ -10,6 +11,7 @@ import '../../../domain/tasks/interactions/selection_interaction.dart';
 import '../../../domain/tasks/position_selection_task.dart';
 import '../../../domain/tasks/task_answer_state.dart';
 import '../shared/confirm_button.dart';
+import '../shared/cube_tile.dart';
 import '../shared/immediate_pan_recognizer.dart';
 import '../shared/task_interaction_layout.dart';
 
@@ -106,7 +108,8 @@ class _PositionSelectionTaskWidgetState
             ? constraints.maxWidth
             : screenSize.width;
 
-        const spacing = 1.0;
+        final spacing =
+            Theme.of(context).extension<CubeStyle>()?.spacing ?? 1.0;
 
         final horizontalSpacing = spacing * (columns - 1);
 
@@ -209,6 +212,24 @@ class _PositionSelectionTaskWidgetState
 
     final state = _getPositionState(position);
 
+    final cube = Theme.of(context).extension<CubeStyle>();
+
+    if (cube != null) {
+      final cubeColors = switch (state) {
+        TaskAnswerState.correct => cube.correct,
+        TaskAnswerState.incorrect => cube.incorrect,
+        TaskAnswerState.neutral => isSelected ? cube.selected : cube.normal,
+      };
+
+      return CubeTile(
+        style: cube,
+        colors: cubeColors,
+        size: cellSize,
+        pressed: isSelected,
+        child: _buildContent(content, cellSize, cubeColors.content, cube),
+      );
+    }
+
     final colors = Theme.of(context).colorScheme;
 
     final backgroundColor = switch (state) {
@@ -233,7 +254,12 @@ class _PositionSelectionTaskWidgetState
     );
   }
 
-  Widget _buildContent(TaskContent content, double cellSize, Color color) {
+  Widget _buildContent(
+    TaskContent content,
+    double cellSize,
+    Color color, [
+    CubeStyle? cube,
+  ]) {
     if (content is EmojiContent) {
       final fontSize = cellSize * widget.task.contentScale;
 
@@ -261,7 +287,7 @@ class _PositionSelectionTaskWidgetState
 
     if (content is TextContent) {
       return Padding(
-        padding: EdgeInsets.all(cellSize * 0.08),
+        padding: EdgeInsets.all(cellSize * (cube == null ? 0.08 : 0.04)),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
@@ -269,9 +295,15 @@ class _PositionSelectionTaskWidgetState
             textAlign: TextAlign.center,
             textScaler: TextScaler.noScaling,
             style: TextStyle(
-              fontSize: cellSize * widget.task.contentScale,
-              fontWeight: FontWeight.w600,
+              fontSize:
+                  cellSize * (cube?.letterScale ?? widget.task.contentScale),
+              fontWeight: cube?.letterWeight ?? FontWeight.w600,
+              fontFamily: cube?.fontFamily,
+              height: cube == null ? null : 1.0,
               color: color,
+            ),
+            textHeightBehavior: const TextHeightBehavior(
+              leadingDistribution: TextLeadingDistribution.even,
             ),
           ),
         ),
@@ -466,8 +498,14 @@ class _GridGeometry {
 
   /// Клітинка під точкою (індекси з 0), обмежена межами сітки.
   (int, int) cellAt(Offset point) {
-    final column = min(max((point.dx / pitch).floor(), 0), columns - 1);
-    final row = min(max((point.dy / pitch).floor(), 0), rows - 1);
+    final column = min(
+      max(((point.dx + spacing / 2) / pitch).floor(), 0),
+      columns - 1,
+    );
+    final row = min(
+      max(((point.dy + spacing / 2) / pitch).floor(), 0),
+      rows - 1,
+    );
 
     return (row, column);
   }

@@ -1,27 +1,23 @@
-import 'package:school_tasks/features/learning/data/generation/generated_task_data_source.dart';
-import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
-import 'package:school_tasks/features/learning/data/word_content/syllable_audio_uk.dart';
-import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
-import 'package:school_tasks/features/learning/domain/attempts/mistake_retry_config.dart';
-import 'package:school_tasks/features/learning/domain/topic/automatic_termination_config.dart';
-import 'package:school_tasks/features/learning/domain/sources/composite_task_data_source.dart';
-import 'package:school_tasks/features/learning/domain/topic/dashboard_config.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/passing_criteria.dart';
-import 'package:school_tasks/features/learning/domain/sources/fixed_task_data_source.dart';
-import 'package:school_tasks/features/learning/domain/layout/interaction_layout.dart';
-import 'package:school_tasks/features/learning/domain/layout/prompt_layout.dart';
-import 'package:school_tasks/features/learning/domain/task_data/selection_count_range.dart';
-import 'package:school_tasks/features/learning/domain/sources/task_data_source.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
-import 'package:school_tasks/features/learning/domain/topic/topic.dart';
-import 'package:school_tasks/features/learning/domain/layout/topic_area_order.dart';
-import 'package:school_tasks/features/learning/domain/layout/topic_layout.dart';
-import 'package:school_tasks/features/learning/domain/topic/topic_progression_mode.dart';
-import 'package:school_tasks/features/learning/domain/word_content/syllable_search_position.dart';
+import '../../domain/attempts/mistake_retry_config.dart';
+import '../../domain/evaluation/evaluation_config.dart';
+import '../../domain/evaluation/evaluation_criterion_type.dart';
+import '../../domain/evaluation/passing_criteria.dart';
+import '../../domain/sources/composite_task_data_source.dart';
+import '../../domain/sources/fixed_task_data_source.dart';
+import '../../domain/sources/task_data_source.dart';
+import '../../domain/task_data/selection_count_range.dart';
+import '../../domain/tasks/learning_task_type.dart';
+import '../../domain/tasks/task_order_mode.dart';
+import '../../domain/topic/automatic_termination_config.dart';
+import '../../domain/topic/dashboard_config.dart';
+import '../../domain/topic/topic.dart';
+import '../../domain/topic/topic_progression_mode.dart';
+import '../../domain/word_content/syllable_search_position.dart';
+import '../generation/generated_task_data_source.dart';
+import '../generation/linguistic/matching_text_case.dart';
 import '../generation/selection_task_data_generator.dart';
+import '../word_content/syllable_audio_uk.dart';
+import '../word_content/word_bank_data.dart';
 
 abstract final class TopicLettersImageSelection {
   // 1. Просто додаєш потрібні теми в один рядок
@@ -66,26 +62,11 @@ abstract final class TopicLettersImageSelection {
           EvaluationCriterionType.time: 0,
         },
       ),
-      passingCriteria: const PassingCriteria(minimumAccuracy: 0.4),
-      layout: const TopicLayout(
-        promptFlex: 2,
-        interactionFlex: 3,
-        prompt: PromptLayout(scrollable: false),
-        interaction: InteractionLayout(scrollable: false),
-        areaOrder: TopicAreaOrder.promptFirst,
-      ),
+      passingCriteria: const PassingCriteria(minimumAccuracy: 0.2),
       progressionMode: TopicProgressionMode.automaticWithFeedback,
       feedbackDuration: const Duration(milliseconds: 2000),
-      automaticTermination: const AutomaticTerminationConfig(
-        failureLimit: 3,
-        pauseOnExitDialog: true,
-      ),
-      dashboard: const DashboardConfig(
-        showProgress: true,
-        showTimer: true,
-        showRemainingAttempts: true,
-        showStreak: false,
-      ),
+      automaticTermination: const AutomaticTerminationConfig(failureLimit: 3),
+      dashboard: const DashboardConfig(showRemainingAttempts: true),
       mistakeRetry: const MistakeRetryConfig(maxRounds: 2),
     );
   }
