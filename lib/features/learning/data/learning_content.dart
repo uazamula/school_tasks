@@ -16,6 +16,8 @@ import 'package:school_tasks/features/learning/data/topics/demo/topic_percents.d
 import 'package:school_tasks/features/learning/data/topics/demo/topic_position_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_slot_assembly_demo.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_memory_syllable_image.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_memory_word_image.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_slot_syllables.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_test.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_test_audio.dart';
@@ -68,10 +70,55 @@ abstract final class LearningContent {
               titleKey: 'image prompt sel letters 🇺🇦',
               type: LearningNodeType.topic,
             ),
+          ],
+        ),
+      ],
+    ),
+    LearningNode(
+      id: 'syllables',
+      titleKey: 'Syllables',
+      type: LearningNodeType.knowledgeLevel,
+      children: [
+        LearningNode(
+          id: 'syllables_at_start',
+          titleKey: 'Syllables At Start',
+          type: LearningNodeType.section,
+          children: [
             LearningNode(
               id: 'slot_syllable_b',
               titleKey: 'Put word together 🇺🇦',
               type: LearningNodeType.topic,
+              titleContent: [
+                TextContent('Б'),
+                EmojiContent('🍌'),
+                EmojiContent('🦫'),
+              ],
+            ),
+            LearningNode(
+              id: 'memory_endless_syllables_easy',
+              titleKey: 'Memory syllables 🇺🇦',
+              type: LearningNodeType.topic,
+              titleContent: [TextContent('БА'), EmojiContent('🍌')],
+            ),
+          ],
+        ),
+      ],
+    ),
+    LearningNode(
+      id: 'words',
+      titleKey: 'Words',
+      type: LearningNodeType.knowledgeLevel,
+      children: [
+        LearningNode(
+          id: 'words_memory',
+          titleKey: 'Words Memory',
+          type: LearningNodeType.section,
+          children: [
+            LearningNode(
+              id: 'memory_endless_word_image4',
+              titleKey: 'Memory pairs 🇺🇦',
+              type: LearningNodeType.topic,
+              titleContent: [TextContent('БИК'), EmojiContent('🐂')],
             ),
           ],
         ),
@@ -344,6 +391,8 @@ abstract final class LearningContent {
     'aieouy_pos_selection': TopicLettersPositionSelection.topicAEIOUYPosSel,
     'img_prompt_letters_start_sel': TopicImageLetterSelection.topicLettersStart,
     'slot_syllable_b': TopicSlotSyllables.topicLetterB,
+    'memory_endless_syllables_easy': MemoryEndlessSyllables.topicEasy,
+    'memory_endless_word_image4': MemoryEndlessWords.topic4,
   };
 
   static Topic getTopic(String topicId) {

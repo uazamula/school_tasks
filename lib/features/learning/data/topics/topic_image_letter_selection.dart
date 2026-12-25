@@ -1,4 +1,5 @@
 import 'package:school_tasks/features/learning/data/generation/generated_task_data_source.dart';
+import 'package:school_tasks/features/learning/data/generation/linguistic/matching_text_case.dart';
 import 'package:school_tasks/features/learning/data/word_content/syllable_audio_uk.dart';
 import 'package:school_tasks/features/learning/data/word_content/word_bank_data.dart';
 import 'package:school_tasks/features/learning/domain/attempts/mistake_retry_config.dart';
@@ -91,6 +92,7 @@ TaskDataGenerator _dataGenerated(String letter) => SelectionTaskDataGenerator(
   optionAudio: SelectionAudio.syllable,
   requiresConfirmation: true,
   targetFrame: TargetFrame.cube,
+  textCase: MatchingTextCase.uppercase,
   distractorMode: SelectionDistractorMode.similar,
   countRange: SelectionCountRange(optionCount: 4, minCorrect: 1, maxCorrect: 3),
 );
