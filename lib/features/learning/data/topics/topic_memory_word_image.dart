@@ -30,7 +30,6 @@ abstract final class MemoryEndlessWords {
   static List<MemoryPair> _buildPairs(int wordLength) {
     return MemoryPairBuilder(
       bank: ukWordBank,
-      minPairs: 20,
       filter: WordFilter(wordLength: IntRange.exactly(wordLength)),
       hiddenElement: MatchingColumnElement.image,
       faceFrontElement: MatchingColumnElement.word,

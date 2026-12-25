@@ -72,7 +72,6 @@ final List<MemoryPair> _demoPairs = [
 
 final pairs1 = MemoryPairBuilder(
   bank: ukWordBank,
-  minPairs: 6, // gridSize.pairCount для скінченної дошки
   filter: WordFilter(
     pictureSource: PictureSource.imageOnly,
     imageAspect: ImageAspect.square,
@@ -82,7 +81,6 @@ final pairs1 = MemoryPairBuilder(
 
 final pairs2 = MemoryPairBuilder(
   bank: ukWordBank,
-  minPairs: 6,
   filter: WordFilter(
     syllablePattern: '*р*',
     position: SyllableSearchPosition.any,

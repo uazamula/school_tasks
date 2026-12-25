@@ -41,6 +41,15 @@ enum MemoryAudioSource {
   syllable,
 }
 
+/// Не більше [max] випадкових елементів; null — усі.
+@visibleForTesting
+List<T> limitRandom<T>(List<T> items, int? max, Random random) {
+  if (max == null || max >= items.length) return List.unmodifiable(items);
+
+  final shuffled = [...items]..shuffle(random);
+  return List.unmodifiable(shuffled.take(max));
+}
+
 /// Формує пул пар [MemoryPair] зі слів банку.
 ///
 /// Тонкий шар поверх `WordBank` і `WordFilter`: результат `build()`
@@ -62,7 +71,7 @@ enum MemoryAudioSource {
 /// ```dart
 /// MemoryPairBuilder(
 ///   bank: bank,
-///   minPairs: 6,
+///   maxPairs: 6
 ///   language: Language.uk,
 ///   hiddenElement: MatchingColumnElement.image,
 ///   faceFrontElement: MatchingColumnElement.word,
@@ -74,7 +83,7 @@ enum MemoryAudioSource {
 class MemoryPairBuilder {
   MemoryPairBuilder({
     required this.bank,
-    required this.minPairs,
+    this.maxPairs,
     this.filter = const WordFilter(),
     this.language = Language.uk,
     this.hiddenElement = MatchingColumnElement.image,
@@ -95,8 +104,9 @@ class MemoryPairBuilder {
            normalizeWordKey(entry.key): entry.value,
        }),
        _random = random ?? Random() {
-    if (minPairs < 1) {
-      throw ArgumentError.value(minPairs, 'minPairs', 'Must be at least 1.');
+    final limit = maxPairs;
+    if (limit != null && limit < 1) {
+      throw ArgumentError.value(limit, 'maxPairs', 'Must be at least 1.');
     }
 
     _validateCard('hidden', hiddenElement, MemoryAudioPlace.hidden);
@@ -107,10 +117,10 @@ class MemoryPairBuilder {
   final WordBank bank;
   final Random _random;
 
-  /// Мінімальна кількість пар у пулі. Для скінченної дошки це
-  /// `gridSize.pairCount`, для нескінченної пул має бути більшим за дошку,
-  /// інакше дошки повторюватимуться.
-  final int minPairs;
+  /// Найбільша кількість пар у пулі; null — усі відібрані. Якщо відібраних
+  /// більше, береться випадкова підмножина. Для скінченної дошки пул має
+  /// бути не меншим за `gridSize.pairCount`.
+  final int? maxPairs;
 
   /// Фільтр слів (теги, довжини, маска складу, візуал тощо).
   final WordFilter filter;
@@ -221,7 +231,7 @@ class MemoryPairBuilder {
     }
   }
 
-  /// Будує пул пар. Кидає [StateError], якщо пар менше за [minPairs].
+  /// Будує пул пар. Кидає [StateError], якщо не відібрано жодної.
   List<MemoryPair> build() {
     final selection = _select();
 
@@ -229,20 +239,19 @@ class MemoryPairBuilder {
       final rules = selection.funnel.rulesReport;
       debugPrint(
         'MemoryPairs: ${selection.funnel.funnel} '
-        '(потрібно пар: $minPairs)'
+        '(макс. пар: ${maxPairs ?? 'усі'})'
         '${rules.isEmpty ? '' : '\n$rules'}',
       );
     }
 
-    if (selection.pairs.length < minPairs) {
+    if (selection.pairs.isEmpty) {
       throw StateError(
-        'Not enough suitable words to build memory pairs. '
-        'Required: $minPairs, available: ${selection.pairs.length}. '
+        'No suitable words to build memory pairs. '
         'Funnel: ${selection.funnel.funnel}.',
       );
     }
 
-    return List.unmodifiable(selection.pairs);
+    return limitRandom(selection.pairs, maxPairs, _random);
   }
 
   /// Воронка відбору без побудови пулу і без винятків.

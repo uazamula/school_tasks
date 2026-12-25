@@ -25,7 +25,6 @@ import 'package:school_tasks/features/learning/domain/word_content/word_filter.d
 
 final _pairs2 = MemoryPairBuilder(
   bank: ukWordBank,
-  minPairs: 40,
   filter: WordFilter(
     longestSyllableLength: IntRange.atMost(3),
     syllablePattern: '??',

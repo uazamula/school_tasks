@@ -24,7 +24,6 @@ import 'package:school_tasks/features/learning/domain/word_content/word_filter.d
 
 final _pairs = MemoryPairBuilder(
   bank: enWordBank,
-  minPairs: 6,
   filter: WordFilter(wordLength: IntRange(min: 2, max: 7)),
   hiddenElement: MatchingColumnElement.image,
   faceFrontElement: MatchingColumnElement.word,

@@ -37,7 +37,6 @@ import 'package:school_tasks/features/learning/domain/word_content/word_filter.d
 
 final pairs1 = MemoryPairBuilder(
   bank: ukEnTrWordBank,
-  minPairs: 3,
   filter: WordFilter(wordPattern: '*k*', position: SyllableSearchPosition.any),
   language: Language.tr,
   hiddenElement: MatchingColumnElement.word,
@@ -53,7 +52,6 @@ final pairs1 = MemoryPairBuilder(
 ).build();
 final pairs2 = MemoryPairBuilder(
   bank: ukEnTrWordBank,
-  minPairs: 5,
   language: Language.uk,
   hiddenElement: MatchingColumnElement.word,
   faceFrontElement: MatchingColumnElement.word,
