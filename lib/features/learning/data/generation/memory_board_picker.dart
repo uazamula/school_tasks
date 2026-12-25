@@ -57,7 +57,9 @@ class MemoryBoardPicker {
 
   static bool conflicts(MemoryPair a, MemoryPair b) =>
       sameVisual(a.hiddenContent, b.hiddenContent) ||
-      sameVisual(a.faceFront, b.faceFront);
+      sameVisual(a.faceFront, b.faceFront) ||
+      a.fittingKeys.contains(b.partKey) ||
+      b.fittingKeys.contains(a.partKey);
 
   static bool sameVisual(TaskContent a, TaskContent b) => switch ((a, b)) {
     (TextContent x, TextContent y) => x.text == y.text,

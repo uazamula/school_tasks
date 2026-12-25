@@ -14,6 +14,9 @@ import 'package:school_tasks/features/learning/domain/word_content/word_entry.da
 import 'package:school_tasks/features/learning/domain/word_content/word_filter.dart';
 import 'package:school_tasks/features/learning/domain/word_content/word_text.dart';
 
+import '../../../domain/word_content/syllable_search_position.dart';
+import 'word_parts.dart';
+
 /// На якій картці розташоване аудіо.
 enum MemoryAudioPlace {
   /// Без аудіо.
@@ -39,6 +42,9 @@ enum MemoryAudioSource {
 
   /// Склад основної мови (той самий, що показується на картках).
   syllable,
+
+  /// Літера основної мови.
+  letter,
 }
 
 /// Не більше [max] випадкових елементів; null — усі.
@@ -96,6 +102,7 @@ class MemoryPairBuilder {
     this.audioSource = MemoryAudioSource.word,
     this.audioLanguage,
     this.textCase = MatchingTextCase.unchanged,
+    this.partPosition = SyllableSearchPosition.any,
     Map<String, String> syllableAudio = const {},
     this.printDiagnostics = true,
     Random? random,
@@ -112,6 +119,7 @@ class MemoryPairBuilder {
     _validateCard('hidden', hiddenElement, MemoryAudioPlace.hidden);
     _validateCard('faceFront', faceFrontElement, MemoryAudioPlace.faceFront);
     _validateLanguages();
+    _validateParts();
   }
 
   final WordBank bank;
@@ -174,12 +182,65 @@ class MemoryPairBuilder {
       audioPlace != MemoryAudioPlace.none &&
       audioSource != MemoryAudioSource.none;
 
-  /// Чи потрібен склад: його показують на картці або озвучують.
-  bool get _usesSyllable =>
-      hiddenElement == MatchingColumnElement.syllable ||
-      faceFrontElement == MatchingColumnElement.syllable ||
-      faceBackElement == MatchingColumnElement.syllable ||
-      (_hasAudio && audioSource == MemoryAudioSource.syllable);
+  /// Які склади чи літери слова можуть потрапити на картку.
+  final SyllableSearchPosition partPosition;
+
+  static bool _isPartElement(MatchingColumnElement element) =>
+      element == MatchingColumnElement.syllable ||
+      element == MatchingColumnElement.letter;
+
+  bool _uses(MatchingColumnElement element, MemoryAudioSource source) =>
+      hiddenElement == element ||
+      faceFrontElement == element ||
+      faceBackElement == element ||
+      (_hasAudio && audioSource == source);
+
+  bool get _usesLetters =>
+      _uses(MatchingColumnElement.letter, MemoryAudioSource.letter);
+
+  bool get _usesSyllables =>
+      _uses(MatchingColumnElement.syllable, MemoryAudioSource.syllable);
+
+  WordPartKind? get _partKind => _usesLetters
+      ? WordPartKind.letter
+      : _usesSyllables
+      ? WordPartKind.syllable
+      : null;
+
+  bool get _isPartAudio =>
+      audioSource == MemoryAudioSource.syllable ||
+      audioSource == MemoryAudioSource.letter;
+
+  /// Чи впізнають пару саме за складом або літерою.
+  bool get _partIdentifiesPair {
+    if (_isPartElement(hiddenElement) ||
+        _isPartElement(faceFrontElement) ||
+        _isPartElement(faceBackElement)) {
+      return true;
+    }
+
+    if (!_hasAudio || !_isPartAudio) return false;
+
+    // Картка лише з аудіо частини слова.
+    final element = switch (audioPlace) {
+      MemoryAudioPlace.hidden => hiddenElement,
+      MemoryAudioPlace.faceFront => faceFrontElement,
+      MemoryAudioPlace.faceBack => faceBackElement,
+      MemoryAudioPlace.none => null,
+    };
+
+    return element == MatchingColumnElement.none;
+  }
+
+  void _validateParts() {
+    if (_usesLetters && _usesSyllables) {
+      throw ArgumentError('Syllables and letters cannot be mixed.');
+    }
+
+    if (_partKind == null && partPosition != SyllableSearchPosition.any) {
+      throw ArgumentError('partPosition needs syllables or letters.');
+    }
+  }
 
   /// Мови, крім основної, які потрібні для слів на картках і в аудіо.
   Set<Language> get _extraLanguages => {
@@ -201,34 +262,28 @@ class MemoryPairBuilder {
     }
   }
 
-  /// Склади та їх озвучка завжди основної мови.
+  /// Склади, літери та їх озвучка завжди основної мови.
   void _validateLanguages() {
-    void checkSyllableCard(
-      String name,
-      MatchingColumnElement element,
-      Language? cardLanguage,
-    ) {
-      if (element == MatchingColumnElement.syllable &&
-          cardLanguage != null &&
-          cardLanguage != language) {
+    void check(String name, bool isPart, Language? explicitLanguage) {
+      if (isPart && explicitLanguage != null && explicitLanguage != language) {
         throw ArgumentError(
-          '$name: syllable cards use the main language ($language).',
+          '$name: syllables and letters use the main language ($language).',
         );
       }
     }
 
-    checkSyllableCard('hiddenLanguage', hiddenElement, hiddenLanguage);
-    checkSyllableCard('faceFrontLanguage', faceFrontElement, faceFrontLanguage);
-    checkSyllableCard('faceBackLanguage', faceBackElement, faceBackLanguage);
-
-    if (_hasAudio &&
-        audioSource == MemoryAudioSource.syllable &&
-        audioLanguage != null &&
-        audioLanguage != language) {
-      throw ArgumentError(
-        'audioLanguage: syllable audio uses the main language ($language).',
-      );
-    }
+    check('hiddenLanguage', _isPartElement(hiddenElement), hiddenLanguage);
+    check(
+      'faceFrontLanguage',
+      _isPartElement(faceFrontElement),
+      faceFrontLanguage,
+    );
+    check(
+      'faceBackLanguage',
+      _isPartElement(faceBackElement),
+      faceBackLanguage,
+    );
+    check('audioLanguage', _hasAudio && _isPartAudio, audioLanguage);
   }
 
   /// Будує пул пар. Кидає [StateError], якщо не відібрано жодної.
@@ -289,6 +344,12 @@ class MemoryPairBuilder {
       );
     }
 
+    final kind = _partKind;
+
+    if (kind == WordPartKind.letter) {
+      effectiveFilter = effectiveFilter.copyWith(onlyAlphabetLetters: true);
+    }
+
     var funnel = effectiveFilter.apply(
       bank,
       language,
@@ -296,7 +357,7 @@ class MemoryPairBuilder {
     );
 
     // Потрібен хоча б один непорожній склад.
-    if (_usesSyllable) {
+    if (kind == WordPartKind.syllable) {
       funnel = funnel.transform('склади', (m) {
         final syllables = m.syllables
             .where((s) => s.trim().isNotEmpty)
@@ -305,26 +366,56 @@ class MemoryPairBuilder {
       });
     }
 
+    final needsPartAudio = _hasAudio && _isPartAudio;
+
     // Картки з потрібних ресурсів: зображення, слова, аудіо тощо.
     funnel = funnel.refine('ресурси карток', (m) {
-      // Той самий склад на всіх картках пари і в аудіо.
-      final syllable = _usesSyllable
-          ? m.syllables[_random.nextInt(m.syllables.length)]
-          : null;
+      // Та сама частина слова на всіх картках пари і в аудіо.
+      String? part;
+      var fittingKeys = const <String>{};
 
-      final audio = _createAudio(m, syllable);
+      if (kind != null) {
+        final inPosition = partPosition.select(
+          wordParts(
+            word: m.entry.word,
+            syllables: m.entry.syllables,
+            kind: kind,
+            language: language,
+          ),
+        );
+
+        // Для складів враховуємо маску та інші правила фільтра.
+        final allowed = {for (final s in m.syllables) normalizeWordKey(s)};
+
+        final candidates = [
+          for (final p in inPosition)
+            if ((kind == WordPartKind.letter ||
+                    allowed.contains(normalizeWordKey(p))) &&
+                (!needsPartAudio ||
+                    (syllableAudio[normalizeWordKey(p)]?.trim().isNotEmpty ??
+                        false)))
+              p,
+        ];
+
+        if (candidates.isEmpty) return false;
+
+        part = candidates[_random.nextInt(candidates.length)];
+        fittingKeys = {for (final p in inPosition) normalizeWordKey(p)};
+      }
+
+      final audio = _createAudio(m, part);
       if (_hasAudio && audio == null) return false;
 
       final hidden = _createCard(
         m,
-        syllable,
+        part,
         hiddenElement,
         _hiddenLang,
         _audioFor(MemoryAudioPlace.hidden, audio),
       );
       final front = _createCard(
         m,
-        syllable,
+        part,
         faceFrontElement,
         _faceFrontLang,
         _audioFor(MemoryAudioPlace.faceFront, audio),
@@ -340,7 +431,7 @@ class MemoryPairBuilder {
       if (backWanted) {
         back = _createCard(
           m,
-          syllable,
+          part,
           faceBackElement,
           _faceBackLang,
           _audioFor(MemoryAudioPlace.faceBack, audio),
@@ -348,11 +439,15 @@ class MemoryPairBuilder {
         if (back == null) return false;
       }
 
+      final identifies = part != null && _partIdentifiesPair;
+
       pairsById[m.record.id] = MemoryPair(
         id: m.record.id,
         hiddenContent: hidden,
         faceFront: front,
         faceBack: back,
+        partKey: identifies ? normalizeWordKey(part) : null,
+        fittingKeys: identifies ? fittingKeys : const {},
       );
       return true;
     });
@@ -377,10 +472,13 @@ class MemoryPairBuilder {
     funnel = funnel.refine('унікальність карток', (m) {
       final pair = pairsById[m.record.id]!;
 
+      // Склади й літери можуть повторюватись у пулі: їх розводить
+      // MemoryBoardPicker під час складання дошки.
       final keys = {
-        _contentKey(pair.hiddenContent),
-        _contentKey(pair.faceFront),
-        if (pair.faceBack != null) _contentKey(pair.faceBack!),
+        if (!_isPartElement(hiddenElement)) _contentKey(pair.hiddenContent),
+        if (!_isPartElement(faceFrontElement)) _contentKey(pair.faceFront),
+        if (pair.faceBack != null && !_isPartElement(faceBackElement))
+          _contentKey(pair.faceBack!),
       };
 
       if (keys.any(usedKeys.contains)) return false;
@@ -411,7 +509,7 @@ class MemoryPairBuilder {
 
     final file = switch (audioSource) {
       MemoryAudioSource.word => _entryFor(match, _audioLang)?.audio,
-      MemoryAudioSource.syllable =>
+      MemoryAudioSource.syllable || MemoryAudioSource.letter =>
         syllable == null ? null : syllableAudio[normalizeWordKey(syllable)],
       MemoryAudioSource.none => null,
     };
@@ -454,12 +552,10 @@ class MemoryPairBuilder {
         );
 
       case MatchingColumnElement.syllable:
+      case MatchingColumnElement.letter:
         if (syllable == null) return null;
 
         return TextContent(textCase.format(syllable, language), audio: audio);
-
-      case MatchingColumnElement.letter:
-        throw UnsupportedError('Letters in Memory are not supported yet.');
     }
   }
 

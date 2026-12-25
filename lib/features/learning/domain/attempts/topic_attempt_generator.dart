@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../data/generation/linguistic/matching_text_case.dart';
+import '../../data/generation/memory_board_picker.dart';
 import '../../data/generation/predefined_answer_selector.dart';
 import '../../data/generation/weighted_memory_board_source.dart';
 import '../math/grid_position.dart';
@@ -444,8 +445,8 @@ class TopicAttemptGenerator {
 
     switch (data.mode) {
       case FiniteMemoryMode():
-        final pairs = _answerSelector.select(
-          items: pool,
+        final pairs = const MemoryBoardPicker().pick(
+          pool: pool,
           count: pairCount,
           random: _random,
         );

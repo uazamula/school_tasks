@@ -8,6 +8,8 @@ class MemoryPair {
     required this.hiddenContent,
     required this.faceFront,
     this.faceBack,
+    this.partKey,
+    this.fittingKeys = const {},
   });
 
   /// Ідентифікатор пари. Якщо null — пул присвоює його за індексом.
@@ -22,11 +24,19 @@ class MemoryPair {
   /// Картка A: зворотний бік. null — картка A не перевертається.
   final TaskContent? faceBack;
 
+  /// Склад чи літера, за якою впізнають пару; null — пара без такої частини.
+  final String? partKey;
+
+  /// Усі частини слова пари, які теж були б правильною відповіддю.
+  final Set<String> fittingKeys;
+
   MemoryPair withId(String newId) => MemoryPair(
     id: newId,
     hiddenContent: hiddenContent,
     faceFront: faceFront,
     faceBack: faceBack,
+    partKey: partKey,
+    fittingKeys: fittingKeys,
   );
 
   /// Єдине ефективне аудіо: B затіняє A-front, A-front затіняє A-back.

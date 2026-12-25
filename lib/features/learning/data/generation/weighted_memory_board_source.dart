@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../domain/tasks/content/memory_pair.dart';
 import '../../domain/tasks/memory_board_source.dart';
+import 'memory_board_picker.dart';
 
 class WeightedMemoryBoardSource implements MemoryBoardSource {
   WeightedMemoryBoardSource({
@@ -25,29 +26,12 @@ class WeightedMemoryBoardSource implements MemoryBoardSource {
   final Map<String, double> _weights = {};
 
   @override
-  List<MemoryPair> nextBoard() {
-    final candidates = List<MemoryPair>.of(_pool);
-    final board = <MemoryPair>[];
-
-    while (board.length < pairsPerBoard) {
-      final eligible = candidates
-          .where((c) => !board.any((b) => _conflicts(b, c)))
-          .toList();
-
-      if (eligible.isEmpty) {
-        throw StateError(
-          'Cannot build a board of $pairsPerBoard pairs without '
-          'duplicate content. Pool is too small or too repetitive.',
-        );
-      }
-
-      final picked = _pickWeighted(eligible);
-      board.add(picked);
-      candidates.remove(picked);
-    }
-
-    return board;
-  }
+  List<MemoryPair> nextBoard() => const MemoryBoardPicker().pick(
+    pool: _pool,
+    count: pairsPerBoard,
+    random: _random,
+    weightOf: (pair) => _weights[pair.id] ?? 1.0,
+  );
 
   @override
   void reportPairResult(String pairId, {required bool failed}) {
@@ -56,22 +40,5 @@ class WeightedMemoryBoardSource implements MemoryBoardSource {
     } else {
       _weights.remove(pairId);
     }
-  }
-
-  bool _conflicts(MemoryPair a, MemoryPair b) =>
-      a.hiddenContent == b.hiddenContent || a.faceFront == b.faceFront;
-
-  MemoryPair _pickWeighted(List<MemoryPair> items) {
-    double weightOf(MemoryPair p) => _weights[p.id] ?? 1.0;
-
-    final total = items.fold<double>(0, (sum, p) => sum + weightOf(p));
-    var threshold = _random.nextDouble() * total;
-
-    for (final item in items) {
-      threshold -= weightOf(item);
-      if (threshold < 0) return item;
-    }
-
-    return items.last;
   }
 }

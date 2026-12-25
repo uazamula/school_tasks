@@ -98,6 +98,7 @@ class _MatchingItemWidgetState extends State<MatchingItemWidget> {
       ),
     );
   }
+
   Widget _buildContent() {
     final content = MatchingContentWidget(
       content: widget.content,
