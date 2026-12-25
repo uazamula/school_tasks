@@ -77,6 +77,7 @@ class TaskAudioWidget extends StatefulWidget {
     this.playIcon = Icons.play_arrow,
     this.stopIcon = Icons.stop,
     this.highlight = true,
+    this.size,
   });
 
   final IconData playIcon;
@@ -106,6 +107,9 @@ class TaskAudioWidget extends StatefulWidget {
 
   /// false — без фону й відступу: стан відтворення показує сам child.
   final bool highlight;
+
+  /// Сторона кнопки; null — стандартний розмір.
+  final double? size;
 
   @override
   State<TaskAudioWidget> createState() => _TaskAudioWidgetState();
@@ -340,10 +344,12 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
     final iconColor =
         widget.iconColor ?? Theme.of(context).colorScheme.onSurface;
 
+    final size = widget.size;
+
     final icon = Icon(
       isPlaying ? widget.stopIcon : widget.playIcon,
       color: iconColor,
-      size: 32,
+      size: size == null ? 32 : size * 0.6,
     );
 
     if (!widget.interactive) {
@@ -358,6 +364,16 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
       onPressed: _resolveAudioPath() == null ? null : () => _togglePlayback(),
       icon: icon,
       tooltip: isPlaying ? 'Зупинити' : 'Відтворити',
+      style: size == null
+          ? null
+          : IconButton.styleFrom(
+              fixedSize: Size.square(size),
+              minimumSize: Size.square(size),
+              padding: EdgeInsets.zero,
+              // Без цього Android додає поле до 48 px.
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              visualDensity: VisualDensity.standard,
+            ),
     );
   }
 
@@ -405,10 +421,10 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // У заданому квадраті заповнюємо його, інакше стандартний розмір.
-        final side = constraints.isTight
-            ? constraints.biggest.shortestSide
-            : 72.0;
+        // Заданий розмір, інакше заповнюємо квадрат або беремо стандартний.
+        final side =
+            widget.size ??
+            (constraints.isTight ? constraints.biggest.shortestSide : 72.0);
 
         return Semantics(
           button: true,

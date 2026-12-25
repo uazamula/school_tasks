@@ -67,7 +67,7 @@ abstract final class TopicLettersImageSelection {
       feedbackDuration: const Duration(milliseconds: 2000),
       automaticTermination: const AutomaticTerminationConfig(failureLimit: 3),
       dashboard: const DashboardConfig(showRemainingAttempts: true),
-      mistakeRetry: const MistakeRetryConfig(maxRounds: 2),
+      mistakeRetry: const MistakeRetryConfig(maxRounds: 3),
     );
   }
 }

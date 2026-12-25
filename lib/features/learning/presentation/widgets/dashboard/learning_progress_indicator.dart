@@ -75,22 +75,8 @@ class LearningProgressIndicator extends StatelessWidget {
             ),
           if (label != null)
             showProgress
-                ? Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: colorScheme.primary,
-                      ),
-                    ),
-                  )
-                : Text(
-                    label,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colorScheme.primary,
-                    ),
-                  ),
+                ? Expanded(child: _buildRetryLabel(theme, label))
+                : Flexible(child: _buildRetryLabel(theme, label)),
           if ((showBar || label != null) && showTimer)
             const SizedBox(width: AppSpacing.md),
           if (showTimer)
@@ -124,6 +110,22 @@ class LearningProgressIndicator extends StatelessWidget {
     final seconds = duration.inSeconds % 60;
 
     return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  /// Завжди один рядок: якщо тісно, текст зменшується.
+  Widget _buildRetryLabel(ThemeData theme, String label) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        label,
+        maxLines: 1,
+        softWrap: false,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
   }
 }
 

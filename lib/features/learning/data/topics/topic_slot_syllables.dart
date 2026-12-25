@@ -58,7 +58,7 @@ abstract final class TopicSlotSyllables {
         interactionFlex: 3,
         prompt: PromptLayout(scrollable: false),
         interaction: InteractionLayout(scrollable: false),
-        areaOrder: TopicAreaOrder.promptFirst,
+        areaOrder: TopicAreaOrder.interactionFirst,
       ),
       progressionMode: TopicProgressionMode.automaticWithFeedback,
       feedbackDuration: const Duration(milliseconds: 1000),
@@ -72,7 +72,7 @@ abstract final class TopicSlotSyllables {
         showRemainingAttempts: true,
         showStreak: false,
       ),
-      mistakeRetry: const MistakeRetryConfig(),
+      mistakeRetry: const MistakeRetryConfig(maxRounds: 3),
     );
   }
 }

@@ -20,6 +20,12 @@ class TopicLayoutWidget extends StatelessWidget {
   final Widget? promptOverlay;
   final bool dimmed;
 
+  /// Проміжок між prompt та interaction.
+  static const _areaGap = 8.0;
+
+  /// Відступ знизу, лише для нижньої області.
+  static const _bottomPadding = 16.0;
+
   @override
   Widget build(BuildContext context) {
     final bool scrollablePrompt = layout.prompt.scrollable;
@@ -42,15 +48,19 @@ class TopicLayoutWidget extends StatelessWidget {
       scaleWhenNotScrollable: !interactionHandlesScaling,
     );
 
-    final areas = layout.areaOrder == TopicAreaOrder.promptFirst
-        ? [
-            Expanded(flex: layout.promptFlex, child: promptArea),
-            Expanded(flex: layout.interactionFlex, child: interactionArea),
-          ]
-        : [
-            Expanded(flex: layout.interactionFlex, child: interactionArea),
-            Expanded(flex: layout.promptFlex, child: promptArea),
-          ];
+    final promptFirst = layout.areaOrder == TopicAreaOrder.promptFirst;
+
+    final promptExpanded = Expanded(flex: layout.promptFlex, child: promptArea);
+    final interactionExpanded = Expanded(
+      flex: layout.interactionFlex,
+      child: interactionArea,
+    );
+
+    final areas = [
+      promptFirst ? promptExpanded : interactionExpanded,
+      const SizedBox(height: _areaGap),
+      promptFirst ? interactionExpanded : promptExpanded,
+    ];
 
     return Stack(
       children: [
@@ -66,19 +76,27 @@ class TopicLayoutWidget extends StatelessWidget {
     required Widget child,
     required bool scaleWhenNotScrollable,
   }) {
+    final promptFirst = layout.areaOrder == TopicAreaOrder.promptFirst;
+    final isBottom = isPrompt != promptFirst;
+    final bottom = isBottom ? _bottomPadding : 0.0;
+    final padding = EdgeInsets.fromLTRB(16, 0, 16, bottom);
+
     final area = isPrompt
-        ? _buildPromptArea(scrollable: scrollable)
+        ? _buildPromptArea(scrollable: scrollable, padding: padding)
         : _buildArea(
             child: child,
             scrollable: scrollable,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: padding,
             scaleWhenNotScrollable: scaleWhenNotScrollable,
           );
 
     return Opacity(opacity: dimmed ? 0.45 : 1.0, child: area);
   }
 
-  Widget _buildPromptArea({required bool scrollable}) {
+  Widget _buildPromptArea({
+    required bool scrollable,
+    required EdgeInsets padding,
+  }) {
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -86,14 +104,11 @@ class TopicLayoutWidget extends StatelessWidget {
           _buildArea(
             child: prompt,
             scrollable: true,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: padding,
             scaleWhenNotScrollable: true,
           )
         else
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: prompt,
-          ),
+          Padding(padding: padding, child: prompt),
         if (!dimmed && promptOverlay != null) promptOverlay!,
       ],
     );

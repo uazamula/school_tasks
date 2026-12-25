@@ -59,6 +59,9 @@ class LearningPage extends ConsumerStatefulWidget {
 }
 
 class _LearningPageState extends ConsumerState<LearningPage> {
+  /// Не більше за висоту dashboard.
+  static const _helpButtonSize = 40.0;
+
   late final TopicAttempt _attempt;
   late final Topic _topic;
 
@@ -306,8 +309,9 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                         controller: _helpAudio,
                         iconColor: Theme.of(context).colorScheme.onPrimary,
                         onPlayingChanged: _onHelpAudioPlaying,
-                        playIcon: Icons.volume_up_rounded,
+                        playIcon: Icons.question_mark_rounded,
                         stopIcon: Icons.stop_rounded,
+                        size: _helpButtonSize,
                       ),
                     ],
                   ],
@@ -396,7 +400,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
       maximumTime: _topic.automaticTermination?.countdown,
       showProgress: showProgress,
       showTimer: showProgress ? _topic.dashboard.showTimer : true,
-      retryLabel: _attempt.isRetryPhase ? 'Виправляємо помилки' : null,
+      retryLabel: _attempt.isRetryPhase ? 'Ще раз' : null,
     );
   }
 

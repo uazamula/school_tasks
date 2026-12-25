@@ -1,6 +1,6 @@
-import 'package:school_tasks/features/learning/domain/task_data/memory_card_style_config.dart';
-import 'package:school_tasks/features/learning/domain/task_data/memory_grid_size.dart';
-import 'package:school_tasks/features/learning/domain/task_data/memory_zone_order.dart';
+import 'memory_card_style_config.dart';
+import 'memory_grid_size.dart';
+import 'memory_zone_order.dart';
 
 class MemoryTaskConfig {
   const MemoryTaskConfig({
