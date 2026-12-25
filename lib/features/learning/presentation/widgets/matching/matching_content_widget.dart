@@ -57,9 +57,8 @@ class MatchingContentWidget extends StatelessWidget {
     }
 
     if (content is ImageContent) {
-      return SizedBox(
-        width: 120,
-        height: 80,
+      // Займає все доступне місце картки.
+      return SizedBox.expand(
         child: Image.asset(
           (content as ImageContent).imagePath,
           fit: BoxFit.contain,

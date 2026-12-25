@@ -92,29 +92,30 @@ class _MatchingItemWidgetState extends State<MatchingItemWidget> {
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Center(
-              child: ClipRect(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(
-                    width: width - AppSpacing.sm * 2,
-                    child: MatchingContentWidget(
-                      content: widget.content,
-                      isActive: widget.isSelected,
-                      textStyle: TextStyle(
-                        fontSize: widget.buttonConfig?.fontSize ?? 20,
-                      ),
-                      textScaler: widget.buttonConfig?.textScaler,
-                      audioController: _hasAttachedAudio
-                          ? _audioController
-                          : null,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            child: Center(child: _buildContent()),
           ),
         ),
+      ),
+    );
+  }
+  Widget _buildContent() {
+    final content = MatchingContentWidget(
+      content: widget.content,
+      isActive: widget.isSelected,
+      textStyle: TextStyle(fontSize: widget.buttonConfig?.fontSize ?? 20),
+      textScaler: widget.buttonConfig?.textScaler,
+      audioController: _hasAttachedAudio ? _audioController : null,
+    );
+
+    // Зображення займає всю картку; решта зменшується за потреби.
+    if (widget.content is ImageContent) return content;
+
+    final width = widget.buttonConfig?.buttonWidth ?? 160;
+
+    return ClipRect(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(width: width - AppSpacing.sm * 2, child: content),
       ),
     );
   }
