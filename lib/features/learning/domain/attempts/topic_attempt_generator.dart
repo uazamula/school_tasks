@@ -23,6 +23,7 @@ import '../task_data/word_input_task_data.dart';
 import '../sources/task_data_pool.dart';
 import '../tasks/content/matching_answer.dart';
 import '../tasks/content/matching_pair.dart';
+import '../tasks/content/matching_pair_picker.dart';
 import '../tasks/content/memory_answer.dart';
 import '../tasks/content/memory_pair.dart';
 import '../tasks/falling_letters_task.dart';
@@ -387,11 +388,18 @@ class TopicAttemptGenerator {
   AttemptTask<MatchingAnswer, List<MatchingPair>> _createMatchingTask(
     MatchingTaskData data,
   ) {
-    final pairs = _answerSelector.select(
-      items: data.pairs,
-      count: data.pairCount,
-      random: _random,
-    );
+    final hasParts = data.pairs.any((pair) => pair.partKey != null);
+
+    final pairs = hasParts
+        ? pickUnambiguousPairs(data.pairs, data.pairCount, _random) ??
+              (throw StateError(
+                'Cannot pick ${data.pairCount} unambiguous matching pairs.',
+              ))
+        : _answerSelector.select(
+            items: data.pairs,
+            count: data.pairCount,
+            random: _random,
+          );
 
     return AttemptTask<MatchingAnswer, List<MatchingPair>>(
       task: MatchingTask(

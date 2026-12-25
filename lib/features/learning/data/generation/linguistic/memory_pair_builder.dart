@@ -457,6 +457,9 @@ class MemoryPairBuilder {
         if (syllable == null) return null;
 
         return TextContent(textCase.format(syllable, language), audio: audio);
+
+      case MatchingColumnElement.letter:
+        throw UnsupportedError('Letters in Memory are not supported yet.');
     }
   }
 

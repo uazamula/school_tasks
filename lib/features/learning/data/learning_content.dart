@@ -16,6 +16,7 @@ import 'package:school_tasks/features/learning/data/topics/demo/topic_percents.d
 import 'package:school_tasks/features/learning/data/topics/demo/topic_position_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_slot_assembly_demo.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_matching_image_letter.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_memory_syllable_image.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_memory_word_image.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_slot_syllables.dart';
@@ -68,6 +69,11 @@ abstract final class LearningContent {
             LearningNode(
               id: 'img_prompt_letters_start_sel',
               titleKey: 'image prompt sel letters 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
+            LearningNode(
+              id: 'matching_letter_start',
+              titleKey: 'Matching letter start 🇺🇦',
               type: LearningNodeType.topic,
             ),
           ],
@@ -393,6 +399,7 @@ abstract final class LearningContent {
     'slot_syllable_b': TopicSlotSyllables.topicLetterB,
     'memory_endless_syllables_easy': MemoryEndlessSyllables.topicEasy,
     'memory_endless_word_image4': MemoryEndlessWords.topic4,
+    'matching_letter_start': MatchingParts.topicLetterStart,
   };
 
   static Topic getTopic(String topicId) {

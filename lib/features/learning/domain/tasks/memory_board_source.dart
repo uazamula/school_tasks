@@ -1,4 +1,4 @@
-import 'package:school_tasks/features/learning/domain/tasks/content/memory_pair.dart';
+import 'content/memory_pair.dart';
 
 abstract class MemoryBoardSource {
   int get pairsPerBoard;

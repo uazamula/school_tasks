@@ -7,11 +7,13 @@ import '../../../domain/task_data/matching_task_data.dart';
 import '../../../domain/task_data/task_data.dart';
 import '../../../domain/tasks/content/audio_content.dart';
 import '../../../domain/tasks/content/matching_pair.dart';
+import '../../../domain/tasks/content/matching_pair_picker.dart';
 import '../../../domain/tasks/content/math_content.dart';
 import '../../../domain/tasks/content/task_content.dart';
 import '../../../domain/tasks/content/task_prompt.dart';
 import '../../../domain/word_content/audio_paths.dart';
 import '../../../domain/word_content/language.dart';
+import '../../../domain/word_content/syllable_search_position.dart';
 import '../../../domain/word_content/word_bank.dart';
 import '../../../domain/word_content/word_entry.dart';
 import '../../../domain/word_content/word_filter.dart';
@@ -19,6 +21,7 @@ import '../../../domain/word_content/word_text.dart';
 import '../task_data_generator.dart';
 import 'matching_column_element.dart';
 import 'matching_text_case.dart';
+import 'word_parts.dart';
 import 'word_picture.dart';
 
 /// Генератор завдань Matching зі слів банку.
@@ -67,6 +70,7 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
     this.rightAudioLanguage,
     this.swapColumns = false,
     this.textCase = MatchingTextCase.unchanged,
+    this.partPosition = SyllableSearchPosition.any,
     Map<String, String> syllableAudio = const {},
     this.printDiagnostics = true,
     Random? random,
@@ -86,6 +90,7 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
       'rightColumn',
     );
     _validateLanguages();
+    _validateParts();
   }
 
   final WordBank bank;
@@ -138,6 +143,37 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
 
   Language get _rightAudioLang => rightAudioLanguage ?? _rightLang;
 
+  /// Які склади чи літери слова можуть потрапити в пару.
+  final SyllableSearchPosition partPosition;
+
+  bool _uses(MatchingColumnElement element, MatchingColumnAudio audio) =>
+      leftColumnElement == element ||
+      rightColumnElement == element ||
+      leftColumnAudio == audio ||
+      rightColumnAudio == audio;
+
+  bool get _usesLetters =>
+      _uses(MatchingColumnElement.letter, MatchingColumnAudio.letter);
+
+  bool get _usesSyllables =>
+      _uses(MatchingColumnElement.syllable, MatchingColumnAudio.syllable);
+
+  WordPartKind? get _partKind => _usesLetters
+      ? WordPartKind.letter
+      : _usesSyllables
+      ? WordPartKind.syllable
+      : null;
+
+  void _validateParts() {
+    if (_usesLetters && _usesSyllables) {
+      throw ArgumentError('Syllables and letters cannot be mixed.');
+    }
+
+    if (_partKind == null && partPosition != SyllableSearchPosition.any) {
+      throw ArgumentError('partPosition needs syllables or letters.');
+    }
+  }
+
   /// Мови, крім основної, які потрібні для слів у колонках і в аудіо.
   Set<Language> get _extraLanguages => {
     if (leftColumnElement == MatchingColumnElement.word) _leftLang,
@@ -157,36 +193,37 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
     }
   }
 
-  /// Склади та їх озвучка завжди основної мови.
+  /// Склади, літери та їх озвучка завжди основної мови.
   void _validateLanguages() {
-    void check(String name, bool isSyllable, Language? explicitLanguage) {
-      if (isSyllable &&
-          explicitLanguage != null &&
-          explicitLanguage != language) {
+    void check(String name, bool isPart, Language? explicitLanguage) {
+      if (isPart && explicitLanguage != null && explicitLanguage != language) {
         throw ArgumentError(
-          '$name: syllables use the main language ($language).',
+          '$name: syllables and letters use the main language ($language).',
         );
       }
     }
 
+    bool isPartElement(MatchingColumnElement e) =>
+        e == MatchingColumnElement.syllable ||
+        e == MatchingColumnElement.letter;
+
+    bool isPartAudio(MatchingColumnAudio a) =>
+        a == MatchingColumnAudio.syllable || a == MatchingColumnAudio.letter;
+
     check(
       'leftColumnLanguage',
-      leftColumnElement == MatchingColumnElement.syllable,
+      isPartElement(leftColumnElement),
       leftColumnLanguage,
     );
     check(
       'rightColumnLanguage',
-      rightColumnElement == MatchingColumnElement.syllable,
+      isPartElement(rightColumnElement),
       rightColumnLanguage,
     );
-    check(
-      'leftAudioLanguage',
-      leftColumnAudio == MatchingColumnAudio.syllable,
-      leftAudioLanguage,
-    );
+    check('leftAudioLanguage', isPartAudio(leftColumnAudio), leftAudioLanguage);
     check(
       'rightAudioLanguage',
-      rightColumnAudio == MatchingColumnAudio.syllable,
+      isPartAudio(rightColumnAudio),
       rightAudioLanguage,
     );
   }
@@ -224,6 +261,14 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
       throw StateError(
         'Requested $pairCount pairs, but only ${pairs.length} '
         'eligible pairs are available. '
+        'Funnel: ${selection.funnel.funnel}.',
+      );
+    }
+
+    if (_partKind != null &&
+        pickUnambiguousPairs(pairs, pairCount, _random) == null) {
+      throw StateError(
+        'Cannot pick $pairCount pairs with unambiguous word parts. '
         'Funnel: ${selection.funnel.funnel}.',
       );
     }
@@ -280,6 +325,12 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
       );
     }
 
+    final kind = _partKind;
+
+    if (kind == WordPartKind.letter) {
+      effectiveFilter = effectiveFilter.copyWith(onlyAlphabetLetters: true);
+    }
+
     var funnel = effectiveFilter.apply(
       bank,
       language,
@@ -292,19 +343,58 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
     }
 
     // Потрібен хоча б один непорожній склад.
-    funnel = funnel.transform('склади', (m) {
-      final syllables = m.syllables.where((s) => s.trim().isNotEmpty).toList();
-      return syllables.isEmpty ? null : m.withSyllables(syllables);
-    });
+    if (kind == WordPartKind.syllable) {
+      funnel = funnel.transform('склади', (m) {
+        final syllables = m.syllables
+            .where((s) => s.trim().isNotEmpty)
+            .toList();
+        return syllables.isEmpty ? null : m.withSyllables(syllables);
+      });
+    }
+
+    final needsPartAudio =
+        needsSyllableAudio ||
+        leftColumnAudio == MatchingColumnAudio.letter ||
+        rightColumnAudio == MatchingColumnAudio.letter;
 
     // Якщо для обраної конфігурації бракує потрібного аудіо
     // або іншого ресурсу, цей запис не використовується.
     funnel = funnel.refine('ресурси пар', (m) {
-      final syllable = m.syllables[_random.nextInt(m.syllables.length)];
+      String? part;
+      var fittingKeys = const <String>{};
+
+      if (kind != null) {
+        final inPosition = partPosition.select(
+          wordParts(
+            word: m.entry.word,
+            syllables: m.entry.syllables,
+            kind: kind,
+            language: language,
+          ),
+        );
+
+        // Для складів враховуємо маску та інші правила фільтра.
+        final allowed = {for (final s in m.syllables) normalizeWordKey(s)};
+
+        final candidates = [
+          for (final p in inPosition)
+            if ((kind == WordPartKind.letter ||
+                    allowed.contains(normalizeWordKey(p))) &&
+                (!needsPartAudio ||
+                    (syllableAudio[normalizeWordKey(p)]?.trim().isNotEmpty ??
+                        false)))
+              p,
+        ];
+
+        if (candidates.isEmpty) return false;
+
+        part = candidates[_random.nextInt(candidates.length)];
+        fittingKeys = {for (final p in inPosition) normalizeWordKey(p)};
+      }
 
       final leftContent = _createColumnContent(
         match: m,
-        syllable: syllable,
+        part: part,
         element: leftColumnElement,
         audio: leftColumnAudio,
         columnLanguage: _leftLang,
@@ -313,7 +403,7 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
 
       final rightContent = _createColumnContent(
         match: m,
-        syllable: syllable,
+        part: part,
         element: rightColumnElement,
         audio: rightColumnAudio,
         columnLanguage: _rightLang,
@@ -325,10 +415,11 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
       pairsByConceptId[m.record.id] = MatchingPair(
         left: swapColumns ? rightContent : leftContent,
         right: swapColumns ? leftContent : rightContent,
+        partKey: part == null ? null : normalizeWordKey(part),
+        fittingKeys: fittingKeys,
       );
       return true;
     });
-
     // Обидві сторони пари не мають збігатися
     // (наприклад, однакове слово в двох мовах: radar / radar).
     funnel = funnel.refine('збіг колонок', (m) {
@@ -352,7 +443,7 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
 
   TaskContent? _createColumnContent({
     required WordMatch match,
-    required String syllable,
+    required String? part,
     required MatchingColumnElement element,
     required MatchingColumnAudio audio,
     required Language columnLanguage,
@@ -387,7 +478,8 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
         break;
 
       case MatchingColumnElement.syllable:
-        visibleContent = TextContent(textCase.format(syllable, language));
+      case MatchingColumnElement.letter:
+        visibleContent = TextContent(textCase.format(part!, language));
         break;
     }
 
@@ -407,7 +499,8 @@ class SyllableMatchingTaskDataGenerator extends TaskDataGenerator {
         break;
 
       case MatchingColumnAudio.syllable:
-        audioFile = syllableAudio[normalizeWordKey(syllable)];
+      case MatchingColumnAudio.letter:
+        audioFile = syllableAudio[normalizeWordKey(part!)];
         break;
     }
 

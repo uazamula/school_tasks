@@ -1,3 +1,3 @@
-enum MatchingColumnElement { none, image, word, syllable }
+enum MatchingColumnElement { none, image, word, syllable, letter }
 
-enum MatchingColumnAudio { none, word, syllable }
+enum MatchingColumnAudio { none, word, syllable, letter }

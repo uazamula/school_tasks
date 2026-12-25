@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:school_tasks/features/learning/domain/tasks/content/memory_pair.dart';
-import 'package:school_tasks/features/learning/domain/tasks/memory_board_source.dart';
+import '../../domain/tasks/content/memory_pair.dart';
+import '../../domain/tasks/memory_board_source.dart';
 
 class WeightedMemoryBoardSource implements MemoryBoardSource {
   WeightedMemoryBoardSource({
