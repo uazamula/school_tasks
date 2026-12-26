@@ -213,7 +213,8 @@ class _LearningPageState extends ConsumerState<LearningPage> {
       ..exitSummary = _exitSummary
       ..onExitDialogOpened = _pauseForExitDialog
       ..onExitDialogClosed = _resumeAfterExitDialog
-      ..finishOnQuit = _finishOnQuit;
+      ..finishOnQuit = _finishOnQuit
+      ..exitNote = _exitNote;
 
     if (_topic.helpAudio != null && _topic.helpAudioAutoplay) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1006,5 +1007,21 @@ class _LearningPageState extends ConsumerState<LearningPage> {
               SavedStreak(streak: streak, elapsed: _elapsed),
             ),
     );
+  }
+
+  String _exitNote() {
+    final savesResult = _hasSavableProgress();
+
+    if (_storedStreak != null) {
+      return savesResult
+          ? 'Результат збережеться, серія продовжиться наступного разу.'
+          : 'Серія збережеться.';
+    }
+
+    if (!savesResult) return 'Поточний результат проходження буде втрачено.';
+
+    return _streak.current > 0
+        ? 'Результат збережеться, але поточна серія ні.'
+        : 'Результат буде збережено.';
   }
 }

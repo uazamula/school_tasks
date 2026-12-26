@@ -121,6 +121,7 @@ final GoRouter appRouter = GoRouter(
           final shouldFinish = await _confirmLearningFinish(
             context,
             guard.exitSummary?.call(),
+            guard.exitNote?.call(),
           );
 
           if (!shouldFinish) {
@@ -134,7 +135,10 @@ final GoRouter appRouter = GoRouter(
         }
         guard.onExitDialogOpened?.call();
 
-        final shouldExit = await _confirmLearningExit(context);
+        final shouldExit = await _confirmLearningExit(
+          context,
+          guard.exitNote?.call(),
+        );
 
         if (!shouldExit) {
           guard.onExitDialogClosed?.call();
@@ -170,6 +174,7 @@ final GoRouter appRouter = GoRouter(
 Future<bool> _confirmLearningFinish(
   BuildContext context,
   String? summary,
+  String? note,
 ) async {
   final result = await showDialog<bool>(
     context: context,
@@ -177,7 +182,7 @@ Future<bool> _confirmLearningFinish(
     builder: (context) {
       return AlertDialog(
         title: const Text('Завершити й зберегти?'),
-        content: Text([?summary, 'Результат буде збережено.'].join('\n')),
+        content: Text([?summary, ?note].join('\n')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -195,26 +200,26 @@ Future<bool> _confirmLearningFinish(
   return result == true;
 }
 
-Future<bool> _confirmLearningExit(BuildContext context) async {
+Future<bool> _confirmLearningExit(BuildContext context, String? note) async {
   final shouldExit = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (context) {
       return AlertDialog(
-        title: const Text('Вийти з проходження?'),
-        content: const Text('Поточний результат проходження буде втрачено.'),
+        title: Text('Вийти з проходження?'),
+        content: Text(note ?? 'Поточний результат проходження буде втрачено.'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop(false);
             },
-            child: const Text('Залишитися'),
+            child: Text('Залишитися'),
           ),
           FilledButton(
             onPressed: () {
               Navigator.of(context).pop(true);
             },
-            child: const Text('Вийти'),
+            child: Text('Вийти'),
           ),
         ],
       );
@@ -237,6 +242,9 @@ class LearningExitGuard {
   VoidCallback? onExitDialogClosed;
   VoidCallback? finishOnQuit;
 
+  /// Що станеться з результатом при виході.
+  String Function()? exitNote;
+
   void detach() {
     hasSavableProgress = null;
     exitSummary = null;
@@ -244,5 +252,6 @@ class LearningExitGuard {
     onExitDialogClosed = null;
     finishOnQuit = null;
     isKidsUi = false;
+    exitNote = null;
   }
 }

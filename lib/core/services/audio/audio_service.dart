@@ -1,11 +1,10 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 class AudioService {
-  AudioService() {
-    _player.setReleaseMode(ReleaseMode.stop);
-  }
-
-  final AudioPlayer _player = AudioPlayer();
+  final _ServiceSound _success = _ServiceSound('audio/ding.mp3');
+  final _ServiceSound _failure = _ServiceSound('audio/failure.mp3');
+  final _ServiceSound _tada = _ServiceSound('audio/tada.mp3');
 
   bool _enabled = true;
 
@@ -15,31 +14,45 @@ class AudioService {
     _enabled = enabled;
   }
 
-  Future<void> playSuccess() async {
-    if (!_enabled) {
-      return;
-    }
+  Future<void> playSuccess() => _play(_success);
 
-    await _player.play(AssetSource('audio/ding.mp3'));
-  }
+  Future<void> playFailure() => _play(_failure);
 
-  Future<void> playFailure() async {
-    if (!_enabled) {
-      return;
-    }
+  Future<void> playTada() => _play(_tada);
 
-    await _player.play(AssetSource('audio/failure.mp3'));
+  Future<void> _play(_ServiceSound sound) async {
+    if (_enabled) await sound.play();
   }
 
   Future<void> dispose() async {
-    await _player.dispose();
+    await Future.wait([
+      _success.dispose(),
+      _failure.dispose(),
+      _tada.dispose(),
+    ]);
+  }
+}
+
+/// Один службовий звук з власним плеєром: джерело не змінюється.
+class _ServiceSound {
+  _ServiceSound(this.path) {
+    _ready = _player.setReleaseMode(ReleaseMode.stop);
   }
 
-  Future<void> playTada() async {
-    if (!_enabled) {
-      return;
+  final String path;
+  final AudioPlayer _player = AudioPlayer();
+  late final Future<void> _ready;
+
+  Future<void> play() async {
+    try {
+      await _ready;
+      await _player.stop();
+      await _player.play(AssetSource(path));
+    } catch (error) {
+      // Службовий звук не повинен ламати застосунок.
+      if (kDebugMode) debugPrint('Sound $path: $error');
     }
-
-    await _player.play(AssetSource('audio/tada.mp3'));
   }
+
+  Future<void> dispose() => _player.dispose();
 }
