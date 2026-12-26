@@ -15,22 +15,15 @@ import '../../../domain/word_content/audio_paths.dart';
 import '../../../domain/word_content/language.dart';
 import '../../../domain/word_content/wildcard_pattern.dart';
 import '../../../domain/word_content/word_bank.dart';
-import '../../../domain/word_content/word_entry.dart';
 import '../../../domain/word_content/word_filter.dart';
 import '../../../domain/word_content/word_text.dart';
 import '../task_data_generator.dart';
 import 'matching_text_case.dart';
 import 'slot_assembly_distractors.dart';
 import 'slot_assembly_letters.dart';
-import 'word_picture.dart';
+import 'word_target_selector.dart';
 
-enum SlotAssemblyTargetType {
-  image,
-  word,
-  imageWithAudio,
-  wordWithAudio,
-  audio,
-}
+typedef SlotAssemblyTargetType = WordTargetType;
 
 /// Як добираються хибні склади (дистрактори).
 enum SlotAssemblyDistractorMode {
@@ -192,25 +185,6 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
   /// Чи класти під ціль кубик.
   final TargetFrame targetFrame;
 
-  Language get _targetLang => targetLanguage ?? language;
-
-  Language get _targetAudioLang => targetAudioLanguage ?? _targetLang;
-
-  /// Чи показує ціль слово.
-  bool get _targetShowsWord =>
-      targetType == SlotAssemblyTargetType.word ||
-      targetType == SlotAssemblyTargetType.wordWithAudio;
-
-  /// Чи має ціль аудіо.
-  bool get _targetHasAudio =>
-      targetType == SlotAssemblyTargetType.imageWithAudio ||
-      targetType == SlotAssemblyTargetType.wordWithAudio ||
-      targetType == SlotAssemblyTargetType.audio;
-
-  /// Слово потрібною мовою: основну беремо з відбору, іншу з запису.
-  WordEntry? _entryFor(WordMatch match, Language lang) =>
-      lang == language ? match.entry : match.record.entry(lang);
-
   @override
   List<TaskData> generate() {
     if (taskCount < 1) {
@@ -226,29 +200,16 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     }
 
     final selection = _select();
-    final matches = [...selection.funnel.matches];
+    final matches = selection.words.pick(
+      count: taskCount,
+      random: _random,
+      label: 'SlotAssembly [${targetType.name}]',
+      printDiagnostics: printDiagnostics,
+    );
 
-    if (kDebugMode && printDiagnostics) {
-      final rules = selection.funnel.rulesReport;
-      debugPrint(
-        'SlotAssembly [${targetType.name}]: ${selection.funnel.funnel} '
-        '(потрібно: $taskCount)'
-        '${rules.isEmpty ? '' : '\n$rules'}',
-      );
-    }
-
-    final count = min(taskCount, matches.length);
-
-    if (kDebugMode && count < taskCount) {
-      debugPrint(
-        'SlotAssembly [${targetType.name}]: слів ${matches.length}, '
-        'потрібно $taskCount. Воронка: ${selection.funnel.funnel}.',
-      );
-    }
-
-    matches.shuffle(_random);
-
-    return List<SlotAssemblyTaskData<TaskContent>>.generate(count, (index) {
+    return List<SlotAssemblyTaskData<TaskContent>>.generate(matches.length, (
+      index,
+    ) {
       final match = matches[index];
 
       final List<TaskContent> correctAnswers;
@@ -295,10 +256,10 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
         prompt: TaskPrompt(
           content: promptContent,
           target: TargetContent(
-            target: selection.targets[match.record.id]!,
             effect: targetEffect,
             fontSize: targetFontSize,
             frame: targetFrame,
+            target: selection.words.targets[match.record.id]!,
           ),
         ),
         correctAnswers: List.unmodifiable(correctAnswers),
@@ -312,19 +273,14 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     });
   }
 
-  SlotAssemblyReadAloud _createReadAloud(WordMatch match) {
-    final path = match.entry.audio?.trim();
-
-    return SlotAssemblyReadAloud(
-      wordAudio: path == null || path.isEmpty
-          ? null
-          : AudioContent.fixed(AudioPaths.resolvePronunciation(path)),
-    );
-  }
+  SlotAssemblyReadAloud _createReadAloud(WordMatch match) =>
+      SlotAssemblyReadAloud(
+        wordAudio: WordTargetSelector.wordAudio(match.entry),
+      );
 
   /// Воронка відбору без генерації завдань і без винятків:
   /// показує, скільки слів лишається після кожного етапу.
-  WordFilterResult diagnose() => _select().funnel;
+  WordFilterResult diagnose() => _select().words.funnel;
 
   // ---------------------------------------------------------------------
   // Відбір слів
@@ -332,77 +288,37 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
 
   _Selection _select() {
     final isLetters = unit == SlotAssemblyUnit.letter;
-    final targets = <String, TaskContent>{};
-    final usedWordKeys = <String>{};
-    final pool = isLetters ? <String, String>{} : _createDistractorPool();
-
     final needsSyllableAudio =
         !isLetters && syllableHasSound && requireSyllableAudio;
-    var effectiveFilter = needsSyllableAudio
-        ? filter.copyWith(requireSyllableAudio: SyllableAudioRequirement.all)
-        : filter;
 
-    // Слова без потрібного перекладу відсіюються.
-    final extraLanguages = <Language>{
-      if (_targetShowsWord) _targetLang,
-      if (_targetHasAudio) _targetAudioLang,
-    }..remove(language);
+    final words =
+        WordTargetSelector(
+          targetType: targetType,
+          filter: needsSyllableAudio
+              ? filter.copyWith(
+                  requireSyllableAudio: SyllableAudioRequirement.all,
+                )
+              : filter,
+          language: language,
+          targetLanguage: targetLanguage,
+          targetAudioLanguage: targetAudioLanguage,
+          textCase: _wordCase,
+        ).select(
+          bank,
+          syllableAudio: syllableAudio,
+          unitsStage: isLetters ? 'літери' : 'склади',
+          hasUnits: isLetters
+              ? (m) => SlotAssemblyLetters.split(m.entry.word, language) != null
+              : (m) =>
+                    m.entry.syllables.isNotEmpty &&
+                    m.entry.syllables.every((s) => s.trim().isNotEmpty),
+        );
 
-    if (extraLanguages.isNotEmpty) {
-      effectiveFilter = effectiveFilter.copyWith(
-        requiredLanguages: {
-          ...effectiveFilter.requiredLanguages,
-          ...extraLanguages,
-        },
-      );
-    }
-
-    var funnel = effectiveFilter.apply(
-      bank,
-      language,
-      syllableAudio: syllableAudio,
+    return _Selection(
+      words: words,
+      pool: isLetters ? const {} : _createDistractorPool(),
     );
-
-    // Слово має складатися з непорожніх складів.
-    funnel = isLetters
-        ? funnel.refine(
-            'літери',
-            (m) => SlotAssemblyLetters.split(m.entry.word, language) != null,
-          )
-        : funnel.refine(
-            'склади',
-            (m) =>
-                m.entry.syllables.isNotEmpty &&
-                m.entry.syllables.every((s) => s.trim().isNotEmpty),
-          );
-
-    // Потрібні ресурси для цілі (картинка, аудіо слова).
-    funnel = funnel.refine('ресурси цілі', (m) {
-      final target = _createTargetContent(m);
-      if (target == null) return false;
-
-      targets[m.record.id] = target;
-      return true;
-    });
-
-    // Ціль не має збігатися зі словом, яке складають (наприклад, однакове
-    // слово в двох мовах: radar / radar). Для однієї мови збіг очікуваний.
-    if (_targetShowsWord && _targetLang != language) {
-      funnel = funnel.refine('збіг цілі зі словом', (m) {
-        final target = _entryFor(m, _targetLang)?.word ?? '';
-        return normalizeWordKey(target) != normalizeWordKey(m.entry.word);
-      });
-    }
-
-    // Однакові слова (омоніми різних концептів) не повторюються.
-    funnel = funnel.refine('унікальність слова', (m) {
-      final key = normalizeWordKey(m.entry.word);
-      return key.isNotEmpty && usedWordKeys.add(key);
-    });
-
-    return _Selection(funnel: funnel, targets: targets, pool: pool);
   }
-
   // ---------------------------------------------------------------------
   // Дистрактори
   // ---------------------------------------------------------------------
@@ -554,52 +470,6 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
   // Контент
   // ---------------------------------------------------------------------
 
-  TaskContent? _createTargetContent(WordMatch match) {
-    final requiresWordAudio =
-        targetType == SlotAssemblyTargetType.imageWithAudio ||
-        targetType == SlotAssemblyTargetType.wordWithAudio ||
-        targetType == SlotAssemblyTargetType.audio;
-
-    AudioContent? audio;
-
-    if (requiresWordAudio) {
-      final audioPath = _entryFor(match, _targetAudioLang)?.audio?.trim();
-
-      if (audioPath == null || audioPath.isEmpty) {
-        return null;
-      }
-
-      audio = AudioContent.fixed(AudioPaths.resolvePronunciation(audioPath));
-    }
-
-    switch (targetType) {
-      case SlotAssemblyTargetType.image:
-      case SlotAssemblyTargetType.imageWithAudio:
-        // Зображення, а за його відсутності — емодзі.
-        return createPictureContent(
-          match.concept,
-          audio: audio,
-          source: filter.pictureSource,
-        );
-
-      case SlotAssemblyTargetType.word:
-      case SlotAssemblyTargetType.wordWithAudio:
-        final targetEntry = _entryFor(match, _targetLang);
-
-        if (targetEntry == null) {
-          return null;
-        }
-
-        return TextContent(
-          _wordCase.format(targetEntry.word, _targetLang),
-          audio: audio,
-        );
-
-      case SlotAssemblyTargetType.audio:
-        return audio;
-    }
-  }
-
   TaskContent _createSyllableContent(String syllable) {
     final formattedSyllable = _wordCase.format(syllable, language);
 
@@ -640,16 +510,9 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
 
 /// Результат відбору: слова з воронкою, цілі та пул дистракторів.
 class _Selection {
-  const _Selection({
-    required this.funnel,
-    required this.targets,
-    required this.pool,
-  });
+  const _Selection({required this.words, required this.pool});
 
-  final WordFilterResult funnel;
-
-  /// id концепту → контент цілі.
-  final Map<String, TaskContent> targets;
+  final WordTargetSelection words;
 
   /// Нормалізований склад → склад з озвучкою.
   final Map<String, String> pool;
