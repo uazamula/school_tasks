@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/bubble_geometry.dart';
+
+import 'bubble_geometry.dart';
 
 class FallingOptionBubble extends StatelessWidget {
   const FallingOptionBubble({
@@ -11,7 +12,12 @@ class FallingOptionBubble extends StatelessWidget {
     this.size = 48,
     this.width,
     this.fontSizeFactor = 1.5,
+    this.textScaler,
   });
+
+  // поле
+  /// null: системний масштаб тексту.
+  final TextScaler? textScaler;
 
   /// Висота бульбашки (і діаметр, якщо [width] не задано).
   final double size;
@@ -67,6 +73,7 @@ class FallingOptionBubble extends StatelessWidget {
               text,
               maxLines: 1,
               softWrap: false,
+              textScaler: textScaler,
               style: textStyleOf(theme, fontSizeFactor),
             ),
           ),

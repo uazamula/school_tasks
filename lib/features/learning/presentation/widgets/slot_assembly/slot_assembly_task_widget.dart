@@ -20,6 +20,7 @@ import 'bubble_geometry.dart';
 import 'bubble_sizing.dart';
 import 'falling_option_bubble.dart';
 import 'falling_options_area.dart';
+import 'pop_on_hide.dart';
 import 'read_aloud_sequence.dart';
 import 'shake_on_trigger.dart';
 import 'slot_assembly_audio.dart';
@@ -141,15 +142,21 @@ class _SlotAssemblyTaskWidgetState<TOption>
         ? areaWidth
         : config.bubbleMaxWidth;
 
-    final scale = expands ? MediaQuery.textScalerOf(context).scale(1) : 1.0;
+    final scale = expands && _bubbleTextScaler == null
+        ? MediaQuery.textScalerOf(context).scale(1)
+        : 1.0;
+
     final key = (widget.task, scale, maxWidth);
 
     if (_bubbleWidthsKey != key) {
       _bubbleWidthsCache = expands
           ? BubbleWidths.compute(
-              textWidths: BubbleSizing.measureTexts(context, [
-                for (final option in options) _displayText(option),
-              ], config.bubbleFontSizeFactor),
+              textWidths: BubbleSizing.measureTexts(
+                context,
+                [for (final option in options) _displayText(option)],
+                config.bubbleFontSizeFactor,
+                textScaler: _bubbleTextScaler,
+              ),
               height: _bubbleSize,
               maxWidth: maxWidth,
               uniform:
@@ -204,6 +211,11 @@ class _SlotAssemblyTaskWidgetState<TOption>
 
     return mode is DragToSlotInteractionMode ? mode : null;
   }
+
+  TextScaler? get _bubbleTextScaler =>
+      widget.task.uiConfig.slotMatchesBubble ? TextScaler.noScaling : null;
+
+  Future<void>? _pendingPop;
 
   @override
   void initState() {
@@ -361,6 +373,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
   }
 
   void _resetSlots() {
+    _pendingPop = null;
     _state = SlotAssemblyState<TOption>(
       options: widget.task.options,
       correctAnswers: widget.task.correctAnswers,
@@ -448,7 +461,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
   }
 
   /// Обробляє перетягування варіанта в конкретний слот.
-  void _onOptionDropped(int optionIndex, int targetSlot) {
+  void _onOptionDropped(int optionIndex, int targetSlot, Offset dropOffset) {
     if (!_isDragInteraction || _isAnswered || _isFinishing) return;
 
     switch (_state.classifyDrop(optionIndex, targetSlot)) {
@@ -463,6 +476,14 @@ class _SlotAssemblyTaskWidgetState<TOption>
         return;
       case DropOutcome.correct:
         _playOptionAudio(optionIndex);
+        // До заповнення: останній слот одразу запускає _finishTask.
+        _pendingPop = showPopOverlay(
+          context,
+          globalRect:
+              dropOffset & Size(_bubbleWidths[optionIndex], _bubbleSize),
+          startScale: _dragMode?.dragScale ?? 1.0,
+          child: _buildBubble(optionIndex),
+        );
         _fillCorrectSlot(optionIndex, targetSlot);
         return;
     }
@@ -502,6 +523,8 @@ class _SlotAssemblyTaskWidgetState<TOption>
         debugPrint('Audio playback failed: $error');
       }
     }
+
+    await _pendingPop;
 
     if (!mounted) return;
 
@@ -582,6 +605,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
       fontSizeFactor: widget.task.uiConfig.bubbleFontSizeFactor,
       onPointerDown: onPointerDown,
       onTap: onTap ?? () {},
+      textScaler: _bubbleTextScaler,
     );
   }
 
@@ -809,6 +833,7 @@ class _SlotAssemblyTaskWidgetState<TOption>
         text: _displayText(widget.task.options[optionIndex]),
         color: color,
         fontSizeFactor: widget.task.uiConfig.bubbleFontSizeFactor,
+        textScaler: _bubbleTextScaler,
       );
     } finally {
       if (mounted) {

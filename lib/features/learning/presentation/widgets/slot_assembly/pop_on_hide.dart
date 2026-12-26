@@ -72,3 +72,51 @@ class _PopOnHideState extends State<PopOnHide>
     );
   }
 }
+
+/// Лопання копії [child] поверх екрана в місці [globalRect].
+/// Повертає Future, що завершується разом з ефектом.
+Future<void> showPopOverlay(
+  BuildContext context, {
+  required Rect globalRect,
+  required Widget child,
+  double startScale = 1,
+  Duration duration = const Duration(milliseconds: 280),
+}) {
+  final overlay = Overlay.of(context, rootOverlay: true);
+  final overlayBox = overlay.context.findRenderObject() as RenderBox;
+  final rect = overlayBox.globalToLocal(globalRect.topLeft) & globalRect.size;
+  final themed = InheritedTheme.captureAll(
+    context,
+    Material(type: MaterialType.transparency, child: child),
+  );
+
+  late final OverlayEntry entry;
+
+  entry = OverlayEntry(
+    builder: (_) => Positioned.fromRect(
+      rect: rect,
+      child: IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: duration,
+          onEnd: () {
+            entry.remove();
+            entry.dispose();
+          },
+          child: themed,
+          builder: (_, t, child) => Opacity(
+            opacity: (1 - t).clamp(0.0, 1.0),
+            child: Transform.scale(
+              scale: startScale * (1 + 0.5 * t),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  overlay.insert(entry);
+
+  return Future<void>.delayed(duration);
+}

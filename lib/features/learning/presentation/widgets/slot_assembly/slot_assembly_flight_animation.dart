@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
+import 'falling_option_bubble.dart';
 
 class SlotAssemblyFlightAnimation extends StatefulWidget {
   const SlotAssemblyFlightAnimation({
@@ -19,6 +19,7 @@ class SlotAssemblyFlightAnimationState
     extends State<SlotAssemblyFlightAnimation>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  TextScaler? _textScaler;
 
   OverlayEntry? _overlayEntry;
   Rect? _startRect;
@@ -49,6 +50,7 @@ class SlotAssemblyFlightAnimationState
     required String text,
     required Color color,
     double fontSizeFactor = 1.5,
+    TextScaler? textScaler,
   }) async {
     if (!mounted) return false;
 
@@ -74,6 +76,7 @@ class SlotAssemblyFlightAnimationState
     _text = text;
     _color = color;
     _fontSizeFactor = fontSizeFactor;
+    _textScaler = textScaler;
 
     _overlayEntry = OverlayEntry(
       builder: (context) {
@@ -90,6 +93,7 @@ class SlotAssemblyFlightAnimationState
                 size: rect.height,
                 width: rect.width,
                 fontSizeFactor: _fontSizeFactor,
+                textScaler: _textScaler,
                 onTap: () {},
               ),
             );

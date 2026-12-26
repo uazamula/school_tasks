@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:school_tasks/features/learning/domain/task_data/falling_letters_config.dart';
-import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/falling_letters/falling_letters_painters.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_block_layout.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/pop_on_hide.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/shake_on_trigger.dart';
+
+import '../../../domain/task_data/falling_letters_config.dart';
+import '../../../domain/task_data/slot_assembly_ui_config.dart';
+import '../falling_letters/falling_letters_painters.dart';
+import 'falling_block_layout.dart';
+import 'falling_option_bubble.dart';
+import 'pop_on_hide.dart';
+import 'shake_on_trigger.dart';
 
 /// Область, у якій блок бульбашок падає як ціле.
 ///
@@ -372,6 +373,9 @@ class _FallingOptionsAreaState extends State<FallingOptionsArea>
                 width: width,
                 // Шрифт стискається разом із бульбашкою.
                 fontSizeFactor: widget.uiConfig.bubbleFontSizeFactor * scale,
+                textScaler: widget.uiConfig.slotMatchesBubble
+                    ? TextScaler.noScaling
+                    : null,
                 onTap: () {
                   // Унизу та під час паузи блок не реагує на натискання.
                   if (!widget.running ||

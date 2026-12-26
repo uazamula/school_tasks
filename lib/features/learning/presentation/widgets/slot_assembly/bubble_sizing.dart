@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/falling_option_bubble.dart';
+
+import 'falling_option_bubble.dart';
 
 /// Вимірювання тексту бульбашок (частина, що потребує Flutter).
 /// Формули ширини й рядів живуть у [BubbleWidths] та [BubbleRowPacker].
@@ -9,13 +10,14 @@ abstract final class BubbleSizing {
   static List<double> measureTexts(
     BuildContext context,
     List<String> texts,
-    double fontSizeFactor,
-  ) {
+    double fontSizeFactor, {
+    TextScaler? textScaler,
+  }) {
     final style = FallingOptionBubble.textStyleOf(
       Theme.of(context),
       fontSizeFactor,
     );
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = textScaler ?? MediaQuery.textScalerOf(context);
 
     return [
       for (final text in texts)

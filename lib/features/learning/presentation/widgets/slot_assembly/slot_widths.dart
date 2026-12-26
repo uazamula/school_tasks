@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
+import '../../../domain/task_data/slot_assembly_ui_config.dart';
 
 /// Ширини слотів за виміряною шириною вмісту. Чиста логіка.
 abstract final class SlotWidths {
@@ -45,4 +45,40 @@ abstract final class SlotWidths {
         ];
     }
   }
+}
+
+/// Розміри тексту й слота. Чиста логіка.
+class SlotMetrics {
+  const SlotMetrics({
+    required this.fontSize,
+    required this.height,
+    required this.minWidth,
+    required this.widthPerCharacter,
+  });
+
+  factory SlotMetrics.resolve(
+    SlotAssemblyUiConfig config, {
+    required double bubbleFontSize,
+  }) {
+    if (!config.slotMatchesBubble) {
+      return SlotMetrics(
+        fontSize: config.slotFontSize,
+        height: config.slotHeight,
+        minWidth: config.slotMinWidth,
+        widthPerCharacter: config.slotWidthPerCharacter,
+      );
+    }
+
+    return SlotMetrics(
+      fontSize: bubbleFontSize,
+      height: bubbleFontSize * 1.5,
+      minWidth: bubbleFontSize * 0.75,
+      widthPerCharacter: bubbleFontSize * 0.7,
+    );
+  }
+
+  final double fontSize;
+  final double height;
+  final double minWidth;
+  final double widthPerCharacter;
 }

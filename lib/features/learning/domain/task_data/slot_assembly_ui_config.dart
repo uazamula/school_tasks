@@ -37,7 +37,16 @@ class SlotAssemblyUiConfig {
     this.slotMinWidth = 28.0,
     this.slotSpacing = 4.0,
     this.slotFontSize = 38.0,
+    this.slotMatchesBubble = false,
   });
+
+  /// Чи брати розмір шрифту й розміри слотів від бульбашки: гарнітура,
+  /// насиченість і розмір тексту однакові, системний масштаб не діє.
+  /// Тоді [slotFontSize], [slotHeight], [slotMinWidth] і
+  /// [slotWidthPerCharacter] ігноруються.
+  /// Автор теми сам задає [bubbleHeight] (щоб текст вміщувався по висоті),
+  /// [bubbleFontSizeFactor] і [bubbleExpandsHorizontally].
+  final bool slotMatchesBubble;
 
   /// Множник розміру шрифту titleMedium для тексту в бульбашці.
   final double bubbleFontSizeFactor;

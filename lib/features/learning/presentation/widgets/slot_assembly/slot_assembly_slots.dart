@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:school_tasks/features/learning/domain/task_data/slot_assembly_ui_config.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_assembly_content.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_flash.dart';
-import 'package:school_tasks/features/learning/presentation/widgets/slot_assembly/slot_widths.dart';
+import '../../../domain/task_data/slot_assembly_ui_config.dart';
+import 'falling_option_bubble.dart';
+import 'slot_assembly_content.dart';
+import 'slot_flash.dart';
+import 'slot_widths.dart';
 
 class SlotAssemblySlots extends StatelessWidget {
   const SlotAssemblySlots({
@@ -32,7 +33,8 @@ class SlotAssemblySlots extends StatelessWidget {
   final List<GlobalKey> slotKeys;
   final SlotAssemblyUiConfig uiConfig;
   final bool dragEnabled;
-  final void Function(int optionIndex, int slotIndex)? onOptionDropped;
+  final void Function(int optionIndex, int slotIndex, Offset dropOffset)?
+  onOptionDropped;
 
   /// Чи показувати підказки блідим кольором у порожніх слотах.
   final bool showHints;
@@ -72,13 +74,24 @@ class SlotAssemblySlots extends StatelessWidget {
     final paleColor = colorScheme.onSurface.withValues(alpha: _hintAlpha);
     final errorColor = colorScheme.error;
 
-    final measureStyle = (theme.textTheme.titleLarge ?? const TextStyle())
-        .copyWith(fontSize: uiConfig.slotFontSize);
+    final bubbleStyle = FallingOptionBubble.textStyleOf(
+      theme,
+      uiConfig.bubbleFontSizeFactor,
+    );
+    final metrics = SlotMetrics.resolve(
+      uiConfig,
+      bubbleFontSize: bubbleStyle.fontSize!,
+    );
+    final baseStyle = uiConfig.slotMatchesBubble
+        ? bubbleStyle
+        : (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
+            fontSize: metrics.fontSize,
+          );
 
     double measure(Object? value) => SlotAssemblyContent.measure(
       value,
-      measureStyle,
-      uiConfig.slotWidthPerCharacter,
+      baseStyle,
+      metrics.widthPerCharacter,
     );
 
     final correctWidths = [
@@ -98,7 +111,7 @@ class SlotAssemblySlots extends StatelessWidget {
       ],
       mode: uiConfig.slotWidthMode,
       padding: uiConfig.slotHorizontalPadding,
-      minWidth: uiConfig.slotMinWidth,
+      minWidth: metrics.minWidth,
       maxWidth: maxWidth,
     );
     final wrap = Wrap(
@@ -112,7 +125,7 @@ class SlotAssemblySlots extends StatelessWidget {
               return dragEnabled && contents[i] == null;
             },
             onAcceptWithDetails: (details) {
-              onOptionDropped?.call(details.data, i);
+              onOptionDropped?.call(details.data, i, details.offset);
             },
             builder: (context, candidateData, rejectedData) {
               final isOccupied = contents[i] != null;
@@ -125,13 +138,11 @@ class SlotAssemblySlots extends StatelessWidget {
                   ? contents[i]
                   : (showHints ? correctAnswers[i] : uiConfig.emptySlotText);
 
-              final textStyle =
-                  (theme.textTheme.titleLarge ?? const TextStyle()).copyWith(
-                    fontSize: uiConfig.slotFontSize,
-                    color: highlighted
-                        ? colorScheme.onPrimaryContainer
-                        : (isOccupied ? brightColor : paleColor),
-                  );
+              final textStyle = baseStyle.copyWith(
+                color: highlighted
+                    ? colorScheme.onPrimaryContainer
+                    : (isOccupied ? brightColor : paleColor),
+              );
 
               // Набраний з клавіатури префікс яскравий; решта (лише з
               // підказками) блідна, щоб не виказувати зайвого.
@@ -173,7 +184,7 @@ class SlotAssemblySlots extends StatelessWidget {
                       // зсуваються по вертикалі, а Wrap їх не розтягує.
                       constraints: BoxConstraints.tightFor(
                         width: widths[i],
-                        height: uiConfig.slotHeight,
+                        height: metrics.height,
                       ),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
