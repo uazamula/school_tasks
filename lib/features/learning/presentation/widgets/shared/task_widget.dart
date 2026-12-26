@@ -41,6 +41,7 @@ class TaskWidget extends StatelessWidget {
     this.feedbackDuration,
     this.paused = false,
     this.instanceKey,
+    this.initialStreak = 0,
   });
 
   /// Ідентифікує конкретну появу завдання на екрані. Повтор використовує
@@ -58,6 +59,9 @@ class TaskWidget extends StatelessWidget {
   final bool feedbackEnabled;
   final int targetProgress;
   final bool paused;
+
+  /// Відновлена серія для endless Memory.
+  final int initialStreak;
 
   /// Кількість елементів, які треба скласти.
   /// null — невідома (тоді ефект без явних steps має 1 крок).
@@ -219,6 +223,8 @@ class TaskWidget extends StatelessWidget {
       onStreakChanged: callbacks.onStreakChanged,
       feedbackEnabled: feedbackEnabled,
       paused: paused,
+      initialStreak: initialStreak,
+      onStreakCheckpoint: callbacks.onStreakCheckpoint,
     );
   }
 

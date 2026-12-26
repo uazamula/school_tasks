@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/learning/domain/evaluation/grade_scale.dart';
+import '../../features/learning/domain/evaluation/saved_streak.dart';
 import '../../features/learning/domain/evaluation/topic_result_attempt.dart';
 import '../../features/learning/domain/evaluation/topic_result_display.dart';
 import '../../features/learning/domain/results/topic_result.dart';
@@ -169,18 +170,46 @@ class AppPreferences {
     );
   }
 
-  Future<bool> clearTopicResult(String topicId) {
+  SavedStreak? getSavedStreak(String topicId) {
+    return SavedStreak.decode(
+      _prefs.getStringList(PreferenceKeys.topicStreak(topicId)),
+    );
+  }
+
+  Future<bool> setSavedStreak(String topicId, SavedStreak value) {
+    return _prefs.setStringList(
+      PreferenceKeys.topicStreak(topicId),
+      value.encode(),
+    );
+  }
+
+  Future<bool> clearSavedStreak(String topicId) {
+    return _prefs.remove(PreferenceKeys.topicStreak(topicId));
+  }
+
+  Future<bool> clearTopicResult(String topicId) async {
+    await clearSavedStreak(topicId);
     return _prefs.remove(PreferenceKeys.topicResult(topicId));
   }
 
   Future<void> clearLearningData() async {
-    final keys = _prefs.getKeys();
+    // Ці налаштування мають той самий префікс, але це не результати.
+    const settings = {
+      PreferenceKeys.topicResultDisplay,
+      PreferenceKeys.topicResultAttempt,
+    };
 
-    final topicResultKeys = keys.where(
-      (key) => key.startsWith(PreferenceKeys.topicResultPrefix),
-    );
+    final keys = _prefs
+        .getKeys()
+        .where(
+          (key) =>
+              key.startsWith(PreferenceKeys.topicStreakPrefix) ||
+              key.startsWith(PreferenceKeys.topicResultPrefix) &&
+                  !settings.contains(key),
+        )
+        .toList();
 
-    for (final key in topicResultKeys) {
+    for (final key in keys) {
       await _prefs.remove(key);
     }
   }

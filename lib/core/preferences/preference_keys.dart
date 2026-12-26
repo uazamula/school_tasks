@@ -16,6 +16,10 @@ abstract final class PreferenceKeys {
     return '$topicResultPrefix$topicId';
   }
 
+  static const topicStreakPrefix = 'topic_streak_';
+
+  static String topicStreak(String topicId) => '$topicStreakPrefix$topicId';
+
   static const topicResultDisplay = 'topic_result_display';
 
   // Стан розгортання рівнів і розділів дерева навчального матеріалу.

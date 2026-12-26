@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/preferences/app_preferences.dart';
 import '../../../../core/preferences/preferences_provider.dart';
 import '../../../../core/services/audio/audio_service.dart';
 import '../../../../core/services/audio/audio_service_provider.dart';
@@ -21,6 +22,7 @@ import '../../domain/attempts/topic_completion_reason.dart';
 import '../../domain/evaluation/accuracy_result.dart';
 import '../../domain/evaluation/evaluation_calculator.dart';
 import '../../domain/evaluation/grade_scale.dart';
+import '../../domain/evaluation/saved_streak.dart';
 import '../../domain/evaluation/streak_progress.dart';
 import '../../domain/results/task_result.dart';
 import '../../domain/results/topic_result.dart';
@@ -101,6 +103,19 @@ class _LearningPageState extends ConsumerState<LearningPage> {
   bool _isExitPaused = false;
   bool _resumeStopwatchAfterExit = false;
 
+  AppPreferences? _preferences;
+  bool _streakReady = false;
+  int _restoredStreak = 0;
+
+  /// Серія, що зараз у сховищі; null — нічого не збережено.
+  int? _storedStreak;
+  int _savedSecond = 0;
+
+  /// Час із попередніх ігор цієї серії.
+  Duration _elapsedOffset = Duration.zero;
+
+  Duration get _elapsed => _elapsedOffset + _stopwatch.elapsed;
+
   bool get _pauseOnExitDialog =>
       _topic.automaticTermination?.pauseOnExitDialog ?? true;
 
@@ -167,6 +182,9 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     _attempt = _attemptGenerator.generate(_topic);
     // debugPrint('${DateTime.now()}');
 
+    _streakReady = !_hasEndlessMemory;
+    if (!_streakReady) unawaited(_restoreStreak());
+
     _stopwatch = Stopwatch()..start();
 
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
@@ -176,9 +194,15 @@ class _LearningPageState extends ConsumerState<LearningPage> {
 
       final countdown = _topic.automaticTermination?.countdown;
 
-      if (countdown != null && _stopwatch.elapsed >= countdown) {
+      if (countdown != null && _elapsed >= countdown) {
         _handleTimeExpired();
         return;
+      }
+
+      final second = _elapsed.inSeconds;
+      if (_storedStreak != null && second != _savedSecond) {
+        _savedSecond = second;
+        _writeStreak();
       }
 
       setState(() {});
@@ -248,6 +272,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
       feedbackEnabled: _feedbackEnabled,
       interactionScrollable: _topic.layout.interaction.scrollable,
       targetProgress: _targetProgress,
+      initialStreak: _restoredStreak,
       callbacks: TaskCallbacks(
         onTaskAnswered: (result) => _onTaskAnswered(currentTask, result),
         onProgressStep: _onProgressStep,
@@ -259,6 +284,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
         onElementReachedEdge: _handleElementReachedEdge,
         onStreakChanged: _onStreakChanged,
         onReadAloudChanged: _onReadAloudChanged,
+        onStreakCheckpoint: _saveStreak,
       ),
       paused: _isExitPaused,
     );
@@ -323,7 +349,9 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                     child: TopicLayoutWidget(
                       layout: _topic.layout,
                       prompt: taskWidget.buildPrompt(),
-                      interaction: taskWidget.buildInteraction(),
+                      interaction: _streakReady
+                          ? taskWidget.buildInteraction()
+                          : const SizedBox.shrink(),
                       dimmed: isManualAnswered,
                       promptOverlay: isManualAnswered
                           ? (kidsUi
@@ -396,7 +424,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     return LearningProgressIndicator(
       progress: _completedProgressSteps,
       totalSteps: _totalProgressSteps,
-      elapsed: _stopwatch.elapsed,
+      elapsed: _elapsed,
       maximumTime: _topic.automaticTermination?.countdown,
       showProgress: showProgress,
       showTimer: showProgress ? _topic.dashboard.showTimer : true,
@@ -526,6 +554,9 @@ class _LearningPageState extends ConsumerState<LearningPage> {
 
     _markFinishing();
 
+    _storedStreak = null;
+    _writeStreak();
+
     if (!mounted) {
       return;
     }
@@ -562,11 +593,9 @@ class _LearningPageState extends ConsumerState<LearningPage> {
   Duration get _effectiveElapsed {
     final countdown = _topic.automaticTermination?.countdown;
 
-    if (countdown != null && _stopwatch.elapsed >= countdown) {
-      return countdown;
-    }
+    if (countdown != null && _elapsed >= countdown) return countdown;
 
-    return _stopwatch.elapsed;
+    return _elapsed;
   }
 
   Future<void> _showTimeExpiredDialog() {
@@ -819,7 +848,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     return _hasEndlessMemory &&
         !_isFinishing &&
         !_hasSavedResult &&
-        _streak.pairs > 0;
+        (_streak.pairs > 0 || _isStreakTopic && _restoredStreak > 0);
   }
 
   String? _exitSummary() {
@@ -920,5 +949,62 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     }
 
     return result.currentIsPassed;
+  }
+
+  Future<void> _restoreStreak() async {
+    final preferences = await ref.read(appPreferencesProvider.future);
+    if (!mounted) return;
+
+    final goal = _endlessMemory?.targetStreak;
+    final saved = preferences.getSavedStreak(_topic.id);
+    final usable =
+        saved != null &&
+            saved.isUsable(
+              goal: goal,
+              countdown: _topic.automaticTermination?.countdown,
+            )
+        ? saved
+        : null;
+
+    setState(() {
+      _preferences = preferences;
+      _streakReady = true;
+
+      if (usable == null) return;
+
+      _restoredStreak = usable.streak;
+      _storedStreak = usable.streak;
+      _elapsedOffset = usable.elapsed;
+      _streak = StreakProgress(current: usable.streak, best: usable.streak);
+      if (goal != null) _completedProgressSteps += usable.streak;
+    });
+  }
+
+  void _saveStreak(int? streak) {
+    if (_isFinishing) return;
+
+    final goal = _endlessMemory?.targetStreak;
+    final goalReached = goal != null && _streak.best >= goal;
+
+    _storedStreak = streak == null || streak == 0 || goalReached
+        ? null
+        : streak;
+    _writeStreak();
+  }
+
+  void _writeStreak() {
+    final preferences = _preferences;
+    if (preferences == null) return;
+
+    final streak = _storedStreak;
+
+    unawaited(
+      streak == null
+          ? preferences.clearSavedStreak(_topic.id)
+          : preferences.setSavedStreak(
+              _topic.id,
+              SavedStreak(streak: streak, elapsed: _elapsed),
+            ),
+    );
   }
 }

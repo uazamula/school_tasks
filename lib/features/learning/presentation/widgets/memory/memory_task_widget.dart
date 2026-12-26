@@ -42,6 +42,8 @@ class MemoryTaskWidget extends StatefulWidget {
     required this.feedbackEnabled,
     this.onStreakChanged,
     this.paused = false,
+    this.initialStreak = 0,
+    this.onStreakCheckpoint,
   });
 
   final bool paused;
@@ -54,6 +56,9 @@ class MemoryTaskWidget extends StatefulWidget {
   final ValueChanged<AccuracyResult> onAccuracyChanged;
   final bool feedbackEnabled;
   final ValueChanged<StreakProgress>? onStreakChanged;
+
+  final int initialStreak;
+  final ValueChanged<int?>? onStreakCheckpoint;
 
   @override
   State<MemoryTaskWidget> createState() => _MemoryTaskWidgetState();
@@ -94,6 +99,23 @@ class _MemoryTaskWidgetState extends State<MemoryTaskWidget> {
   void initState() {
     super.initState();
     _cards = _createCards(_initialPairs());
+
+    final restored = widget.initialStreak;
+    _streak = StreakProgress(current: restored, best: restored);
+
+    final goal = _task.targetStreak;
+    if (goal != null && restored > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        widget.onAccuracyChanged(
+          AccuracyResult(correct: min(restored, goal), total: goal),
+        );
+      });
+    }
+  }
+
+  void _checkpoint(int? streak) {
+    if (_isEndless) widget.onStreakCheckpoint?.call(streak);
   }
 
   @override
@@ -180,6 +202,8 @@ class _MemoryTaskWidgetState extends State<MemoryTaskWidget> {
       card.showBack = true;
     });
 
+    _checkpoint(null);
+
     if (_task.config.playAudioOnReveal) {
       _playAudio(card.pair.effectiveAudio);
     }
@@ -233,6 +257,7 @@ class _MemoryTaskWidgetState extends State<MemoryTaskWidget> {
 
       _streak = _streak.registerCorrect();
       widget.onStreakChanged?.call(_streak);
+      _checkpoint(_streak.current);
       _task.boardSource!.reportPairResult(pairId, failed: !firstTry);
 
       _reportGoalProgress(previousBest);
@@ -340,6 +365,7 @@ class _MemoryTaskWidgetState extends State<MemoryTaskWidget> {
       // Серія йде ДО onIncorrectPairAttempt: той виклик може синхронно
       // завершити спробу.
       widget.onStreakChanged?.call(_streak);
+      _checkpoint(0);
     }
 
     final shouldFinish = widget.onIncorrectPairAttempt();
@@ -373,7 +399,7 @@ class _MemoryTaskWidgetState extends State<MemoryTaskWidget> {
       _stopped = true;
       return;
     }
-
+    _checkpoint(_streak.current);
     setState(() {
       b.showBack = false;
       _selectedB = null;

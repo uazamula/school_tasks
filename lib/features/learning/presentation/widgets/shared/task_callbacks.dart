@@ -17,6 +17,7 @@ class TaskCallbacks {
     this.onElementReachedEdge,
     this.onStreakChanged,
     this.onReadAloudChanged,
+    this.onStreakCheckpoint,
   });
 
   /// Лише для endless Memory. Викликати ДО onIncorrectPairAttempt.
@@ -48,4 +49,7 @@ class TaskCallbacks {
 
   /// Почалося (true) або закінчилося (false) озвучення складеного слова.
   final ValueChanged<bool>? onReadAloudChanged;
+
+  /// Серія, яку можна зберегти; null — картка відкрита, зберігати нічого.
+  final ValueChanged<int?>? onStreakCheckpoint;
 }
