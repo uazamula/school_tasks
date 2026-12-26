@@ -88,7 +88,10 @@ final GoRouter appRouter = GoRouter(
         if (guard.isKidsUi) {
           guard.onExitDialogOpened?.call();
 
-          final shouldExit = await showKidsExitDialog(context);
+          final shouldExit = await showKidsExitDialog(
+            context,
+            losesProgress: guard.losesOnExit?.call() ?? true,
+          );
 
           if (!shouldExit) {
             guard.onExitDialogClosed?.call();
@@ -245,6 +248,9 @@ class LearningExitGuard {
   /// Що станеться з результатом при виході.
   String Function()? exitNote;
 
+  /// Чи пропаде щось при виході.
+  bool Function()? losesOnExit;
+
   void detach() {
     hasSavableProgress = null;
     exitSummary = null;
@@ -253,5 +259,6 @@ class LearningExitGuard {
     finishOnQuit = null;
     isKidsUi = false;
     exitNote = null;
+    losesOnExit = null;
   }
 }

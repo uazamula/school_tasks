@@ -214,7 +214,8 @@ class _LearningPageState extends ConsumerState<LearningPage> {
       ..onExitDialogOpened = _pauseForExitDialog
       ..onExitDialogClosed = _resumeAfterExitDialog
       ..finishOnQuit = _finishOnQuit
-      ..exitNote = _exitNote;
+      ..exitNote = _exitNote
+      ..losesOnExit = _losesOnExit;
 
     if (_topic.helpAudio != null && _topic.helpAudioAutoplay) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1023,5 +1024,13 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     return _streak.current > 0
         ? 'Результат збережеться, але поточна серія ні.'
         : 'Результат буде збережено.';
+  }
+
+  bool _losesOnExit() {
+    if (_storedStreak != null) return false;
+    if (!_hasSavableProgress()) return true;
+
+    // Відкрита картка: результат збережеться, а поточна серія ні.
+    return _streak.current > 0;
   }
 }

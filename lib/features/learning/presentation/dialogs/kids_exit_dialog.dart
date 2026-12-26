@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 /// Показує дитячий діалог виходу. Повертає true, якщо треба вийти.
 /// Хрестик і тап поза діалогом означають «залишитись».
-Future<bool> showKidsExitDialog(BuildContext context) async {
+Future<bool> showKidsExitDialog(
+  BuildContext context, {
+  required bool losesProgress,
+}) async {
   final shouldExit = await showDialog<bool>(
     context: context,
-    builder: (_) => const KidsExitDialog(),
+    builder: (_) => KidsExitDialog(losesProgress: losesProgress),
   );
 
   return shouldExit == true;
@@ -13,8 +16,12 @@ Future<bool> showKidsExitDialog(BuildContext context) async {
 
 /// Одна велика кнопка виходу та хрестик у куті.
 class KidsExitDialog extends StatelessWidget {
-  const KidsExitDialog({super.key});
+  const KidsExitDialog({super.key, required this.losesProgress});
 
+  /// true — при виході щось не збережеться.
+  final bool losesProgress;
+
+  static const _warningColor = Color(0xFFFFB4AB);
   static const _exitImage = 'assets/images/exit.png';
 
   @override
@@ -33,6 +40,7 @@ class KidsExitDialog extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(32),
                 ),
+                backgroundColor: losesProgress ? _warningColor : null,
               ),
               child: Image.asset(
                 _exitImage,
