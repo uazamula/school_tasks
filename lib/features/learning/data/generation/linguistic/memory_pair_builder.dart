@@ -102,6 +102,8 @@ class MemoryPairBuilder {
     this.audioSource = MemoryAudioSource.word,
     this.audioLanguage,
     this.textCase = MatchingTextCase.unchanged,
+    this.matchAudioSource = MemoryAudioSource.none,
+    this.matchAudioLanguage,
     this.partPosition = SyllableSearchPosition.any,
     Map<String, String> syllableAudio = const {},
     this.printDiagnostics = true,
@@ -163,6 +165,14 @@ class MemoryPairBuilder {
 
   final MatchingTextCase textCase;
 
+  /// Що озвучується при збігу. `none` — окремого аудіо немає.
+  final MemoryAudioSource matchAudioSource;
+
+  /// Мова озвучки слова при збігу. null — основна.
+  final Language? matchAudioLanguage;
+
+  Language get _matchAudioLang => matchAudioLanguage ?? language;
+
   /// Склад основної мови (нормалізований) → файл озвучки. Потрібна для
   /// [MemoryAudioSource.syllable].
   final Map<String, String> syllableAudio;
@@ -193,7 +203,8 @@ class MemoryPairBuilder {
       hiddenElement == element ||
       faceFrontElement == element ||
       faceBackElement == element ||
-      (_hasAudio && audioSource == source);
+      (_hasAudio && audioSource == source) ||
+      matchAudioSource == source;
 
   bool get _usesLetters =>
       _uses(MatchingColumnElement.letter, MemoryAudioSource.letter);
@@ -207,9 +218,11 @@ class MemoryPairBuilder {
       ? WordPartKind.syllable
       : null;
 
-  bool get _isPartAudio =>
-      audioSource == MemoryAudioSource.syllable ||
-      audioSource == MemoryAudioSource.letter;
+  static bool _isPartSource(MemoryAudioSource source) =>
+      source == MemoryAudioSource.syllable ||
+      source == MemoryAudioSource.letter;
+
+  bool get _isPartAudio => _isPartSource(audioSource);
 
   /// Чи впізнають пару саме за складом або літерою.
   bool get _partIdentifiesPair {
@@ -248,6 +261,7 @@ class MemoryPairBuilder {
     if (faceFrontElement == MatchingColumnElement.word) _faceFrontLang,
     if (faceBackElement == MatchingColumnElement.word) _faceBackLang,
     if (_hasAudio && audioSource == MemoryAudioSource.word) _audioLang,
+    if (matchAudioSource == MemoryAudioSource.word) _matchAudioLang,
   }..remove(language);
 
   void _validateCard(
@@ -284,6 +298,11 @@ class MemoryPairBuilder {
       faceBackLanguage,
     );
     check('audioLanguage', _hasAudio && _isPartAudio, audioLanguage);
+    check(
+      'matchAudioLanguage',
+      _isPartSource(matchAudioSource),
+      matchAudioLanguage,
+    );
   }
 
   /// Будує пул пар. Кидає [StateError], якщо не відібрано жодної.
@@ -335,7 +354,8 @@ class MemoryPairBuilder {
 
     // Для озвучки складу обираємо лише серед складів, що мають озвучку.
     final needsSyllableAudio =
-        _hasAudio && audioSource == MemoryAudioSource.syllable;
+        (_hasAudio && audioSource == MemoryAudioSource.syllable) ||
+        matchAudioSource == MemoryAudioSource.syllable;
 
     if (needsSyllableAudio &&
         effectiveFilter.requireSyllableAudio == SyllableAudioRequirement.none) {
@@ -366,7 +386,8 @@ class MemoryPairBuilder {
       });
     }
 
-    final needsPartAudio = _hasAudio && _isPartAudio;
+    final needsPartAudio =
+        (_hasAudio && _isPartAudio) || _isPartSource(matchAudioSource);
 
     // Картки з потрібних ресурсів: зображення, слова, аудіо тощо.
     funnel = funnel.refine('ресурси карток', (m) {
@@ -403,8 +424,20 @@ class MemoryPairBuilder {
         fittingKeys = {for (final p in inPosition) normalizeWordKey(p)};
       }
 
-      final audio = _createAudio(m, part);
+      final audio = _hasAudio
+          ? _createAudio(m, part, audioSource, _audioLang)
+          : null;
       if (_hasAudio && audio == null) return false;
+
+      final matchAudio = _createAudio(
+        m,
+        part,
+        matchAudioSource,
+        _matchAudioLang,
+      );
+      if (matchAudioSource != MemoryAudioSource.none && matchAudio == null) {
+        return false;
+      }
 
       final hidden = _createCard(
         m,
@@ -448,6 +481,7 @@ class MemoryPairBuilder {
         faceBack: back,
         partKey: identifies ? normalizeWordKey(part) : null,
         fittingKeys: identifies ? fittingKeys : const {},
+        matchAudio: matchAudio,
       );
       return true;
     });
@@ -504,14 +538,17 @@ class MemoryPairBuilder {
   AudioContent? _audioFor(MemoryAudioPlace place, AudioContent? audio) =>
       _hasAudio && audioPlace == place ? audio : null;
 
-  AudioContent? _createAudio(WordMatch match, String? syllable) {
-    if (!_hasAudio) return null;
-
-    final file = switch (audioSource) {
-      MemoryAudioSource.word => _entryFor(match, _audioLang)?.audio,
-      MemoryAudioSource.syllable || MemoryAudioSource.letter =>
-        syllable == null ? null : syllableAudio[normalizeWordKey(syllable)],
+  AudioContent? _createAudio(
+    WordMatch match,
+    String? part,
+    MemoryAudioSource source,
+    Language wordLanguage,
+  ) {
+    final file = switch (source) {
       MemoryAudioSource.none => null,
+      MemoryAudioSource.word => _entryFor(match, wordLanguage)?.audio,
+      MemoryAudioSource.syllable || MemoryAudioSource.letter =>
+        part == null ? null : syllableAudio[normalizeWordKey(part)],
     };
 
     final path = file?.trim();

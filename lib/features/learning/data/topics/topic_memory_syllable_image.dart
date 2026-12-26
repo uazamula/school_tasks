@@ -36,6 +36,7 @@ final _pairs2 = MemoryPairBuilder(
   audioPlace: MemoryAudioPlace.hidden,
   audioSource: MemoryAudioSource.word,
   textCase: MatchingTextCase.uppercase,
+  matchAudioSource: MemoryAudioSource.syllable,
   syllableAudio: syllableAudioUk,
   printDiagnostics: true,
 ).build();

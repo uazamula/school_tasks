@@ -181,7 +181,7 @@ class _MemoryTaskWidgetState extends State<MemoryTaskWidget> {
     });
 
     if (_task.config.playAudioOnReveal) {
-      _playAudioOf(card.pair);
+      _playAudio(card.pair.effectiveAudio);
     }
 
     if (!await _wait(_task.config.flipDuration)) return;
@@ -250,9 +250,11 @@ class _MemoryTaskWidgetState extends State<MemoryTaskWidget> {
 
     if (widget.feedbackEnabled) widget.onCorrectPair();
 
-    if (_task.config.replayAudioOnMatch) {
-      _playAudioOf(b.pair);
-    }
+    // Окреме аудіо збігу має перевагу над повтором аудіо картки.
+    _playAudio(
+      b.pair.matchAudio ??
+          (_task.config.replayAudioOnMatch ? b.pair.effectiveAudio : null),
+    );
 
     setState(() {
       b.removed = true;
@@ -426,8 +428,7 @@ class _MemoryTaskWidgetState extends State<MemoryTaskWidget> {
 
   // ---------------------------------------------------------------- audio
 
-  void _playAudioOf(MemoryPair pair) {
-    final audio = pair.effectiveAudio;
+  void _playAudio(AudioContent? audio) {
     if (audio == null) return;
 
     if (_audioContent != audio) {

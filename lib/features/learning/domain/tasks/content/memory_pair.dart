@@ -10,6 +10,7 @@ class MemoryPair {
     this.faceBack,
     this.partKey,
     this.fittingKeys = const {},
+    this.matchAudio,
   });
 
   /// Ідентифікатор пари. Якщо null — пул присвоює його за індексом.
@@ -29,6 +30,9 @@ class MemoryPair {
 
   /// Усі частини слова пари, які теж були б правильною відповіддю.
   final Set<String> fittingKeys;
+
+  /// Аудіо при правильно складеній парі; null — окремого немає.
+  final AudioContent? matchAudio;
 
   MemoryPair withId(String newId) => MemoryPair(
     id: newId,
