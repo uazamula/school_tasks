@@ -1,7 +1,7 @@
-import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/domain/word_content/picture_source.dart';
-import 'package:school_tasks/features/learning/domain/word_content/word_concept.dart';
+import '../../../domain/tasks/content/audio_content.dart';
+import '../../../domain/tasks/content/task_content.dart';
+import '../../../domain/word_content/picture_source.dart';
+import '../../../domain/word_content/word_concept.dart';
 
 /// Візуальний контент концепту відповідно до [source]:
 /// - [PictureSource.any]: зображення, а якщо його немає — емодзі;

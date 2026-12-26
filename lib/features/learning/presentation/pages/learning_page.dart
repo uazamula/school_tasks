@@ -30,6 +30,8 @@ import '../../domain/results/topic_result_updater.dart';
 import '../../domain/tasks/memory_task.dart';
 import '../../domain/tasks/real_time_task.dart';
 import '../../domain/tasks/task_progress.dart';
+import '../../domain/tasks/word_input_feedback.dart';
+import '../../domain/tasks/word_input_task.dart';
 import '../../domain/topic/topic.dart';
 import '../../domain/topic/topic_progression_mode.dart';
 import '../../domain/topic/topic_result_kind.dart';
@@ -517,7 +519,14 @@ class _LearningPageState extends ConsumerState<LearningPage> {
 
     _autoAdvanceTimer?.cancel();
 
-    _autoAdvanceTimer = Timer(_topic.feedbackDuration, () {
+    final current = _attempt.currentTask;
+    final showsCorrection =
+        current.task is WordInputTask && (current.result?.isIncorrect ?? false);
+    final delay = showsCorrection
+        ? _topic.feedbackDuration + WordInputFeedback.correctionDelay
+        : _topic.feedbackDuration;
+
+    _autoAdvanceTimer = Timer(delay, () {
       if (!mounted) {
         return;
       }

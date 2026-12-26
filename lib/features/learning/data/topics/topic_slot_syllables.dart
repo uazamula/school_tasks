@@ -29,7 +29,7 @@ abstract final class TopicSlotSyllables {
   // 1. Просто додаєш потрібні теми в один рядок
   static final Topic topicLetterB = _topicData(
     id: 'slot_syllable_b',
-    syllablePattern: '*б',
+    syllablePattern: 'б*',
     help: 'починаються на цей склад',
   );
 
@@ -100,7 +100,7 @@ TaskDataGenerator _dataGenerated(String syllablePattern) =>
         slotMinWidth: 24,
         slotMatchesBubble: true,
         bubbleHeight: 66,
-        bubbleFontSizeFactor: 1.8,
+        bubbleFontSizeFactor: 2.4,
         slotWidthMode: SlotWidthMode.perCorrectAnswer,
         bubbleExpandsHorizontally: true,
       ),

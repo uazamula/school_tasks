@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_spacing.dart';
@@ -5,6 +7,7 @@ import '../../../../../core/theme/app_text_styles.dart';
 import '../../../domain/results/task_result.dart';
 import '../../../domain/task_data/word_input_task_data.dart';
 import '../../../domain/tasks/interactions/word_input_interaction.dart';
+import '../../../domain/tasks/word_input_feedback.dart';
 import '../../../domain/tasks/word_input_task.dart';
 import '../shared/confirm_button.dart';
 import '../shared/task_interaction_layout.dart';
@@ -41,6 +44,10 @@ class _WordInputTaskWidgetState extends State<WordInputTaskWidget> {
   // Індекси натиснутих клавіш (лише для режиму consumable).
   final List<int> _usedKeys = [];
 
+  /// Чи замінені вже неправильні літери правильними.
+  bool _revealed = false;
+  Timer? _revealTimer;
+
   WordInputInteraction get _interaction => widget.task.wordInteraction;
 
   bool get _isConsumable => _interaction.keyMode == WordInputKeyMode.consumable;
@@ -56,7 +63,25 @@ class _WordInputTaskWidgetState extends State<WordInputTaskWidget> {
     if (oldWidget.task != widget.task) {
       _typed.clear();
       _usedKeys.clear();
+      _revealTimer?.cancel();
+      _revealed = false;
+      return;
     }
+
+    final justAnswered =
+        !(oldWidget.result?.isAnswered ?? false) && _isAnswered;
+
+    if (justAnswered && widget.feedbackEnabled && widget.result!.isIncorrect) {
+      _revealTimer = Timer(WordInputFeedback.correctionDelay, () {
+        if (mounted) setState(() => _revealed = true);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _revealTimer?.cancel();
+    super.dispose();
   }
 
   void _onKeyPressed(int keyIndex) {
@@ -96,10 +121,6 @@ class _WordInputTaskWidgetState extends State<WordInputTaskWidget> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildSlots(context),
-            if (_showCorrectWord) ...[
-              const SizedBox(height: AppSpacing.md),
-              _buildCorrectWord(context),
-            ],
             const SizedBox(height: AppSpacing.lg),
             _buildKeyboard(context),
           ],
@@ -111,15 +132,11 @@ class _WordInputTaskWidgetState extends State<WordInputTaskWidget> {
     );
   }
 
-  /// Після помилкової відповіді (у режимі фідбеку) показуємо правильне слово.
-  bool get _showCorrectWord =>
-      _isAnswered && widget.feedbackEnabled && widget.result!.isIncorrect;
-
   Widget _buildSlots(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    final feedback = _isAnswered && widget.feedbackEnabled;
-    final isCorrect = widget.result?.isCorrect ?? false;
+    final answer = widget.task.answerLetters;
+    final matches = _isAnswered && widget.feedbackEnabled
+        ? WordInputFeedback.compare(_typed, answer)
+        : null;
 
     return Wrap(
       alignment: WrapAlignment.center,
@@ -127,44 +144,63 @@ class _WordInputTaskWidgetState extends State<WordInputTaskWidget> {
       runSpacing: AppSpacing.xs,
       children: [
         for (var i = 0; i < _interaction.length; i++)
-          Material(
-            child: Container(
-              width: _slotSize,
-              height: _slotSize,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: feedback
-                    ? (isCorrect ? Colors.green : colors.error)
-                    : (i < _typed.length
-                          ? colors.primaryContainer
-                          : colors.surfaceContainerHighest),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: i == _typed.length && !_isAnswered
-                      ? colors.primary
-                      : colors.outline,
-                  width: i == _typed.length && !_isAnswered ? 3 : 1,
-                ),
-              ),
-              child: i < _typed.length
-                  ? _letterText(
-                      widget.task.display(_typed[i]),
-                      feedback ? Colors.white : colors.onSurface,
-                    )
-                  : null,
-            ),
+          _buildSlot(
+            context,
+            index: i,
+            letter: i < _typed.length
+                ? (_revealed ? answer[i] : _typed[i])
+                : null,
+            isCorrect: matches?[i],
           ),
       ],
     );
   }
 
-  Widget _buildCorrectWord(BuildContext context) {
-    final word = widget.task.answerLetters.map(widget.task.display).join();
+  /// [isCorrect] null: фідбеку немає.
+  Widget _buildSlot(
+    BuildContext context, {
+    required int index,
+    required String? letter,
+    required bool? isCorrect,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    final isCursor = index == _typed.length && !_isAnswered;
 
-    return Text(
-      word,
-      textScaler: TextScaler.noScaling,
-      style: AppTextStyles.title.copyWith(color: Colors.green),
+    return Material(
+      child: Container(
+        width: _slotSize,
+        height: _slotSize,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: switch (isCorrect) {
+            true => Colors.green,
+            false => colors.error,
+            null =>
+              letter == null
+                  ? colors.surfaceContainerHighest
+                  : colors.primaryContainer,
+          },
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isCursor ? colors.primary : colors.outline,
+            width: isCursor ? 3 : 1,
+          ),
+        ),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          transitionBuilder: (child, animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: letter == null
+              ? const SizedBox.shrink()
+              : KeyedSubtree(
+                  key: ValueKey(letter),
+                  child: _letterText(
+                    widget.task.display(letter),
+                    isCorrect == null ? colors.onSurface : Colors.white,
+                  ),
+                ),
+        ),
+      ),
     );
   }
 

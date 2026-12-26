@@ -1,16 +1,16 @@
-import 'package:school_tasks/features/learning/domain/evaluation/evaluation_config.dart';
-import 'package:school_tasks/features/learning/domain/evaluation/evaluation_criterion_type.dart';
-import 'package:school_tasks/features/learning/domain/sources/fixed_task_data_source.dart';
-import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
-import 'package:school_tasks/features/learning/domain/task_data/word_input_task_data.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
-import 'package:school_tasks/features/learning/domain/tasks/content/task_prompt.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
-import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
-import 'package:school_tasks/features/learning/domain/topic/topic.dart';
-import 'package:school_tasks/features/learning/domain/layout/topic_layout.dart';
-import 'package:school_tasks/features/learning/domain/topic/topic_progression_mode.dart';
+import '../../../domain/evaluation/evaluation_config.dart';
+import '../../../domain/evaluation/evaluation_criterion_type.dart';
+import '../../../domain/layout/topic_layout.dart';
+import '../../../domain/sources/fixed_task_data_source.dart';
+import '../../../domain/task_data/task_data.dart';
+import '../../../domain/task_data/word_input_task_data.dart';
+import '../../../domain/tasks/content/audio_content.dart';
+import '../../../domain/tasks/content/task_content.dart';
+import '../../../domain/tasks/content/task_prompt.dart';
+import '../../../domain/tasks/learning_task_type.dart';
+import '../../../domain/tasks/task_order_mode.dart';
+import '../../../domain/topic/topic.dart';
+import '../../../domain/topic/topic_progression_mode.dart';
 
 final List<TaskData> wordInputFixed = [
   WordInputTaskData(
@@ -55,6 +55,6 @@ abstract final class TopicWordInputFixed {
     ),
     layout: TopicLayout(promptFlex: 2, interactionFlex: 3),
     progressionMode: TopicProgressionMode.automaticWithFeedback,
-    feedbackDuration: Duration(milliseconds: 1000),
+    feedbackDuration: Duration(milliseconds: 1500),
   );
 }
