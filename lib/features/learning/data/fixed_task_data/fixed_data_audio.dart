@@ -26,7 +26,9 @@ const List<TaskData> additionWithSound = [
   ),
   SelectionTaskData(
     prompt: TaskPrompt(content: [TextContent('Скільки буде 2 + 5?')]),
-    correctAnswers: [AudioContent.fixed('assets/audio/uk_sim.mp3')],
+    correctAnswers: [
+      AudioContent.fixed('assets/audio/pronunciation/uk_sim.mp3'),
+    ],
     wrongAnswers: [
       AudioContent.localized({
         'uk': 'assets/audio/pronunciation/uk_devjat.mp3',

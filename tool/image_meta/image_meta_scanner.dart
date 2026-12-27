@@ -15,7 +15,8 @@ const String imageMetaOutputPath =
 const Set<String> _supportedExtensions = {'png', 'jpg', 'jpeg'};
 
 /// Формати, які ми не вміємо читати (про них повідомляємо).
-const Set<String> _unsupportedExtensions = {'webp', 'gif', 'svg', 'bmp'};
+/// SVG векторні: розмірів у таблиці не потребують.
+const Set<String> _unsupportedExtensions = {'webp', 'gif', 'bmp'};
 
 class ImageMetaEntry {
   const ImageMetaEntry(this.path, this.width, this.height);
