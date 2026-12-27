@@ -9,6 +9,7 @@ import 'package:school_tasks/core/theme/theme_app_theme_choice.dart';
 import 'package:school_tasks/l10n/app_localizations.dart';
 import 'package:school_tasks/routing/settings_access_guard.dart';
 
+import 'core/extensions/context_extension.dart';
 import 'core/localization/locale_controller.dart';
 import 'core/statistics/usage_statistics_service_provider.dart';
 import 'core/theme/app_theme.dart';
@@ -35,6 +36,7 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
+      onGenerateTitle: (context) => context.l10n.appName,
       themeAnimationDuration: Duration.zero,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -59,14 +61,9 @@ class MyApp extends ConsumerWidget {
           data: mediaQuery.copyWith(textScaler: textScaler),
           child: ColoredBox(
             color: Theme.of(context).colorScheme.surface,
-            child: ColoredBox(
-              color: Theme.of(context).colorScheme.surface,
-              child: StartupGate(
-                child: LanguageGate(
-                  child: EmojiPreloader(
-                    child: child ?? const SizedBox.shrink(),
-                  ),
-                ),
+            child: StartupGate(
+              child: LanguageGate(
+                child: EmojiPreloader(child: child ?? const SizedBox.shrink()),
               ),
             ),
           ),

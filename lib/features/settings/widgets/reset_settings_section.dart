@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:school_tasks/core/preferences/preferences_provider.dart';
-import 'package:school_tasks/core/theme/theme_controller.dart';
-import 'package:school_tasks/features/learning/providers/grade_scale_controller.dart';
-import 'package:school_tasks/features/learning/providers/topic_result_attempt_controller.dart';
-import 'package:school_tasks/features/learning/providers/topic_result_display_controller.dart';
-import 'package:school_tasks/features/settings/providers/service_sounds_controller.dart';
+
+import '../../../core/extensions/context_extension.dart';
+import '../../../core/preferences/preferences_provider.dart';
+import '../../../core/theme/theme_controller.dart';
+import '../../learning/providers/grade_scale_controller.dart';
+import '../../learning/providers/topic_result_attempt_controller.dart';
+import '../../learning/providers/topic_result_display_controller.dart';
+import '../providers/service_sounds_controller.dart';
 
 class ResetSettingsSection extends ConsumerWidget {
   const ResetSettingsSection({super.key});
@@ -14,20 +16,16 @@ class ResetSettingsSection extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Відновити налаштування?'),
-        content: const Text(
-          'Тема, шкала оцінювання, відображення результату та звуки '
-          'повернуться до значень за замовчуванням. '
-          'Мова й режим інтерфейсу не зміняться.',
-        ),
+        title: Text(context.l10n.resetSettingsTitle),
+        content: Text(context.l10n.resetSettingsMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Скасувати'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Відновити'),
+            child: Text(context.l10n.restore),
           ),
         ],
       ),
@@ -51,7 +49,7 @@ class ResetSettingsSection extends ConsumerWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.restore),
-      title: const Text('Відновити налаштування за замовчуванням'),
+      title: Text(context.l10n.resetSettings),
       onTap: () => _reset(context, ref),
     );
   }

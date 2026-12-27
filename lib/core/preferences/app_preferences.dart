@@ -77,7 +77,7 @@ class AppPreferences {
 
   UserProfile getUserProfile() {
     return UserProfile(
-      name: _prefs.getString(PreferenceKeys.profileName) ?? 'Користувач',
+      name: _prefs.getString(PreferenceKeys.profileName) ?? '',
       avatar: _prefs.getString(PreferenceKeys.profileAvatar) ?? '🙂',
     );
   }

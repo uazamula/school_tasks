@@ -85,4 +85,98 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get totalUsageTime => 'Toplam';
+
+  @override
+  String get themeGentle => 'Yumuşak';
+
+  @override
+  String get sectionGeneral => 'Genel';
+
+  @override
+  String get sectionResults => 'Sonuçlar';
+
+  @override
+  String get sectionData => 'Veriler';
+
+  @override
+  String get kidsUiTitle => 'Çocuk arayüzü';
+
+  @override
+  String get kidsUiSubtitle => 'Okul öncesi için sade görünüm';
+
+  @override
+  String get serviceSounds => 'Arayüz sesleri';
+
+  @override
+  String get gradeScale => 'Not sistemi';
+
+  @override
+  String get gradeScaleHundred => '100 puanlık';
+
+  @override
+  String get gradeScaleTwelve => '12 puanlık';
+
+  @override
+  String get gradeScaleVisual => 'Görsel';
+
+  @override
+  String get gradeScaleEmoji => 'Emoji';
+
+  @override
+  String get resultDisplay => 'Sonuç gösterimi';
+
+  @override
+  String get resultDisplayGrade => 'Yalnızca not';
+
+  @override
+  String get resultDisplayDuration => 'Yalnızca süre';
+
+  @override
+  String get resultDisplayGradeAndDuration => 'Not + süre';
+
+  @override
+  String get resultAttempt => 'Karttaki sonuç';
+
+  @override
+  String get resultAttemptCurrent => 'Son deneme';
+
+  @override
+  String get resultAttemptBest => 'En iyi deneme';
+
+  @override
+  String get clearResults => 'Öğrenme sonuçlarını sil';
+
+  @override
+  String get clearResultsTitle => 'Sonuçlar silinsin mi?';
+
+  @override
+  String get clearResultsMessage =>
+      'En iyiler dahil tüm konu sonuçları kalıcı olarak silinecek.';
+
+  @override
+  String get clearResultsConfirm => 'Evet, sil';
+
+  @override
+  String get no => 'Hayır';
+
+  @override
+  String get resultsCleared => 'Öğrenme sonuçları silindi';
+
+  @override
+  String get resetSettings => 'Varsayılan ayarları geri yükle';
+
+  @override
+  String get resetSettingsTitle => 'Ayarlar geri yüklensin mi?';
+
+  @override
+  String get resetSettingsMessage =>
+      'Tema, not sistemi, sonuç gösterimi ve sesler varsayılana dönecek. Dil ve arayüz modu değişmeyecek.';
+
+  @override
+  String get restore => 'Geri yükle';
+
+  @override
+  String treeLoadError(String error) {
+    return 'Konu ağacı yüklenemedi: $error';
+  }
 }

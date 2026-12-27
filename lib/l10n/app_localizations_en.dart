@@ -85,4 +85,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get totalUsageTime => 'Total';
+
+  @override
+  String get themeGentle => 'Gentle';
+
+  @override
+  String get sectionGeneral => 'General';
+
+  @override
+  String get sectionResults => 'Results';
+
+  @override
+  String get sectionData => 'Data';
+
+  @override
+  String get kidsUiTitle => 'Kids interface';
+
+  @override
+  String get kidsUiSubtitle => 'Simplified view for preschoolers';
+
+  @override
+  String get serviceSounds => 'Interface sounds';
+
+  @override
+  String get gradeScale => 'Grading scale';
+
+  @override
+  String get gradeScaleHundred => '100-point';
+
+  @override
+  String get gradeScaleTwelve => '12-point';
+
+  @override
+  String get gradeScaleVisual => 'Visual';
+
+  @override
+  String get gradeScaleEmoji => 'Emoji';
+
+  @override
+  String get resultDisplay => 'Result display';
+
+  @override
+  String get resultDisplayGrade => 'Grade only';
+
+  @override
+  String get resultDisplayDuration => 'Time only';
+
+  @override
+  String get resultDisplayGradeAndDuration => 'Grade + time';
+
+  @override
+  String get resultAttempt => 'Result on the tile';
+
+  @override
+  String get resultAttemptCurrent => 'Latest attempt';
+
+  @override
+  String get resultAttemptBest => 'Best attempt';
+
+  @override
+  String get clearResults => 'Clear learning results';
+
+  @override
+  String get clearResultsTitle => 'Clear results?';
+
+  @override
+  String get clearResultsMessage =>
+      'All topic results, including the best ones, will be permanently deleted.';
+
+  @override
+  String get clearResultsConfirm => 'Yes, clear';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get resultsCleared => 'Learning results cleared';
+
+  @override
+  String get resetSettings => 'Restore default settings';
+
+  @override
+  String get resetSettingsTitle => 'Restore settings?';
+
+  @override
+  String get resetSettingsMessage =>
+      'Theme, grading scale, result display and sounds will return to their defaults. Language and interface mode will not change.';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String treeLoadError(String error) {
+    return 'Failed to load the topic tree: $error';
+  }
 }

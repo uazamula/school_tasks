@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:school_tasks/core/preferences/preferences_provider.dart';
-import 'package:school_tasks/features/learning/providers/learning_results_controller.dart';
+
+import '../../../core/extensions/context_extension.dart';
+import '../../../core/preferences/preferences_provider.dart';
+import '../../learning/providers/learning_results_controller.dart';
 
 class LearningDataSection extends ConsumerWidget {
   const LearningDataSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final color = context.colors.error;
+
     return ListTile(
-      title: const Text('Дані навчання'),
-      subtitle: const Text('Скинути всі результати проходження тем'),
-      trailing: TextButton(
-        onPressed: () => _confirmReset(context, ref),
-        child: const Text('Скинути'),
-      ),
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(Icons.delete_outline, color: color),
+      title: Text(context.l10n.clearResults, style: TextStyle(color: color)),
+      onTap: () => _confirmReset(context, ref),
     );
   }
 
@@ -23,19 +25,16 @@ class LearningDataSection extends ConsumerWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Скинути результати?'),
-          content: const Text(
-            'Усі результати проходження тем, включно з найкращими '
-            'результатами, будуть видалені назавжди.',
-          ),
+          title: Text(context.l10n.clearResultsTitle),
+          content: Text(context.l10n.clearResultsMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Ні'),
+              child: Text(context.l10n.no),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Так, скинути'),
+              child: Text(context.l10n.clearResultsConfirm),
             ),
           ],
         );
@@ -56,8 +55,8 @@ class LearningDataSection extends ConsumerWidget {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Результати навчання скинуто')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.resultsCleared)));
   }
 }

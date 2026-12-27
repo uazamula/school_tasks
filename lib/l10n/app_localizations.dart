@@ -255,6 +255,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total'**
   String get totalUsageTime;
+
+  /// No description provided for @themeGentle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle'**
+  String get themeGentle;
+
+  /// No description provided for @sectionGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get sectionGeneral;
+
+  /// No description provided for @sectionResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get sectionResults;
+
+  /// No description provided for @sectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get sectionData;
+
+  /// No description provided for @kidsUiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kids interface'**
+  String get kidsUiTitle;
+
+  /// No description provided for @kidsUiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simplified view for preschoolers'**
+  String get kidsUiSubtitle;
+
+  /// No description provided for @serviceSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface sounds'**
+  String get serviceSounds;
+
+  /// No description provided for @gradeScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Grading scale'**
+  String get gradeScale;
+
+  /// No description provided for @gradeScaleHundred.
+  ///
+  /// In en, this message translates to:
+  /// **'100-point'**
+  String get gradeScaleHundred;
+
+  /// No description provided for @gradeScaleTwelve.
+  ///
+  /// In en, this message translates to:
+  /// **'12-point'**
+  String get gradeScaleTwelve;
+
+  /// No description provided for @gradeScaleVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual'**
+  String get gradeScaleVisual;
+
+  /// No description provided for @gradeScaleEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get gradeScaleEmoji;
+
+  /// No description provided for @resultDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Result display'**
+  String get resultDisplay;
+
+  /// No description provided for @resultDisplayGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade only'**
+  String get resultDisplayGrade;
+
+  /// No description provided for @resultDisplayDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time only'**
+  String get resultDisplayDuration;
+
+  /// No description provided for @resultDisplayGradeAndDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade + time'**
+  String get resultDisplayGradeAndDuration;
+
+  /// No description provided for @resultAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Result on the tile'**
+  String get resultAttempt;
+
+  /// No description provided for @resultAttemptCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest attempt'**
+  String get resultAttemptCurrent;
+
+  /// No description provided for @resultAttemptBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best attempt'**
+  String get resultAttemptBest;
+
+  /// No description provided for @clearResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear learning results'**
+  String get clearResults;
+
+  /// No description provided for @clearResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear results?'**
+  String get clearResultsTitle;
+
+  /// No description provided for @clearResultsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All topic results, including the best ones, will be permanently deleted.'**
+  String get clearResultsMessage;
+
+  /// No description provided for @clearResultsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, clear'**
+  String get clearResultsConfirm;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @resultsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning results cleared'**
+  String get resultsCleared;
+
+  /// No description provided for @resetSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default settings'**
+  String get resetSettings;
+
+  /// No description provided for @resetSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore settings?'**
+  String get resetSettingsTitle;
+
+  /// No description provided for @resetSettingsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, grading scale, result display and sounds will return to their defaults. Language and interface mode will not change.'**
+  String get resetSettingsMessage;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @treeLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load the topic tree: {error}'**
+  String treeLoadError(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/extensions/context_extension.dart';
 import '../../../core/navigation/kids_shell_bar.dart';
 import '../../../core/preferences/preferences_provider.dart';
 import '../../../core/ui/kids_ui_controller.dart';
@@ -33,7 +34,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       child: treeState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) {
-          return Center(child: Text('Помилка завантаження дерева: $error'));
+          return Center(child: Text(context.l10n.treeLoadError('$error')));
         },
         data: (_) {
           return ListView(

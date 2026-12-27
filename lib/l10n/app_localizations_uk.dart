@@ -85,4 +85,98 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get totalUsageTime => 'Загальний час';
+
+  @override
+  String get themeGentle => 'Лагідна';
+
+  @override
+  String get sectionGeneral => 'Загальні';
+
+  @override
+  String get sectionResults => 'Результати';
+
+  @override
+  String get sectionData => 'Дані';
+
+  @override
+  String get kidsUiTitle => 'Дитячий інтерфейс';
+
+  @override
+  String get kidsUiSubtitle => 'Спрощений вигляд для дошкільнят';
+
+  @override
+  String get serviceSounds => 'Службові звуки';
+
+  @override
+  String get gradeScale => 'Шкала оцінювання';
+
+  @override
+  String get gradeScaleHundred => '100-бальна';
+
+  @override
+  String get gradeScaleTwelve => '12-бальна';
+
+  @override
+  String get gradeScaleVisual => 'Візуальна';
+
+  @override
+  String get gradeScaleEmoji => 'Емодзі';
+
+  @override
+  String get resultDisplay => 'Відображення результату';
+
+  @override
+  String get resultDisplayGrade => 'Лише оцінка';
+
+  @override
+  String get resultDisplayDuration => 'Лише тривалість';
+
+  @override
+  String get resultDisplayGradeAndDuration => 'Оцінка + тривалість';
+
+  @override
+  String get resultAttempt => 'Результат на плитці';
+
+  @override
+  String get resultAttemptCurrent => 'Остання спроба';
+
+  @override
+  String get resultAttemptBest => 'Найкраща спроба';
+
+  @override
+  String get clearResults => 'Скинути результати навчання';
+
+  @override
+  String get clearResultsTitle => 'Скинути результати?';
+
+  @override
+  String get clearResultsMessage =>
+      'Усі результати проходження тем, включно з найкращими, будуть видалені назавжди.';
+
+  @override
+  String get clearResultsConfirm => 'Так, скинути';
+
+  @override
+  String get no => 'Ні';
+
+  @override
+  String get resultsCleared => 'Результати навчання скинуто';
+
+  @override
+  String get resetSettings => 'Відновити типові налаштування';
+
+  @override
+  String get resetSettingsTitle => 'Відновити налаштування?';
+
+  @override
+  String get resetSettingsMessage =>
+      'Тема, шкала оцінювання, відображення результату та звуки повернуться до типових значень. Мова й режим інтерфейсу не зміняться.';
+
+  @override
+  String get restore => 'Відновити';
+
+  @override
+  String treeLoadError(String error) {
+    return 'Помилка завантаження дерева: $error';
+  }
 }

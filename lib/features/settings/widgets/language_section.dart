@@ -1,62 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:school_tasks/core/extensions/context_extension.dart';
-import 'package:school_tasks/core/localization/locale_controller.dart';
-import 'package:school_tasks/core/preferences/preference_values.dart';
-import 'package:school_tasks/core/widgets/language_flag.dart';
+
+import '../../../core/config/app_config.dart';
+import '../../../core/extensions/context_extension.dart';
+import '../../../core/localization/locale_controller.dart';
+import '../../../core/widgets/language_flag.dart';
+import '../../../l10n/app_localizations.dart';
+import 'settings_widgets.dart';
 
 class LanguageSection extends ConsumerWidget {
   const LanguageSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale =
-        ref.watch(localeControllerProvider).value ?? const Locale('uk');
+    // Фактична мова інтерфейсу, навіть якщо її ще не обирали.
+    final code = Localizations.localeOf(context).languageCode;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.l10n.language),
-        ),
-        RadioGroup<Locale>(
-          groupValue: locale,
-          onChanged: (value) {
-            if (value != null) {
-              ref.read(localeControllerProvider.notifier).setLocale(value);
-            }
-          },
-          child: Column(
+    return SettingsDropdown<String>(
+      label: context.l10n.language,
+      value: code,
+      items: {
+        for (final locale in AppLocalizations.supportedLocales)
+          locale.languageCode: Row(
             children: [
-              RadioListTile<Locale>(
-                value: Locale(PreferenceValues.uk),
-                title: Text(context.l10n.ukrainian),
-                secondary: const LanguageFlag(
-                  languageCode: PreferenceValues.uk,
-                ),
-                contentPadding: EdgeInsets.zero,
-              ),
-              RadioListTile<Locale>(
-                value: Locale(PreferenceValues.en),
-                title: Text(context.l10n.english),
-                secondary: const LanguageFlag(
-                  languageCode: PreferenceValues.en,
-                ),
-                contentPadding: EdgeInsets.zero,
-              ),
-              RadioListTile<Locale>(
-                value: Locale(PreferenceValues.tr),
-                title: Text(context.l10n.turkish),
-                secondary: const LanguageFlag(
-                  languageCode: PreferenceValues.tr,
-                ),
-                contentPadding: EdgeInsets.zero,
+              LanguageFlag(languageCode: locale.languageCode, height: 20),
+              const SizedBox(width: 12),
+              Text(
+                AppConfig.languageNames[locale.languageCode] ??
+                    locale.languageCode,
               ),
             ],
           ),
-        ),
-      ],
+      },
+      onSelected: (next) =>
+          ref.read(localeControllerProvider.notifier).setLocale(Locale(next)),
     );
   }
 }

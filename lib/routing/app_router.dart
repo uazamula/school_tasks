@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:school_tasks/features/learning/presentation/dialogs/kids_exit_dialog.dart';
-import 'package:school_tasks/features/profile/pages/profile_page.dart';
-import 'package:school_tasks/routing/settings_access_guard.dart';
 
 import '../core/navigation/main_shell.dart';
 import '../features/home/pages/home_page.dart';
+import '../features/learning/presentation/dialogs/kids_exit_dialog.dart';
 import '../features/learning/presentation/pages/learning_page.dart';
+import '../features/profile/pages/profile_page.dart';
 import '../features/settings/pages/settings_page.dart';
 import 'app_routes.dart';
+import 'settings_access_guard.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
