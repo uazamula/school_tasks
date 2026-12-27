@@ -46,7 +46,7 @@ abstract final class MemoryEndlessParts {
       textCase: MatchingTextCase.uppercase,
       syllableAudio: syllableAudioUk,
       partPosition: SyllableSearchPosition.first,
-      printDiagnostics: true,
+      printDiagnostics: false,
     ).build();
   }
 

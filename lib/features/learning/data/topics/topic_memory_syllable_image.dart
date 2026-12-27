@@ -38,7 +38,7 @@ final _pairs2 = MemoryPairBuilder(
   textCase: MatchingTextCase.uppercase,
   matchAudioSource: MemoryAudioSource.syllable,
   syllableAudio: syllableAudioUk,
-  printDiagnostics: true,
+  printDiagnostics: false,
 ).build();
 
 TaskPrompt _prompt(String text) => TaskPrompt(content: [TextContent(text)]);

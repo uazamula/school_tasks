@@ -38,7 +38,7 @@ abstract final class MemoryEndlessWords {
       audioSource: MemoryAudioSource.word,
       textCase: MatchingTextCase.uppercase,
       syllableAudio: syllableAudioUk,
-      printDiagnostics: true,
+      printDiagnostics: false,
     ).build();
   }
 
