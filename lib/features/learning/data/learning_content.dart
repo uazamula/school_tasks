@@ -24,6 +24,7 @@ import 'package:school_tasks/features/learning/data/topics/topic_slot_syllables.
 import 'package:school_tasks/features/learning/data/topics/demo/topic_test.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_test_audio.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_word_input.dart';
+import 'package:school_tasks/features/learning/data/topics/topic_word_input_generator.dart';
 import 'package:school_tasks/features/learning/domain/topic/learning_node.dart';
 import 'package:school_tasks/features/learning/domain/topic/learning_node_type.dart';
 import 'package:school_tasks/features/learning/domain/tasks/content/task_content.dart';
@@ -131,6 +132,12 @@ abstract final class LearningContent {
               titleKey: 'Memory pairs 🇺🇦',
               type: LearningNodeType.topic,
               titleContent: [TextContent('БИК'), EmojiContent('🐂')],
+            ),
+            LearningNode(
+              id: 'word_input_easy',
+              titleKey: 'Word Input 🇺🇦',
+              type: LearningNodeType.topic,
+              titleContent: [TextContent('Б-И-К')],
             ),
           ],
         ),
@@ -407,6 +414,7 @@ abstract final class LearningContent {
     'memory_endless_word_image4': MemoryEndlessWords.topic4,
     'matching_letter_start': MatchingParts.topicLetterStart,
     'memory_endless_letter_start_image': MemoryEndlessParts.topicLetterStart,
+    'word_input_easy': TopicWordInputGenerator.topicEasy,
   };
 
   static Topic getTopic(String topicId) {

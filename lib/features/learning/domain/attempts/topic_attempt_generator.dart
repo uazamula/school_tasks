@@ -514,6 +514,8 @@ class TopicAttemptGenerator {
         keyMode: data.keyMode,
         displayCase: data.displayCase,
         language: data.language,
+        letterAudio: data.letterAudio,
+        readAloud: data.readAloud,
       ),
     );
   }

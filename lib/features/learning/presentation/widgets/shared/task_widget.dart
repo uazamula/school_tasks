@@ -68,7 +68,20 @@ class TaskWidget extends StatelessWidget {
   int? get _targetTotal {
     final t = task;
     if (t is SlotAssemblyTask) return t.correctAnswers.length;
+    if (t is WordInputTask) return t.answerLetters.length;
     return null;
+  }
+
+  /// WordInput розкриває ціль повністю після відповіді з фідбеком.
+  int get _shownProgress {
+    final t = task;
+    final answered = result?.isAnswered ?? false;
+
+    if (t is WordInputTask && feedbackEnabled && answered) {
+      return t.answerLetters.length;
+    }
+
+    return targetProgress;
   }
 
   Widget buildPrompt() {
@@ -76,9 +89,9 @@ class TaskWidget extends StatelessWidget {
       key: ObjectKey(_key),
       prompt: task.prompt,
       scrollable: promptScrollable,
-      targetProgress: targetProgress,
       targetTotal: _targetTotal,
       feedbackDuration: feedbackDuration,
+      targetProgress: _shownProgress,
     );
   }
 
@@ -140,6 +153,8 @@ class TaskWidget extends StatelessWidget {
         interactionScrollable: interactionScrollable,
         onTaskAnswered: callbacks.onTaskAnswered,
         feedbackEnabled: feedbackEnabled,
+        paused: paused,
+        onReadAloudChanged: callbacks.onReadAloudChanged,
       );
     }
 

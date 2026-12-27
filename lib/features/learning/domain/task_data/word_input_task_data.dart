@@ -2,6 +2,9 @@ import 'package:school_tasks/features/learning/data/generation/linguistic/matchi
 import 'package:school_tasks/features/learning/domain/task_data/task_data.dart';
 import 'package:school_tasks/features/learning/domain/word_content/language.dart';
 
+import '../tasks/content/audio_content.dart';
+import 'slot_assembly_read_aloud.dart';
+
 /// Які літери є на клавіатурі.
 enum WordInputLetters { wordOnly, withDistractors }
 
@@ -22,6 +25,8 @@ class WordInputTaskData extends TaskData {
     this.keyMode = WordInputKeyMode.unique,
     this.displayCase = MatchingTextCase.uppercase,
     this.language = Language.uk,
+    this.letterAudio = const {},
+    this.readAloud,
   }) : answerLetters = List.unmodifiable(answerLetters),
        distractorPool = List.unmodifiable(distractorPool),
        assert(answerLetters.isNotEmpty),
@@ -47,4 +52,10 @@ class WordInputTaskData extends TaskData {
   final MatchingTextCase displayCase;
 
   final Language language;
+
+  /// Літера (нижній регістр) → озвучка.
+  final Map<String, AudioContent> letterAudio;
+
+  /// null: без озвучення після відповіді.
+  final SlotAssemblyReadAloud? readAloud;
 }
