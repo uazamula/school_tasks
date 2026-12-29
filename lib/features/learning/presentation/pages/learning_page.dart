@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/extensions/context_extension.dart';
 import '../../../../core/preferences/app_preferences.dart';
 import '../../../../core/preferences/preferences_provider.dart';
 import '../../../../core/services/audio/audio_service.dart';
@@ -311,7 +312,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                         onPressed: () {
                           rootNavigatorKey.currentState?.maybePop();
                         },
-                        tooltip: 'Вийти',
+                        tooltip: context.l10n.exitAction,
                         icon: const Icon(Icons.arrow_back),
                       ),
                     ),
@@ -365,8 +366,8 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                                         : KidsButtonIcon.next,
                                     color: KidsRoundButton.forwardColor,
                                     tooltip: _attempt.isFinished
-                                        ? 'Завершити'
-                                        : 'Далі',
+                                        ? context.l10n.finish
+                                        : context.l10n.next,
                                     size: 96,
                                     onPressed: _attempt.isFinished
                                         ? _finishAttempt
@@ -378,8 +379,8 @@ class _LearningPageState extends ConsumerState<LearningPage> {
                                         : _onManualNext,
                                     child: Text(
                                       _attempt.isFinished
-                                          ? 'Завершити'
-                                          : 'Далі',
+                                          ? context.l10n.finish
+                                          : context.l10n.next,
                                     ),
                                   ))
                           : null,
@@ -432,7 +433,7 @@ class _LearningPageState extends ConsumerState<LearningPage> {
       maximumTime: _topic.automaticTermination?.countdown,
       showProgress: showProgress,
       showTimer: showProgress ? _topic.dashboard.showTimer : true,
-      retryLabel: _attempt.isRetryPhase ? 'Ще раз' : null,
+      retryLabel: _attempt.isRetryPhase ? context.l10n.retryLabel : null,
     );
   }
 
@@ -615,8 +616,8 @@ class _LearningPageState extends ConsumerState<LearningPage> {
       barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Час вичерпано'),
-          content: const Text('Час на проходження теми завершено.'),
+          title: Text(context.l10n.timeExpiredTitle),
+          content: Text(context.l10n.timeExpiredMessage),
           actions: [
             FilledButton(
               onPressed: () {
@@ -742,11 +743,12 @@ class _LearningPageState extends ConsumerState<LearningPage> {
     final isNewRecord = goal == null && _streak.best > previousBest;
     final record = isNewRecord ? _streak.best : previousBest;
 
+    final l10n = context.l10n;
     final title = goalReached
-        ? 'Мету досягнуто!'
+        ? l10n.goalReached
         : isNewRecord
-        ? 'Новий рекорд!'
-        : 'Гру завершено';
+        ? l10n.newRecord
+        : l10n.gameOver;
 
     return showDialog<void>(
       context: context,
@@ -758,12 +760,12 @@ class _LearningPageState extends ConsumerState<LearningPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Серія в цій грі: ${_streak.best}'),
+              Text(l10n.gameStreakLine(_streak.best)),
               if (goal != null)
-                Text('Мета: $goal')
+                Text(l10n.goalLine(goal))
               else
-                Text('Рекорд: $record'),
-              Text('Пар складено: ${_streak.pairs}'),
+                Text(l10n.recordLine(record)),
+              Text(l10n.pairsLine(_streak.pairs)),
             ],
           ),
           actions: [
@@ -863,16 +865,17 @@ class _LearningPageState extends ConsumerState<LearningPage> {
   }
 
   String? _exitSummary() {
+    final l10n = context.l10n;
     final goal = _endlessMemory?.targetStreak;
-    if (goal != null) return 'Серія в цій грі: ${_streak.best} із $goal';
+    if (goal != null) return l10n.gameStreakOfGoalLine(_streak.best, goal);
 
     final stored = ref.read(learningResultsControllerProvider)[_topic.id];
     final previousBest = stored?.kind == _topic.resultKind
         ? stored!.bestStreak
         : 0;
 
-    return 'Серія в цій грі: ${_streak.best}\n'
-        'Рекорд: ${max(_streak.best, previousBest)}';
+    return '${l10n.gameStreakLine(_streak.best)}\n'
+        '${l10n.recordLine(max(_streak.best, previousBest))}';
   }
 
   /// Чи треба ставити гру на паузу, поки відкрито діалог виходу.
@@ -1020,19 +1023,16 @@ class _LearningPageState extends ConsumerState<LearningPage> {
   }
 
   String _exitNote() {
+    final l10n = context.l10n;
     final savesResult = _hasSavableProgress();
 
     if (_storedStreak != null) {
-      return savesResult
-          ? 'Результат збережеться, серія продовжиться наступного разу.'
-          : 'Серія збережеться.';
+      return savesResult ? l10n.exitSavedStreakContinues : l10n.exitStreakSaved;
     }
 
-    if (!savesResult) return 'Поточний результат проходження буде втрачено.';
+    if (!savesResult) return l10n.resultWillBeLost;
 
-    return _streak.current > 0
-        ? 'Результат збережеться, але поточна серія ні.'
-        : 'Результат буде збережено.';
+    return _streak.current > 0 ? l10n.exitSavedWithoutStreak : l10n.exitSaved;
   }
 
   bool _losesOnExit() {

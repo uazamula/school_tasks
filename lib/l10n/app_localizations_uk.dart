@@ -179,4 +179,318 @@ class AppLocalizationsUk extends AppLocalizations {
   String treeLoadError(String error) {
     return 'Помилка завантаження дерева: $error';
   }
+
+  @override
+  String get close => 'Закрити';
+
+  @override
+  String get stay => 'Залишитися';
+
+  @override
+  String get exitAction => 'Вийти';
+
+  @override
+  String get finish => 'Завершити';
+
+  @override
+  String get next => 'Далі';
+
+  @override
+  String get continueAction => 'Продовжити';
+
+  @override
+  String get start => 'Почати';
+
+  @override
+  String get results => 'Результати';
+
+  @override
+  String get result => 'Результат';
+
+  @override
+  String get help => 'Довідка';
+
+  @override
+  String get reset => 'Скинути';
+
+  @override
+  String get yes => 'Так';
+
+  @override
+  String get play => 'Відтворити';
+
+  @override
+  String get stop => 'Зупинити';
+
+  @override
+  String errorMessage(Object error) {
+    return 'Помилка: $error';
+  }
+
+  @override
+  String parentGateQuestion(Object a, Object b) {
+    return 'Результат множення:\n$a на $b';
+  }
+
+  @override
+  String get numberSix => 'шість';
+
+  @override
+  String get numberSeven => 'сім';
+
+  @override
+  String get numberEight => 'вісім';
+
+  @override
+  String get numberNine => 'дев\'ять';
+
+  @override
+  String get finishAndSaveTitle => 'Завершити й зберегти?';
+
+  @override
+  String get exitTitle => 'Вийти з проходження?';
+
+  @override
+  String get resultWillBeLost =>
+      'Поточний результат проходження буде втрачено.';
+
+  @override
+  String get topicNotPlayed => 'Ця тема ще не проходилася.';
+
+  @override
+  String get scoringRulesBelow => 'Нижче наведено правила оцінювання.';
+
+  @override
+  String get noBestAttempt =>
+      'Зарахованих спроб, які встановили найкращий результат, ще немає.';
+
+  @override
+  String get resetResultTitle => 'Скинути результат?';
+
+  @override
+  String get resetResultMessage =>
+      'Поточний і найкращий результат цієї теми буде видалено назавжди.';
+
+  @override
+  String dateLine(Object value) {
+    return 'Дата: $value';
+  }
+
+  @override
+  String scoreLine(Object value) {
+    return 'Результат: $value';
+  }
+
+  @override
+  String passedLine(Object value) {
+    return 'Зараховано: $value';
+  }
+
+  @override
+  String tasksLine(Object done, Object total) {
+    return 'Виконано завдань: $done із $total';
+  }
+
+  @override
+  String accuracyLine(Object correct, Object percent, Object total) {
+    return 'Точність: $correct із $total ($percent)';
+  }
+
+  @override
+  String durationLine(Object value) {
+    return 'Тривалість: $value';
+  }
+
+  @override
+  String streakLine(Object value) {
+    return 'Серія: $value';
+  }
+
+  @override
+  String pairsLine(Object value) {
+    return 'Пар складено: $value';
+  }
+
+  @override
+  String get howGraded => 'Як формується оцінка';
+
+  @override
+  String get gradingSettings => 'Налаштування оцінювання';
+
+  @override
+  String get passingConditions => 'Умови зарахування';
+
+  @override
+  String get lastAttemptResults => 'Результати останньої спроби';
+
+  @override
+  String minAccuracyLine(Object value) {
+    return 'Мінімальна точність: $value';
+  }
+
+  @override
+  String maxTimeLine(Object value) {
+    return 'Максимальний час: $value';
+  }
+
+  @override
+  String maxFailuresLine(Object value) {
+    return 'Максимальна кількість помилок: $value';
+  }
+
+  @override
+  String maxFailuresActualLine(Object actual, Object max) {
+    return 'Максимальна кількість помилок: $max (фактично: $actual)';
+  }
+
+  @override
+  String accuracyWeightLine(Object value) {
+    return 'Точність: вага $value';
+  }
+
+  @override
+  String timeWeightLine(Object value) {
+    return 'Час: вага $value';
+  }
+
+  @override
+  String targetTimeLine(Object value) {
+    return 'Цільовий час: $value';
+  }
+
+  @override
+  String timeLimitLine(Object value) {
+    return 'Граничний час критерію: $value';
+  }
+
+  @override
+  String get noCriteria => 'Не налаштовано критерії з додатною вагою.';
+
+  @override
+  String completionReasonLine(Object value) {
+    return 'Причина завершення: $value';
+  }
+
+  @override
+  String get noEvaluationDetails =>
+      'Детальний розрахунок оцінки для цієї спроби недоступний.';
+
+  @override
+  String get criteriaCalculation => 'Розрахунок за критеріями';
+
+  @override
+  String get criterionAccuracy => 'Точність';
+
+  @override
+  String get criterionTime => 'Час';
+
+  @override
+  String actualAccuracyLine(Object value) {
+    return 'Фактична точність: $value';
+  }
+
+  @override
+  String actualTimeLine(Object value) {
+    return 'Фактичний час: $value';
+  }
+
+  @override
+  String criterionScoreLine(Object value) {
+    return 'Оцінка критерію: $value';
+  }
+
+  @override
+  String criterionWeightLine(Object value) {
+    return 'Вага у фінальній оцінці: $value';
+  }
+
+  @override
+  String contributionLine(Object value) {
+    return 'Внесок у фінальну оцінку: $value';
+  }
+
+  @override
+  String criteriaScoreLine(Object value) {
+    return 'Оцінка за критеріями: $value';
+  }
+
+  @override
+  String get attemptNotPassed =>
+      'Підсумковий результат спроби: 0, тему не зараховано.';
+
+  @override
+  String get passingCheck => 'Перевірка умов зарахування';
+
+  @override
+  String get noExtraConditions => 'Додаткових умов зарахування не налаштовано.';
+
+  @override
+  String get conditionMet => 'виконано';
+
+  @override
+  String get conditionNotMet => 'не виконано';
+
+  @override
+  String get reasonCompleted => 'Усі завдання завершено';
+
+  @override
+  String get reasonFailureLimit => 'Досягнуто ліміту помилок';
+
+  @override
+  String get reasonEdge => 'Досягнуто краю ігрової області';
+
+  @override
+  String get reasonQuit => 'Гру завершено гравцем';
+
+  @override
+  String get retryLabel => 'Ще раз';
+
+  @override
+  String get timeExpiredTitle => 'Час вичерпано';
+
+  @override
+  String get timeExpiredMessage => 'Час на проходження теми завершено.';
+
+  @override
+  String get goalReached => 'Мету досягнуто!';
+
+  @override
+  String get newRecord => 'Новий рекорд!';
+
+  @override
+  String get gameOver => 'Гру завершено';
+
+  @override
+  String gameStreakLine(Object value) {
+    return 'Серія в цій грі: $value';
+  }
+
+  @override
+  String gameStreakOfGoalLine(Object goal, Object value) {
+    return 'Серія в цій грі: $value із $goal';
+  }
+
+  @override
+  String goalLine(Object value) {
+    return 'Мета: $value';
+  }
+
+  @override
+  String recordLine(Object value) {
+    return 'Рекорд: $value';
+  }
+
+  @override
+  String get exitSavedStreakContinues =>
+      'Результат збережеться, серія продовжиться наступного разу.';
+
+  @override
+  String get exitStreakSaved => 'Серія збережеться.';
+
+  @override
+  String get exitSavedWithoutStreak =>
+      'Результат збережеться, але поточна серія ні.';
+
+  @override
+  String get exitSaved => 'Результат буде збережено.';
 }

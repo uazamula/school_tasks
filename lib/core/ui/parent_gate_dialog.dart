@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/learning/domain/tasks/input_mode.dart';
 import '../../features/learning/presentation/widgets/input/input_keyboard.dart';
+import '../extensions/context_extension.dart';
 
 /// Показує батьківський контроль. Повертає true, якщо відповідь правильна.
 /// Тап поза діалогом закриває його (false).
@@ -24,11 +25,6 @@ class ParentGateTask {
 
   int get answer => a * b;
 
-  static const _words = {6: 'шість', 7: 'сім', 8: 'вісім', 9: 'дев\'ять'};
-
-  /// Текст словами, щоб задачу не можна було вгадати за цифрами.
-  String get question => 'Результат множення:\n${_words[a]} на ${_words[b]}';
-
   factory ParentGateTask.random(Random random) {
     return ParentGateTask(6 + random.nextInt(4), 6 + random.nextInt(4));
   }
@@ -49,6 +45,18 @@ class _ParentGateDialogState extends State<ParentGateDialog>
 
   late ParentGateTask _task = ParentGateTask.random(_random);
   String _input = '';
+
+  String _numberWord(int number) {
+    final l10n = context.l10n;
+
+    return switch (number) {
+      6 => l10n.numberSix,
+      7 => l10n.numberSeven,
+      8 => l10n.numberEight,
+      9 => l10n.numberNine,
+      _ => '$number',
+    };
+  }
 
   // Коротка «тряска» поля при неправильній відповіді.
   late final AnimationController _shake = AnimationController(
@@ -103,9 +111,10 @@ class _ParentGateDialogState extends State<ParentGateDialog>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _task.question,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
+                  context.l10n.parentGateQuestion(
+                    _numberWord(_task.a),
+                    _numberWord(_task.b),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 AnimatedBuilder(
@@ -160,7 +169,7 @@ class _ParentGateDialogState extends State<ParentGateDialog>
             child: IconButton(
               onPressed: () => Navigator.of(context).pop(false),
               icon: const Icon(Icons.close_rounded),
-              tooltip: 'Закрити',
+              tooltip: context.l10n.close,
             ),
           ),
         ],

@@ -179,4 +179,314 @@ class AppLocalizationsTr extends AppLocalizations {
   String treeLoadError(String error) {
     return 'Konu ağacı yüklenemedi: $error';
   }
+
+  @override
+  String get close => 'Kapat';
+
+  @override
+  String get stay => 'Kal';
+
+  @override
+  String get exitAction => 'Çık';
+
+  @override
+  String get finish => 'Bitir';
+
+  @override
+  String get next => 'İleri';
+
+  @override
+  String get continueAction => 'Devam et';
+
+  @override
+  String get start => 'Başla';
+
+  @override
+  String get results => 'Sonuçlar';
+
+  @override
+  String get result => 'Sonuç';
+
+  @override
+  String get help => 'Yardım';
+
+  @override
+  String get reset => 'Sıfırla';
+
+  @override
+  String get yes => 'Evet';
+
+  @override
+  String get play => 'Oynat';
+
+  @override
+  String get stop => 'Durdur';
+
+  @override
+  String errorMessage(Object error) {
+    return 'Hata: $error';
+  }
+
+  @override
+  String parentGateQuestion(Object a, Object b) {
+    return 'Çarpma işleminin sonucu:\n$a çarpı $b';
+  }
+
+  @override
+  String get numberSix => 'altı';
+
+  @override
+  String get numberSeven => 'yedi';
+
+  @override
+  String get numberEight => 'sekiz';
+
+  @override
+  String get numberNine => 'dokuz';
+
+  @override
+  String get finishAndSaveTitle => 'Bitirip kaydedilsin mi?';
+
+  @override
+  String get exitTitle => 'Konudan çıkılsın mı?';
+
+  @override
+  String get resultWillBeLost => 'Mevcut ilerleme kaybolacak.';
+
+  @override
+  String get topicNotPlayed => 'Bu konu henüz oynanmadı.';
+
+  @override
+  String get scoringRulesBelow => 'Notlandırma kuralları aşağıdadır.';
+
+  @override
+  String get noBestAttempt => 'Henüz geçerli bir en iyi deneme yok.';
+
+  @override
+  String get resetResultTitle => 'Sonuç sıfırlansın mı?';
+
+  @override
+  String get resetResultMessage =>
+      'Bu konunun son ve en iyi sonucu kalıcı olarak silinecek.';
+
+  @override
+  String dateLine(Object value) {
+    return 'Tarih: $value';
+  }
+
+  @override
+  String scoreLine(Object value) {
+    return 'Sonuç: $value';
+  }
+
+  @override
+  String passedLine(Object value) {
+    return 'Geçti: $value';
+  }
+
+  @override
+  String tasksLine(Object done, Object total) {
+    return 'Tamamlanan görev: $done / $total';
+  }
+
+  @override
+  String accuracyLine(Object correct, Object percent, Object total) {
+    return 'Doğruluk: $correct / $total ($percent)';
+  }
+
+  @override
+  String durationLine(Object value) {
+    return 'Süre: $value';
+  }
+
+  @override
+  String streakLine(Object value) {
+    return 'Seri: $value';
+  }
+
+  @override
+  String pairsLine(Object value) {
+    return 'Eşleşen çift: $value';
+  }
+
+  @override
+  String get howGraded => 'Not nasıl hesaplanır';
+
+  @override
+  String get gradingSettings => 'Notlandırma ayarları';
+
+  @override
+  String get passingConditions => 'Geçme koşulları';
+
+  @override
+  String get lastAttemptResults => 'Son denemenin ayrıntıları';
+
+  @override
+  String minAccuracyLine(Object value) {
+    return 'En düşük doğruluk: $value';
+  }
+
+  @override
+  String maxTimeLine(Object value) {
+    return 'En uzun süre: $value';
+  }
+
+  @override
+  String maxFailuresLine(Object value) {
+    return 'En fazla hata: $value';
+  }
+
+  @override
+  String maxFailuresActualLine(Object actual, Object max) {
+    return 'En fazla hata: $max (yapılan: $actual)';
+  }
+
+  @override
+  String accuracyWeightLine(Object value) {
+    return 'Doğruluk: ağırlık $value';
+  }
+
+  @override
+  String timeWeightLine(Object value) {
+    return 'Süre: ağırlık $value';
+  }
+
+  @override
+  String targetTimeLine(Object value) {
+    return 'Hedef süre: $value';
+  }
+
+  @override
+  String timeLimitLine(Object value) {
+    return 'Ölçüt süre sınırı: $value';
+  }
+
+  @override
+  String get noCriteria => 'Pozitif ağırlıklı ölçüt yok.';
+
+  @override
+  String completionReasonLine(Object value) {
+    return 'Bitiş nedeni: $value';
+  }
+
+  @override
+  String get noEvaluationDetails => 'Bu deneme için ayrıntılı hesaplama yok.';
+
+  @override
+  String get criteriaCalculation => 'Ölçütlere göre hesaplama';
+
+  @override
+  String get criterionAccuracy => 'Doğruluk';
+
+  @override
+  String get criterionTime => 'Süre';
+
+  @override
+  String actualAccuracyLine(Object value) {
+    return 'Gerçek doğruluk: $value';
+  }
+
+  @override
+  String actualTimeLine(Object value) {
+    return 'Gerçek süre: $value';
+  }
+
+  @override
+  String criterionScoreLine(Object value) {
+    return 'Ölçüt puanı: $value';
+  }
+
+  @override
+  String criterionWeightLine(Object value) {
+    return 'Son nottaki ağırlık: $value';
+  }
+
+  @override
+  String contributionLine(Object value) {
+    return 'Son nota katkı: $value';
+  }
+
+  @override
+  String criteriaScoreLine(Object value) {
+    return 'Ölçütlere göre puan: $value';
+  }
+
+  @override
+  String get attemptNotPassed => 'Denemenin sonucu: 0, konu geçilmedi.';
+
+  @override
+  String get passingCheck => 'Geçme koşullarının kontrolü';
+
+  @override
+  String get noExtraConditions => 'Ek geçme koşulu yok.';
+
+  @override
+  String get conditionMet => 'sağlandı';
+
+  @override
+  String get conditionNotMet => 'sağlanmadı';
+
+  @override
+  String get reasonCompleted => 'Tüm görevler tamamlandı';
+
+  @override
+  String get reasonFailureLimit => 'Hata sınırına ulaşıldı';
+
+  @override
+  String get reasonEdge => 'Oyun alanının kenarına ulaşıldı';
+
+  @override
+  String get reasonQuit => 'Oyuncu bitirdi';
+
+  @override
+  String get retryLabel => 'Tekrar';
+
+  @override
+  String get timeExpiredTitle => 'Süre doldu';
+
+  @override
+  String get timeExpiredMessage => 'Bu konu için süre sona erdi.';
+
+  @override
+  String get goalReached => 'Hedefe ulaşıldı!';
+
+  @override
+  String get newRecord => 'Yeni rekor!';
+
+  @override
+  String get gameOver => 'Oyun bitti';
+
+  @override
+  String gameStreakLine(Object value) {
+    return 'Bu oyundaki seri: $value';
+  }
+
+  @override
+  String gameStreakOfGoalLine(Object goal, Object value) {
+    return 'Bu oyundaki seri: $value / $goal';
+  }
+
+  @override
+  String goalLine(Object value) {
+    return 'Hedef: $value';
+  }
+
+  @override
+  String recordLine(Object value) {
+    return 'Rekor: $value';
+  }
+
+  @override
+  String get exitSavedStreakContinues =>
+      'Sonuç kaydedilecek, seri bir dahaki sefere devam edecek.';
+
+  @override
+  String get exitStreakSaved => 'Seri kaydedilecek.';
+
+  @override
+  String get exitSavedWithoutStreak =>
+      'Sonuç kaydedilecek ama mevcut seri kaydedilmeyecek.';
+
+  @override
+  String get exitSaved => 'Sonuç kaydedilecek.';
 }

@@ -36,14 +36,16 @@ class _TopicResultDialogState extends ConsumerState<TopicResultDialog> {
   @override
   Widget build(BuildContext context) {
     final gradeScaleAsync = ref.watch(effectiveGradeScaleProvider);
+    final l10n = context.l10n;
+
     return AlertDialog(
-      title: const Text('Результат'),
+      title: Text(l10n.result),
       content: gradeScaleAsync.when(
         loading: () => const SizedBox(
           height: 50,
           child: Center(child: CircularProgressIndicator()),
         ),
-        error: (error, stackTrace) => Text('Помилка: $error'),
+        error: (error, stackTrace) => Text(l10n.errorMessage('$error')),
         data: (scale) => _buildContent(context, scale),
       ),
       actions: [
@@ -59,19 +61,16 @@ class _TopicResultDialogState extends ConsumerState<TopicResultDialog> {
               Navigator.pop(context);
               widget.onResetResult?.call();
             },
-            child: const Text('Скинути'),
+            child: Text(l10n.reset),
           ),
-
-        TextButton(
-          onPressed: () => context.pop(),
-          child: const Text('Закрити'),
-        ),
+        TextButton(onPressed: () => context.pop(), child: Text(l10n.close)),
       ],
     );
   }
 
   Widget _buildContent(BuildContext context, GradeScale scale) {
     final result = widget.result;
+    final l10n = context.l10n;
 
     return SingleChildScrollView(
       child: Column(
@@ -81,38 +80,30 @@ class _TopicResultDialogState extends ConsumerState<TopicResultDialog> {
           if (result == null)
             Text(
               widget.topic.resultKind == TopicResultKind.streak
-                  ? 'Ця тема ще не проходилася.'
-                  : 'Ця тема ще не проходилася. '
-                        'Нижче наведено правила оцінювання.',
+                  ? l10n.topicNotPlayed
+                  : '${l10n.topicNotPlayed} ${l10n.scoringRulesBelow}',
             )
           else ...[
             _buildAttemptSummary(
               context,
-              title: 'Остання спроба',
+              title: l10n.resultAttemptCurrent,
               snapshot: result.currentAttempt,
               score: result.currentScore,
               scale: scale,
             ),
-
             const SizedBox(height: AppSpacing.md),
-
             if (result.bestAttempt != null)
               _buildAttemptSummary(
                 context,
-                title: 'Найкраща спроба',
+                title: l10n.resultAttemptBest,
                 snapshot: result.bestAttempt!,
                 score: result.bestScore,
                 scale: scale,
               )
             else
-              const Text(
-                'Зарахованих спроб, які встановили найкращий результат, '
-                'ще немає.',
-              ),
-
+              Text(l10n.noBestAttempt),
             const SizedBox(height: AppSpacing.md),
           ],
-
           if (widget.topic.resultKind == TopicResultKind.grade)
             TopicEvaluationDetails(
               topic: widget.topic,
@@ -136,53 +127,38 @@ class _TopicResultDialogState extends ConsumerState<TopicResultDialog> {
     required double score,
     required GradeScale scale,
   }) {
+    final l10n = context.l10n;
     final locale = Localizations.localeOf(context);
     final dateFormatter = DateFormat.yMd(locale.toLanguageTag()).add_Hm();
-
-    if (snapshot.kind == TopicResultKind.streak) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: AppSpacing.xs),
-          Text('Дата: ${dateFormatter.format(snapshot.completedAt)}'),
-          Text('Серія: ${snapshot.streak}'),
-          Text('Пар складено: ${snapshot.pairsCompleted ?? 0}'),
-          Text(
-            'Тривалість: '
-            '${DurationFormatter.formatDetailed(context, snapshot.duration)} '
-            '${context.l10n.secondsShort}',
-          ),
-        ],
-      );
-    }
+    final isStreak = snapshot.kind == TopicResultKind.streak;
+    final duration =
+        '${DurationFormatter.formatDetailed(context, snapshot.duration)} '
+        '${l10n.secondsShort}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: AppSpacing.xs),
-        Text('Дата: ${dateFormatter.format(snapshot.completedAt)}'),
-        Text('Результат: ${scale.formatScore(score)}'),
-        Text('Зараховано: ${snapshot.isPassed ? 'так' : 'ні'}'),
-        Text(
-          'Завдань виконано: '
-          '${snapshot.completedTasks} із ${snapshot.totalTasks}',
-        ),
-        Text(
-          'Точність: ${snapshot.accuracy.correct} '
-          'із ${snapshot.accuracy.total} '
-          '(${(snapshot.accuracy.value * 100).toStringAsFixed(1)}%)',
-        ),
-        Text(
-          'Тривалість: '
-          '${DurationFormatter.formatDetailed(context, snapshot.duration)} '
-          '${context.l10n.secondsShort}',
-        ),
-        if (snapshot.streak != null) ...[
-          Text('Серія: ${snapshot.streak}'),
-          Text('Пар складено: ${snapshot.pairsCompleted ?? 0}'),
+        Text(l10n.dateLine(dateFormatter.format(snapshot.completedAt))),
+        if (!isStreak) ...[
+          Text(l10n.scoreLine(scale.formatScore(score))),
+          Text(l10n.passedLine(snapshot.isPassed ? l10n.yes : l10n.no)),
+          Text(l10n.tasksLine(snapshot.completedTasks, snapshot.totalTasks)),
+          Text(
+            l10n.accuracyLine(
+              snapshot.accuracy.correct,
+              snapshot.accuracy.total,
+              '${(snapshot.accuracy.value * 100).toStringAsFixed(1)}%',
+            ),
+          ),
+          Text(l10n.durationLine(duration)),
         ],
+        if (isStreak || snapshot.streak != null) ...[
+          Text(l10n.streakLine('${snapshot.streak}')),
+          Text(l10n.pairsLine(snapshot.pairsCompleted ?? 0)),
+        ],
+        if (isStreak) Text(l10n.durationLine(duration)),
       ],
     );
   }
@@ -191,20 +167,19 @@ class _TopicResultDialogState extends ConsumerState<TopicResultDialog> {
     return showDialog<bool>(
       context: context,
       builder: (context) {
+        final l10n = context.l10n;
+
         return AlertDialog(
-          title: const Text('Скинути результат?'),
-          content: const Text(
-            'Поточний і найкращий результат цієї теми '
-            'буде видалено назавжди.',
-          ),
+          title: Text(l10n.resetResultTitle),
+          content: Text(l10n.resetResultMessage),
           actions: [
             TextButton(
               onPressed: () => context.pop(false),
-              child: const Text('Ні'),
+              child: Text(l10n.no),
             ),
             FilledButton(
               onPressed: () => context.pop(true),
-              child: const Text('Так, скинути'),
+              child: Text(l10n.clearResultsConfirm),
             ),
           ],
         );

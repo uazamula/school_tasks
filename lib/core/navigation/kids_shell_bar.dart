@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../extensions/context_extension.dart';
+
 /// Кнопка дитячого режиму: на головній шестерня (налаштування),
 /// на інших екранах «додому». Розміщується поверх контенту (Stack).
 class KidsShellBar extends StatelessWidget {
@@ -30,7 +32,7 @@ class KidsShellBar extends StatelessWidget {
           minimumSize: const Size(_button, _button),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        tooltip: isHome ? 'Налаштування' : 'Додому',
+        tooltip: isHome ? context.l10n.settings : context.l10n.home,
         icon: Icon(isHome ? Icons.settings : Icons.home_rounded),
       ),
     );

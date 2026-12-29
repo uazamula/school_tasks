@@ -179,4 +179,314 @@ class AppLocalizationsEn extends AppLocalizations {
   String treeLoadError(String error) {
     return 'Failed to load the topic tree: $error';
   }
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get stay => 'Stay';
+
+  @override
+  String get exitAction => 'Exit';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get results => 'Results';
+
+  @override
+  String get result => 'Result';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get play => 'Play';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String errorMessage(Object error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String parentGateQuestion(Object a, Object b) {
+    return 'Multiply:\n$a by $b';
+  }
+
+  @override
+  String get numberSix => 'six';
+
+  @override
+  String get numberSeven => 'seven';
+
+  @override
+  String get numberEight => 'eight';
+
+  @override
+  String get numberNine => 'nine';
+
+  @override
+  String get finishAndSaveTitle => 'Finish and save?';
+
+  @override
+  String get exitTitle => 'Leave the topic?';
+
+  @override
+  String get resultWillBeLost => 'Your current progress will be lost.';
+
+  @override
+  String get topicNotPlayed => 'You haven\'t played this topic yet.';
+
+  @override
+  String get scoringRulesBelow => 'The grading rules are below.';
+
+  @override
+  String get noBestAttempt => 'There is no passed best attempt yet.';
+
+  @override
+  String get resetResultTitle => 'Reset the result?';
+
+  @override
+  String get resetResultMessage =>
+      'The latest and best results for this topic will be permanently deleted.';
+
+  @override
+  String dateLine(Object value) {
+    return 'Date: $value';
+  }
+
+  @override
+  String scoreLine(Object value) {
+    return 'Score: $value';
+  }
+
+  @override
+  String passedLine(Object value) {
+    return 'Passed: $value';
+  }
+
+  @override
+  String tasksLine(Object done, Object total) {
+    return 'Tasks completed: $done of $total';
+  }
+
+  @override
+  String accuracyLine(Object correct, Object percent, Object total) {
+    return 'Accuracy: $correct of $total ($percent)';
+  }
+
+  @override
+  String durationLine(Object value) {
+    return 'Time: $value';
+  }
+
+  @override
+  String streakLine(Object value) {
+    return 'Streak: $value';
+  }
+
+  @override
+  String pairsLine(Object value) {
+    return 'Pairs matched: $value';
+  }
+
+  @override
+  String get howGraded => 'How the grade is calculated';
+
+  @override
+  String get gradingSettings => 'Grading settings';
+
+  @override
+  String get passingConditions => 'Passing conditions';
+
+  @override
+  String get lastAttemptResults => 'Latest attempt details';
+
+  @override
+  String minAccuracyLine(Object value) {
+    return 'Minimum accuracy: $value';
+  }
+
+  @override
+  String maxTimeLine(Object value) {
+    return 'Maximum time: $value';
+  }
+
+  @override
+  String maxFailuresLine(Object value) {
+    return 'Maximum mistakes: $value';
+  }
+
+  @override
+  String maxFailuresActualLine(Object actual, Object max) {
+    return 'Maximum mistakes: $max (actual: $actual)';
+  }
+
+  @override
+  String accuracyWeightLine(Object value) {
+    return 'Accuracy: weight $value';
+  }
+
+  @override
+  String timeWeightLine(Object value) {
+    return 'Time: weight $value';
+  }
+
+  @override
+  String targetTimeLine(Object value) {
+    return 'Target time: $value';
+  }
+
+  @override
+  String timeLimitLine(Object value) {
+    return 'Criterion time limit: $value';
+  }
+
+  @override
+  String get noCriteria => 'No criteria with a positive weight.';
+
+  @override
+  String completionReasonLine(Object value) {
+    return 'Finished because: $value';
+  }
+
+  @override
+  String get noEvaluationDetails => 'No detailed calculation for this attempt.';
+
+  @override
+  String get criteriaCalculation => 'Calculation by criteria';
+
+  @override
+  String get criterionAccuracy => 'Accuracy';
+
+  @override
+  String get criterionTime => 'Time';
+
+  @override
+  String actualAccuracyLine(Object value) {
+    return 'Actual accuracy: $value';
+  }
+
+  @override
+  String actualTimeLine(Object value) {
+    return 'Actual time: $value';
+  }
+
+  @override
+  String criterionScoreLine(Object value) {
+    return 'Criterion score: $value';
+  }
+
+  @override
+  String criterionWeightLine(Object value) {
+    return 'Weight in final grade: $value';
+  }
+
+  @override
+  String contributionLine(Object value) {
+    return 'Contribution to final grade: $value';
+  }
+
+  @override
+  String criteriaScoreLine(Object value) {
+    return 'Score by criteria: $value';
+  }
+
+  @override
+  String get attemptNotPassed => 'Final attempt result: 0, topic not passed.';
+
+  @override
+  String get passingCheck => 'Passing conditions check';
+
+  @override
+  String get noExtraConditions => 'No additional passing conditions.';
+
+  @override
+  String get conditionMet => 'met';
+
+  @override
+  String get conditionNotMet => 'not met';
+
+  @override
+  String get reasonCompleted => 'All tasks completed';
+
+  @override
+  String get reasonFailureLimit => 'Mistake limit reached';
+
+  @override
+  String get reasonEdge => 'Reached the edge of the play area';
+
+  @override
+  String get reasonQuit => 'Ended by the player';
+
+  @override
+  String get retryLabel => 'Again';
+
+  @override
+  String get timeExpiredTitle => 'Time is up';
+
+  @override
+  String get timeExpiredMessage => 'The time for this topic has ended.';
+
+  @override
+  String get goalReached => 'Goal reached!';
+
+  @override
+  String get newRecord => 'New record!';
+
+  @override
+  String get gameOver => 'Game over';
+
+  @override
+  String gameStreakLine(Object value) {
+    return 'Streak this game: $value';
+  }
+
+  @override
+  String gameStreakOfGoalLine(Object goal, Object value) {
+    return 'Streak this game: $value of $goal';
+  }
+
+  @override
+  String goalLine(Object value) {
+    return 'Goal: $value';
+  }
+
+  @override
+  String recordLine(Object value) {
+    return 'Record: $value';
+  }
+
+  @override
+  String get exitSavedStreakContinues =>
+      'The result will be saved and the streak will continue next time.';
+
+  @override
+  String get exitStreakSaved => 'The streak will be saved.';
+
+  @override
+  String get exitSavedWithoutStreak =>
+      'The result will be saved, but the current streak will not.';
+
+  @override
+  String get exitSaved => 'The result will be saved.';
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../core/extensions/context_extension.dart';
 import '../../../../../core/theme/cube_style.dart';
 import '../../../domain/tasks/content/audio_content.dart';
 import 'cube_tile.dart';
@@ -363,7 +364,7 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
     return IconButton.filled(
       onPressed: _resolveAudioPath() == null ? null : () => _togglePlayback(),
       icon: icon,
-      tooltip: isPlaying ? 'Зупинити' : 'Відтворити',
+      tooltip: isPlaying ? context.l10n.stop : context.l10n.play,
       style: size == null
           ? null
           : IconButton.styleFrom(
@@ -429,7 +430,7 @@ class _TaskAudioWidgetState extends State<TaskAudioWidget> {
         return Semantics(
           button: true,
           enabled: enabled,
-          label: isPlaying ? 'Зупинити' : 'Відтворити',
+          label: isPlaying ? context.l10n.stop : context.l10n.play,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: enabled ? () => _togglePlayback() : null,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/extensions/context_extension.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/results/topic_result.dart';
 import '../../domain/topic/learning_node.dart';
@@ -32,7 +33,7 @@ class TopicDialog extends StatelessWidget {
           onPressed: () {
             Navigator.pop(context, true);
           },
-          child: const Text('Почати'),
+          child: Text(context.l10n.start),
         ),
 
         const SizedBox(height: AppSpacing.sm),
@@ -41,7 +42,7 @@ class TopicDialog extends StatelessWidget {
           onPressed: () {
             _showResult(context);
           },
-          child: const Text('Результати'),
+          child: Text(context.l10n.results),
         ),
 
         const SizedBox(height: AppSpacing.sm),
@@ -50,7 +51,7 @@ class TopicDialog extends StatelessWidget {
           onPressed: () {
             _showHelp(context);
           },
-          child: const Text('Довідка'),
+          child: Text(context.l10n.help),
         ),
       ],
     );
@@ -61,12 +62,12 @@ class TopicDialog extends StatelessWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Довідка'),
+          title: Text(context.l10n.help),
           content: Text(topic.help),
           actions: [
             TextButton(
               onPressed: () => context.pop(),
-              child: const Text('Закрити'),
+              child: Text(context.l10n.close),
             ),
           ],
         );

@@ -23,12 +23,15 @@ class TopicEvaluationDetails extends StatelessWidget {
   final bool initiallyExpanded;
   final ValueChanged<bool> onExpansionChanged;
 
+  static const _bold = TextStyle(fontWeight: FontWeight.bold);
+  static const _semiBold = TextStyle(fontWeight: FontWeight.w600);
+
   @override
   Widget build(BuildContext context) {
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
       initiallyExpanded: initiallyExpanded,
-      title: const Text('Як формується оцінка'),
+      title: Text(context.l10n.howGraded),
       onExpansionChanged: onExpansionChanged,
       children: [
         Padding(
@@ -44,245 +47,157 @@ class TopicEvaluationDetails extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
-    final children = <Widget>[
-      const Text(
-        'Налаштування оцінювання',
-        style: TextStyle(fontWeight: FontWeight.bold),
-      ),
-      const SizedBox(height: AppSpacing.xs),
-      ..._buildEvaluationConfiguration(context),
-    ];
-
+    final l10n = context.l10n;
     final minimumAccuracy = topic.passingCriteria?.minimumAccuracy;
     final maximumPassingTime = topic.passingCriteria?.maximumTime;
     final maximumFailures = topic.passingCriteria?.maximumFailures;
 
-    if (minimumAccuracy != null ||
-        maximumPassingTime != null ||
-        maximumFailures != null) {
-      children.add(const SizedBox(height: AppSpacing.md));
-      children.add(
-        const Text(
-          'Умови зарахування',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      );
-      children.add(const SizedBox(height: AppSpacing.xs));
-
-      if (minimumAccuracy != null) {
-        children.add(
-          Text(
-            'Мінімальна точність: '
-            '${_formatPercent(context, minimumAccuracy)}',
-          ),
-        );
-      }
-
-      if (maximumPassingTime != null) {
-        children.add(
-          Text(
-            'Максимальний час: '
-            '${_formatDuration(context, maximumPassingTime)}',
-          ),
-        );
-      }
-
-      if (maximumFailures != null) {
-        children.add(Text('Максимальна кількість помилок: $maximumFailures'));
-      }
-    }
-
-    if (result != null) {
-      children.add(const SizedBox(height: AppSpacing.md));
-      children.add(
-        const Text(
-          'Результати останньої спроби',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      );
-      children.add(const SizedBox(height: AppSpacing.xs));
-      children.addAll(_buildAttemptDetails(context));
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: children,
+      children: [
+        Text(l10n.gradingSettings, style: _bold),
+        const SizedBox(height: AppSpacing.xs),
+        ..._buildEvaluationConfiguration(context),
+        if (minimumAccuracy != null ||
+            maximumPassingTime != null ||
+            maximumFailures != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.passingConditions, style: _bold),
+          const SizedBox(height: AppSpacing.xs),
+          if (minimumAccuracy != null)
+            Text(
+              l10n.minAccuracyLine(_formatPercent(context, minimumAccuracy)),
+            ),
+          if (maximumPassingTime != null)
+            Text(
+              l10n.maxTimeLine(_formatDuration(context, maximumPassingTime)),
+            ),
+          if (maximumFailures != null)
+            Text(l10n.maxFailuresLine(maximumFailures)),
+        ],
+        if (result != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.lastAttemptResults, style: _bold),
+          const SizedBox(height: AppSpacing.xs),
+          ..._buildAttemptDetails(context),
+        ],
+      ],
     );
   }
 
   List<Widget> _buildEvaluationConfiguration(BuildContext context) {
+    final l10n = context.l10n;
     final evaluation = topic.evaluation;
-    final children = <Widget>[];
 
     final accuracyWeight = evaluation.normalizedWeight(
       EvaluationCriterionType.accuracy,
     );
-
     final timeWeight = evaluation.normalizedWeight(
       EvaluationCriterionType.time,
     );
-
-    if (accuracyWeight > 0) {
-      children.add(
-        Text(
-          'Точність: вага '
-          '${_formatPercent(context, accuracyWeight)}',
-        ),
-      );
-    }
-
     final timeConfig = evaluation.time;
 
-    if (timeWeight > 0 && timeConfig != null) {
-      children.add(Text('Час: вага ${_formatPercent(context, timeWeight)}'));
-      children.add(
+    final children = <Widget>[
+      if (accuracyWeight > 0)
+        Text(l10n.accuracyWeightLine(_formatPercent(context, accuracyWeight))),
+      if (timeWeight > 0 && timeConfig != null) ...[
+        Text(l10n.timeWeightLine(_formatPercent(context, timeWeight))),
         Text(
-          'Цільовий час: ${_formatDuration(context, timeConfig.targetTime)}',
+          l10n.targetTimeLine(_formatDuration(context, timeConfig.targetTime)),
         ),
-      );
-      children.add(
         Text(
-          'Граничний час критерію: '
-          '${_formatDuration(context, timeConfig.maximumTime)}',
+          l10n.timeLimitLine(_formatDuration(context, timeConfig.maximumTime)),
         ),
-      );
-    }
+      ],
+    ];
 
-    if (children.isEmpty) {
-      children.add(const Text('Не налаштовано критерії з додатною вагою.'));
-    }
-
-    return children;
+    return children.isEmpty ? [Text(l10n.noCriteria)] : children;
   }
 
   List<Widget> _buildAttemptDetails(BuildContext context) {
+    final l10n = context.l10n;
     final snapshot = result!.currentAttempt;
-    final children = <Widget>[
-      Text(
-        'Виконано завдань: '
-        '${snapshot.completedTasks} із ${snapshot.totalTasks}',
-      ),
-      Text(
-        'Правильність відповідей: '
-        '${snapshot.accuracy.correct} із ${snapshot.accuracy.total} '
-        '(${_formatPercent(context, snapshot.accuracy.value)})',
-      ),
-      Text('Тривалість: ${_formatDuration(context, snapshot.duration)}'),
-      Text(
-        'Причина завершення: '
-        '${_completionReasonLabel(snapshot.completionReason)}',
-      ),
-    ];
-
     final evaluation = snapshot.evaluation;
-
-    children.add(const SizedBox(height: AppSpacing.sm));
-
-    if (evaluation == null || evaluation.criterionResults.isEmpty) {
-      children.add(
-        const Text('Детальний розрахунок оцінки для цієї спроби недоступний.'),
-      );
-    } else {
-      children.add(
-        const Text(
-          'Розрахунок за критеріями',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-      );
-      children.add(const SizedBox(height: AppSpacing.xs));
-
-      for (final entry in evaluation.criterionResults.entries) {
-        final criterion = entry.key;
-        final criterionResult = entry.value;
-
-        children.add(
-          Text(
-            _criterionLabel(criterion),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        );
-
-        if (criterion == EvaluationCriterionType.accuracy) {
-          children.add(
-            Text(
-              'Фактична точність: '
-              '${_formatPercent(context, criterionResult.measurement)}',
-            ),
-          );
-        } else if (criterion == EvaluationCriterionType.time) {
-          children.add(
-            Text(
-              'Фактичний час: '
-              '${_formatDuration(context, Duration(milliseconds: (criterionResult.measurement * 1000).round()))}',
-            ),
-          );
-        }
-
-        children.add(
-          Text(
-            'Оцінка критерію: '
-            '${_formatPercent(context, criterionResult.score)}',
-          ),
-        );
-        children.add(
-          Text(
-            'Вага у фінальній оцінці: '
-            '${_formatPercent(context, criterionResult.weight)}',
-          ),
-        );
-        children.add(
-          Text(
-            'Внесок у фінальну оцінку: '
-            '${_formatPercent(context, criterionResult.weightedScore)}',
-          ),
-        );
-        children.add(const SizedBox(height: AppSpacing.sm));
-      }
-
-      children.add(
-        Text(
-          'Оцінка за критеріями: '
-          '${_formatPercent(context, evaluation.finalScore)}',
-        ),
-      );
-
-      if (!snapshot.isPassed) {
-        children.add(
-          Text(
-            'Підсумковий результат спроби: '
-            '0 — тему не зараховано.',
-          ),
-        );
-      }
-    }
-
-    children.add(const SizedBox(height: AppSpacing.sm));
-    children.add(
-      const Text(
-        'Перевірка умов зарахування',
-        style: TextStyle(fontWeight: FontWeight.w600),
-      ),
-    );
-
     final minimumAccuracy = topic.passingCriteria?.minimumAccuracy;
     final maximumPassingTime = topic.passingCriteria?.maximumTime;
     final maximumFailures = topic.passingCriteria?.maximumFailures;
 
+    final children = <Widget>[
+      Text(l10n.tasksLine(snapshot.completedTasks, snapshot.totalTasks)),
+      Text(
+        l10n.accuracyLine(
+          snapshot.accuracy.correct,
+          snapshot.accuracy.total,
+          _formatPercent(context, snapshot.accuracy.value),
+        ),
+      ),
+      Text(l10n.durationLine(_formatDuration(context, snapshot.duration))),
+      Text(
+        l10n.completionReasonLine(
+          _completionReasonLabel(context, snapshot.completionReason),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+    ];
+
+    if (evaluation == null || evaluation.criterionResults.isEmpty) {
+      children.add(Text(l10n.noEvaluationDetails));
+    } else {
+      children.add(Text(l10n.criteriaCalculation, style: _semiBold));
+      children.add(const SizedBox(height: AppSpacing.xs));
+
+      for (final entry in evaluation.criterionResults.entries) {
+        final criterion = entry.key;
+        final value = entry.value;
+
+        children.addAll([
+          Text(_criterionLabel(context, criterion), style: _semiBold),
+          Text(switch (criterion) {
+            EvaluationCriterionType.accuracy => l10n.actualAccuracyLine(
+              _formatPercent(context, value.measurement),
+            ),
+            EvaluationCriterionType.time => l10n.actualTimeLine(
+              _formatDuration(
+                context,
+                Duration(milliseconds: (value.measurement * 1000).round()),
+              ),
+            ),
+          }),
+          Text(l10n.criterionScoreLine(_formatPercent(context, value.score))),
+          Text(l10n.criterionWeightLine(_formatPercent(context, value.weight))),
+          Text(
+            l10n.contributionLine(_formatPercent(context, value.weightedScore)),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ]);
+      }
+
+      children.add(
+        Text(
+          l10n.criteriaScoreLine(
+            _formatPercent(context, evaluation.finalScore),
+          ),
+        ),
+      );
+
+      if (!snapshot.isPassed) children.add(Text(l10n.attemptNotPassed));
+    }
+
+    children.add(const SizedBox(height: AppSpacing.sm));
+    children.add(Text(l10n.passingCheck, style: _semiBold));
+
     if (minimumAccuracy == null &&
         maximumPassingTime == null &&
         maximumFailures == null) {
-      children.add(const Text('Додаткових умов зарахування не налаштовано.'));
+      children.add(Text(l10n.noExtraConditions));
     }
 
     if (minimumAccuracy != null) {
-      final passed = snapshot.accuracy.value >= minimumAccuracy;
-
       children.add(
         _buildConditionResult(
-          label:
-              'Мінімальна точність: '
-              '${_formatPercent(context, minimumAccuracy)}',
-          passed: passed,
+          context,
+          label: l10n.minAccuracyLine(_formatPercent(context, minimumAccuracy)),
+          passed: snapshot.accuracy.value >= minimumAccuracy,
         ),
       );
     }
@@ -292,25 +207,25 @@ class TopicEvaluationDetails extends StatelessWidget {
           snapshot.duration <= maximumPassingTime &&
           !(snapshot.completionReason == TopicCompletionReason.timeExpired &&
               snapshot.duration >= maximumPassingTime);
+
       children.add(
         _buildConditionResult(
-          label:
-              'Максимальний час: '
-              '${_formatDuration(context, maximumPassingTime)}',
+          context,
+          label: l10n.maxTimeLine(_formatDuration(context, maximumPassingTime)),
           passed: passed,
         ),
       );
     }
 
     if (maximumFailures != null) {
-      final passed = snapshot.failureCount < maximumFailures;
-
       children.add(
         _buildConditionResult(
-          label:
-              'Максимальна кількість помилок: $maximumFailures '
-              '(фактично: ${snapshot.failureCount})',
-          passed: passed,
+          context,
+          label: l10n.maxFailuresActualLine(
+            maximumFailures,
+            snapshot.failureCount,
+          ),
+          passed: snapshot.failureCount < maximumFailures,
         ),
       );
     }
@@ -318,7 +233,15 @@ class TopicEvaluationDetails extends StatelessWidget {
     return children;
   }
 
-  Widget _buildConditionResult({required String label, required bool passed}) {
+  Widget _buildConditionResult(
+    BuildContext context, {
+    required String label,
+    required bool passed,
+  }) {
+    final status = passed
+        ? context.l10n.conditionMet
+        : context.l10n.conditionNotMet;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: Row(
@@ -330,29 +253,34 @@ class TopicEvaluationDetails extends StatelessWidget {
             color: passed ? Colors.green : Colors.red,
           ),
           const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text('$label — ${passed ? 'виконано' : 'не виконано'}'),
-          ),
+          Expanded(child: Text('$label: $status')),
         ],
       ),
     );
   }
 
-  String _criterionLabel(EvaluationCriterionType criterion) {
+  String _criterionLabel(
+    BuildContext context,
+    EvaluationCriterionType criterion,
+  ) {
     return switch (criterion) {
-      EvaluationCriterionType.accuracy => 'Точність',
-      EvaluationCriterionType.time => 'Час',
+      EvaluationCriterionType.accuracy => context.l10n.criterionAccuracy,
+      EvaluationCriterionType.time => context.l10n.criterionTime,
     };
   }
 
-  String _completionReasonLabel(TopicCompletionReason reason) {
+  String _completionReasonLabel(
+    BuildContext context,
+    TopicCompletionReason reason,
+  ) {
+    final l10n = context.l10n;
+
     return switch (reason) {
-      TopicCompletionReason.completed => 'Усі завдання завершено',
-      TopicCompletionReason.timeExpired => 'Час вичерпано',
-      TopicCompletionReason.failureLimitReached => 'Досягнуто ліміту помилок',
-      TopicCompletionReason.elementReachedEdge =>
-        'Досягнуто краю ігрової області',
-      TopicCompletionReason.quit => 'Гру завершено гравцем',
+      TopicCompletionReason.completed => l10n.reasonCompleted,
+      TopicCompletionReason.timeExpired => l10n.timeExpiredTitle,
+      TopicCompletionReason.failureLimitReached => l10n.reasonFailureLimit,
+      TopicCompletionReason.elementReachedEdge => l10n.reasonEdge,
+      TopicCompletionReason.quit => l10n.reasonQuit,
     };
   }
 

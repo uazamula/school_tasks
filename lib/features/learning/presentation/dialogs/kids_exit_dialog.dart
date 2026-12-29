@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/extensions/context_extension.dart';
+
 /// Показує дитячий діалог виходу. Повертає true, якщо треба вийти.
 /// Хрестик і тап поза діалогом означають «залишитись».
 Future<bool> showKidsExitDialog(
@@ -58,7 +60,7 @@ class KidsExitDialog extends StatelessWidget {
             child: IconButton(
               onPressed: () => Navigator.of(context).pop(false),
               icon: const Icon(Icons.close_rounded, size: 32),
-              tooltip: 'Залишитись',
+              tooltip: context.l10n.stay,
             ),
           ),
         ],

@@ -435,6 +435,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to load the topic tree: {error}'**
   String treeLoadError(String error);
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get stay;
+
+  /// No description provided for @exitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exitAction;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @results.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get results;
+
+  /// No description provided for @result.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get result;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @errorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String errorMessage(Object error);
+
+  /// No description provided for @parentGateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiply:\n{a} by {b}'**
+  String parentGateQuestion(Object a, Object b);
+
+  /// No description provided for @numberSix.
+  ///
+  /// In en, this message translates to:
+  /// **'six'**
+  String get numberSix;
+
+  /// No description provided for @numberSeven.
+  ///
+  /// In en, this message translates to:
+  /// **'seven'**
+  String get numberSeven;
+
+  /// No description provided for @numberEight.
+  ///
+  /// In en, this message translates to:
+  /// **'eight'**
+  String get numberEight;
+
+  /// No description provided for @numberNine.
+  ///
+  /// In en, this message translates to:
+  /// **'nine'**
+  String get numberNine;
+
+  /// No description provided for @finishAndSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish and save?'**
+  String get finishAndSaveTitle;
+
+  /// No description provided for @exitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the topic?'**
+  String get exitTitle;
+
+  /// No description provided for @resultWillBeLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current progress will be lost.'**
+  String get resultWillBeLost;
+
+  /// No description provided for @topicNotPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t played this topic yet.'**
+  String get topicNotPlayed;
+
+  /// No description provided for @scoringRulesBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'The grading rules are below.'**
+  String get scoringRulesBelow;
+
+  /// No description provided for @noBestAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no passed best attempt yet.'**
+  String get noBestAttempt;
+
+  /// No description provided for @resetResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the result?'**
+  String get resetResultTitle;
+
+  /// No description provided for @resetResultMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest and best results for this topic will be permanently deleted.'**
+  String get resetResultMessage;
+
+  /// No description provided for @dateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {value}'**
+  String dateLine(Object value);
+
+  /// No description provided for @scoreLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Score: {value}'**
+  String scoreLine(Object value);
+
+  /// No description provided for @passedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed: {value}'**
+  String passedLine(Object value);
+
+  /// No description provided for @tasksLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks completed: {done} of {total}'**
+  String tasksLine(Object done, Object total);
+
+  /// No description provided for @accuracyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy: {correct} of {total} ({percent})'**
+  String accuracyLine(Object correct, Object percent, Object total);
+
+  /// No description provided for @durationLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: {value}'**
+  String durationLine(Object value);
+
+  /// No description provided for @streakLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak: {value}'**
+  String streakLine(Object value);
+
+  /// No description provided for @pairsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs matched: {value}'**
+  String pairsLine(Object value);
+
+  /// No description provided for @howGraded.
+  ///
+  /// In en, this message translates to:
+  /// **'How the grade is calculated'**
+  String get howGraded;
+
+  /// No description provided for @gradingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Grading settings'**
+  String get gradingSettings;
+
+  /// No description provided for @passingConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Passing conditions'**
+  String get passingConditions;
+
+  /// No description provided for @lastAttemptResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest attempt details'**
+  String get lastAttemptResults;
+
+  /// No description provided for @minAccuracyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum accuracy: {value}'**
+  String minAccuracyLine(Object value);
+
+  /// No description provided for @maxTimeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum time: {value}'**
+  String maxTimeLine(Object value);
+
+  /// No description provided for @maxFailuresLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum mistakes: {value}'**
+  String maxFailuresLine(Object value);
+
+  /// No description provided for @maxFailuresActualLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum mistakes: {max} (actual: {actual})'**
+  String maxFailuresActualLine(Object actual, Object max);
+
+  /// No description provided for @accuracyWeightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy: weight {value}'**
+  String accuracyWeightLine(Object value);
+
+  /// No description provided for @timeWeightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: weight {value}'**
+  String timeWeightLine(Object value);
+
+  /// No description provided for @targetTimeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Target time: {value}'**
+  String targetTimeLine(Object value);
+
+  /// No description provided for @timeLimitLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Criterion time limit: {value}'**
+  String timeLimitLine(Object value);
+
+  /// No description provided for @noCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'No criteria with a positive weight.'**
+  String get noCriteria;
+
+  /// No description provided for @completionReasonLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished because: {value}'**
+  String completionReasonLine(Object value);
+
+  /// No description provided for @noEvaluationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No detailed calculation for this attempt.'**
+  String get noEvaluationDetails;
+
+  /// No description provided for @criteriaCalculation.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation by criteria'**
+  String get criteriaCalculation;
+
+  /// No description provided for @criterionAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get criterionAccuracy;
+
+  /// No description provided for @criterionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get criterionTime;
+
+  /// No description provided for @actualAccuracyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual accuracy: {value}'**
+  String actualAccuracyLine(Object value);
+
+  /// No description provided for @actualTimeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual time: {value}'**
+  String actualTimeLine(Object value);
+
+  /// No description provided for @criterionScoreLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Criterion score: {value}'**
+  String criterionScoreLine(Object value);
+
+  /// No description provided for @criterionWeightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight in final grade: {value}'**
+  String criterionWeightLine(Object value);
+
+  /// No description provided for @contributionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution to final grade: {value}'**
+  String contributionLine(Object value);
+
+  /// No description provided for @criteriaScoreLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Score by criteria: {value}'**
+  String criteriaScoreLine(Object value);
+
+  /// No description provided for @attemptNotPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Final attempt result: 0, topic not passed.'**
+  String get attemptNotPassed;
+
+  /// No description provided for @passingCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Passing conditions check'**
+  String get passingCheck;
+
+  /// No description provided for @noExtraConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'No additional passing conditions.'**
+  String get noExtraConditions;
+
+  /// No description provided for @conditionMet.
+  ///
+  /// In en, this message translates to:
+  /// **'met'**
+  String get conditionMet;
+
+  /// No description provided for @conditionNotMet.
+  ///
+  /// In en, this message translates to:
+  /// **'not met'**
+  String get conditionNotMet;
+
+  /// No description provided for @reasonCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks completed'**
+  String get reasonCompleted;
+
+  /// No description provided for @reasonFailureLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake limit reached'**
+  String get reasonFailureLimit;
+
+  /// No description provided for @reasonEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached the edge of the play area'**
+  String get reasonEdge;
+
+  /// No description provided for @reasonQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended by the player'**
+  String get reasonQuit;
+
+  /// No description provided for @retryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get retryLabel;
+
+  /// No description provided for @timeExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get timeExpiredTitle;
+
+  /// No description provided for @timeExpiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The time for this topic has ended.'**
+  String get timeExpiredMessage;
+
+  /// No description provided for @goalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached!'**
+  String get goalReached;
+
+  /// No description provided for @newRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'New record!'**
+  String get newRecord;
+
+  /// No description provided for @gameOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Game over'**
+  String get gameOver;
+
+  /// No description provided for @gameStreakLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak this game: {value}'**
+  String gameStreakLine(Object value);
+
+  /// No description provided for @gameStreakOfGoalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak this game: {value} of {goal}'**
+  String gameStreakOfGoalLine(Object goal, Object value);
+
+  /// No description provided for @goalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal: {value}'**
+  String goalLine(Object value);
+
+  /// No description provided for @recordLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Record: {value}'**
+  String recordLine(Object value);
+
+  /// No description provided for @exitSavedStreakContinues.
+  ///
+  /// In en, this message translates to:
+  /// **'The result will be saved and the streak will continue next time.'**
+  String get exitSavedStreakContinues;
+
+  /// No description provided for @exitStreakSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The streak will be saved.'**
+  String get exitStreakSaved;
+
+  /// No description provided for @exitSavedWithoutStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'The result will be saved, but the current streak will not.'**
+  String get exitSavedWithoutStreak;
+
+  /// No description provided for @exitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The result will be saved.'**
+  String get exitSaved;
 }
 
 class _AppLocalizationsDelegate

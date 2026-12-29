@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/extensions/context_extension.dart';
 import '../core/navigation/main_shell.dart';
 import '../features/home/pages/home_page.dart';
 import '../features/learning/presentation/dialogs/kids_exit_dialog.dart';
@@ -184,16 +185,16 @@ Future<bool> _confirmLearningFinish(
     barrierDismissible: false,
     builder: (context) {
       return AlertDialog(
-        title: const Text('Завершити й зберегти?'),
+        title: Text(context.l10n.finishAndSaveTitle),
         content: Text([?summary, ?note].join('\n')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Продовжити'),
+            child: Text(context.l10n.continueAction),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Завершити'),
+            child: Text(context.l10n.finish),
           ),
         ],
       );
@@ -209,20 +210,20 @@ Future<bool> _confirmLearningExit(BuildContext context, String? note) async {
     barrierDismissible: false,
     builder: (context) {
       return AlertDialog(
-        title: Text('Вийти з проходження?'),
-        content: Text(note ?? 'Поточний результат проходження буде втрачено.'),
+        title: Text(context.l10n.exitTitle),
+        content: Text(note ?? context.l10n.resultWillBeLost),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop(false);
             },
-            child: Text('Залишитися'),
+            child: Text(context.l10n.stay),
           ),
           FilledButton(
             onPressed: () {
               Navigator.of(context).pop(true);
             },
-            child: Text('Вийти'),
+            child: Text(context.l10n.exitAction),
           ),
         ],
       );
