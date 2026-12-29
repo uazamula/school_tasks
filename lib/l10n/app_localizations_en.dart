@@ -489,4 +489,145 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exitSaved => 'The result will be saved.';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String get unlimitedMistakes => 'Unlimited mistakes';
+
+  @override
+  String mistakesLeft(Object count) {
+    return 'Mistakes left: $count';
+  }
+
+  @override
+  String streakTooltip(Object best, Object current) {
+    return 'Current streak: $current, best: $best';
+  }
+
+  @override
+  String get promptBuildWord => 'Build the word';
+
+  @override
+  String get promptTypeWord => 'Type the word';
+
+  @override
+  String get promptHowMuch => 'How much is it?';
+
+  @override
+  String get promptCountItems => 'How many items are in the picture?';
+
+  @override
+  String get promptFind => 'Find';
+
+  @override
+  String get promptFindAll => 'Find all';
+
+  @override
+  String get promptFindAny => 'Find any';
+
+  @override
+  String get promptListen => 'Listen and find the right answer';
+
+  @override
+  String get promptImageToWord => 'Which word matches the picture?';
+
+  @override
+  String get promptWordToImage => 'Which picture matches the word?';
+
+  @override
+  String get promptWordToWord => 'Find the matching word';
+
+  @override
+  String get promptFindAnswer => 'Find the right answer';
+
+  @override
+  String promptFirstPart(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'Which letter is first?',
+      'other': 'Which syllable is first?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String promptLastPart(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'Which letter is last?',
+      'other': 'Which syllable is last?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String promptOnePart(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'letter',
+      'other': 'syllable',
+    });
+    return 'Choose a $_temp0 from this word';
+  }
+
+  @override
+  String promptAllParts(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'letters',
+      'other': 'syllables',
+    });
+    return 'Choose all the $_temp0 of this word';
+  }
+
+  @override
+  String promptSomeParts(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'letters',
+      'other': 'syllables',
+    });
+    return 'Choose all the $_temp0 from this word.';
+  }
+
+  @override
+  String promptOneWithPart(String part, String target, String place) {
+    String _temp0 = intl.Intl.selectLogic(target, {
+      'image': 'picture',
+      'other': 'word',
+    });
+    String _temp1 = intl.Intl.selectLogic(part, {
+      'letter': 'letter',
+      'other': 'syllable',
+    });
+    String _temp2 = intl.Intl.selectLogic(place, {
+      'first': ' at the start',
+      'last': ' at the end',
+      'middle': ' in the middle',
+      'other': '',
+    });
+    return 'Find the $_temp0 with this $_temp1$_temp2';
+  }
+
+  @override
+  String promptAllWithPart(String part, String target, String place) {
+    String _temp0 = intl.Intl.selectLogic(target, {
+      'image': 'pictures',
+      'other': 'words',
+    });
+    String _temp1 = intl.Intl.selectLogic(part, {
+      'letter': 'letter',
+      'other': 'syllable',
+    });
+    String _temp2 = intl.Intl.selectLogic(place, {
+      'first': ' at the start',
+      'last': ' at the end',
+      'middle': ' in the middle',
+      'other': '',
+    });
+    return 'Find all $_temp0 with this $_temp1$_temp2.';
+  }
+
+  @override
+  String get promptMayBeNone => 'There may be none.';
 }

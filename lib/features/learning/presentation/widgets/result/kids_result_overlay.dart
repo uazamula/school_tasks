@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/extensions/context_extension.dart';
 import '../../../domain/evaluation/grade_scale.dart';
 import '../../../domain/results/topic_result.dart';
 import '../../../domain/topic/topic_result_kind.dart';
@@ -88,7 +89,10 @@ class _KidsResultOverlayState extends State<KidsResultOverlay>
                 child: FilledButton.icon(
                   onPressed: widget.onContinue,
                   icon: const Icon(Icons.arrow_forward_rounded, size: 40),
-                  label: const Text('Далі', style: TextStyle(fontSize: 32)),
+                  label: Text(
+                    context.l10n.next,
+                    style: const TextStyle(fontSize: 32),
+                  ),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(220, 88),
                   ),

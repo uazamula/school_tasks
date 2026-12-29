@@ -4,6 +4,7 @@ import '../../../domain/task_data/slot_assembly_read_aloud.dart';
 import '../../../domain/task_data/task_data.dart';
 import '../../../domain/task_data/word_input_task_data.dart';
 import '../../../domain/tasks/content/audio_content.dart';
+import '../../../domain/tasks/content/prompts.dart';
 import '../../../domain/tasks/content/target_content.dart';
 import '../../../domain/tasks/content/task_content.dart';
 import '../../../domain/tasks/content/task_prompt.dart';
@@ -34,7 +35,7 @@ class WordInputTaskDataGenerator extends TaskDataGenerator {
     this.targetFontSize,
     this.targetFrame = TargetFrame.auto,
     this.textCase = MatchingTextCase.unchanged,
-    this.promptContent = const [TextContent('Набери слово')],
+    this.promptContent = const [PromptTextContent(Prompts.typeWord)],
     this.keyMode = WordInputKeyMode.unique,
     this.displayCase = MatchingTextCase.uppercase,
     Map<String, String> letterAudio = const {},

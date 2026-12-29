@@ -8,6 +8,8 @@ import 'package:school_tasks/core/startup/app_ready_provider.dart';
 import 'package:school_tasks/core/theme/app_colors.dart';
 import 'package:school_tasks/features/learning/domain/evaluation/visual_grade_scale.dart';
 
+import '../extensions/context_extension.dart';
+
 /// Показує сплеш при старті, поки не завантажаться налаштування,
 /// не прогріються зображення і не мине мінімальний час.
 class StartupGate extends ConsumerStatefulWidget {
@@ -122,8 +124,8 @@ class _SplashScreen extends StatelessWidget {
               color: AppColors.gentleSeed,
             ),
             const SizedBox(height: 16),
-            const Text(
-              AppConfig.splashTitle,
+            Text(
+              context.l10n.appName,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 32,
@@ -148,8 +150,8 @@ class _SplashScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
-              AppConfig.splashHint,
+            Text(
+              context.l10n.loading,
               style: TextStyle(fontSize: 16, color: _textColor),
             ),
           ],

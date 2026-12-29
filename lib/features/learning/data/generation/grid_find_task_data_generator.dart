@@ -4,6 +4,7 @@ import '../../domain/math/grid_position.dart';
 import '../../domain/task_data/position_selection_task_data.dart';
 import '../../domain/task_data/task_data.dart';
 import '../../domain/tasks/content/content_grid.dart';
+import '../../domain/tasks/content/prompts.dart';
 import '../../domain/tasks/content/target_content.dart';
 import '../../domain/tasks/content/task_content.dart';
 import '../../domain/tasks/content/task_prompt.dart';
@@ -176,7 +177,11 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
 
     return PositionSelectionTaskData(
       prompt: TaskPrompt(
-        content: [TextContent(promptText ?? _defaultPromptText(count))],
+        content: [
+          promptText == null
+              ? PromptTextContent(_defaultPrompt(count))
+              : TextContent(promptText!),
+        ],
         target: TargetContent(
           target: target,
           fontSize: targetFontSize,
@@ -193,11 +198,9 @@ class GridFindTaskDataGenerator extends TaskDataGenerator {
     );
   }
 
-  String _defaultPromptText(int targetCount) {
-    if (selectionMode == SelectionMode.multiple) {
-      return 'Знайди всі';
-    }
+  PromptResolver _defaultPrompt(int targetCount) {
+    if (selectionMode == SelectionMode.multiple) return Prompts.findAll;
 
-    return targetCount > 1 ? 'Знайди будь-який' : 'Знайди';
+    return targetCount > 1 ? Prompts.findAny : Prompts.find;
   }
 }

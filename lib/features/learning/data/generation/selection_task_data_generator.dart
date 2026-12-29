@@ -6,6 +6,7 @@ import '../../domain/task_data/selection_count_range.dart';
 import '../../domain/task_data/selection_task_data.dart';
 import '../../domain/task_data/task_data.dart';
 import '../../domain/tasks/content/audio_content.dart';
+import '../../domain/tasks/content/prompts.dart';
 import '../../domain/tasks/content/target_content.dart';
 import '../../domain/tasks/content/task_content.dart';
 import '../../domain/tasks/content/task_prompt.dart';
@@ -136,7 +137,8 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
 
   final MatchingTextCase textCase;
 
-  /// Текст умови. null — стандартний залежно від конфігурації.
+  /// Текст умови. null — стандартний залежно від конфігурації
+  /// (перекладається мовою інтерфейсу).
   final String? promptText;
 
   final double? targetFontSize;
@@ -365,11 +367,16 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     return [for (final s in scored) s.text];
   }
 
-  TaskPrompt _buildPrompt(_Hint hint, String text) {
+  /// Заданий у темі текст або стандартний перекладний.
+  TextContent _promptContent(PromptResolver fallback) => promptText == null
+      ? PromptTextContent(fallback)
+      : TextContent(promptText!);
+
+  TaskPrompt _buildPrompt(_Hint hint, PromptResolver fallback) {
     final visible = hint.visible;
 
     return TaskPrompt(
-      content: [TextContent(text), if (visible == null) hint.audio!],
+      content: [_promptContent(fallback), if (visible == null) hint.audio!],
       target: visible == null
           ? null
           : TargetContent(
@@ -573,23 +580,9 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     }
 
     final hint = selection.prompts[match.record.id]!;
-    final visible = hint.visible;
 
     return SelectionTaskData<TaskContent>(
-      prompt: TaskPrompt(
-        content: [
-          TextContent(promptText ?? _defaultPromptText()),
-          if (visible == null) hint.audio!,
-        ],
-        target: visible == null
-            ? null
-            : TargetContent(
-                target: visible,
-                fontSize: targetFontSize,
-                height: targetHeight,
-                frame: targetFrame,
-              ),
-      ),
+      prompt: _buildPrompt(hint, _defaultPrompt()),
       correctAnswers: [correct],
       wrongAnswers: List.unmodifiable(pool),
       countRange: range,
@@ -598,27 +591,15 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     );
   }
 
-  String _defaultPromptText() {
-    if (promptElement == SelectionElement.none) {
-      return 'Послухай і знайди правильну відповідь';
-    }
+  PromptResolver _defaultPrompt() {
+    if (promptElement == SelectionElement.none) return Prompts.listen;
 
-    if (promptElement == SelectionElement.image &&
-        optionElement == SelectionElement.word) {
-      return 'Яке слово відповідає зображенню?';
-    }
-
-    if (promptElement == SelectionElement.word &&
-        optionElement == SelectionElement.image) {
-      return 'Яке зображення відповідає слову?';
-    }
-
-    if (promptElement == SelectionElement.word &&
-        optionElement == SelectionElement.word) {
-      return 'Знайди відповідне слово';
-    }
-
-    return 'Знайди правильну відповідь';
+    return switch ((promptElement, optionElement)) {
+      (SelectionElement.image, SelectionElement.word) => Prompts.imageToWord,
+      (SelectionElement.word, SelectionElement.image) => Prompts.wordToImage,
+      (SelectionElement.word, SelectionElement.word) => Prompts.wordToWord,
+      _ => Prompts.findAnswer,
+    };
   }
 
   // ---------------------------------------------------------------------
@@ -954,7 +935,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
 
     return SelectionTaskData<TaskContent>(
       prompt: TaskPrompt(
-        content: [TextContent(promptText ?? _withPartPromptText(range))],
+        content: [_promptContent(_withPartPrompt(range))],
         target: TargetContent(
           target: _partContent(
             target.raw,
@@ -973,24 +954,24 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     );
   }
 
-  String _withPartPromptText(SelectionCountRange range) {
-    final letters = _usesLetters;
-    final isImage = optionElement == SelectionElement.image;
-    final withPart = letters ? 'цією літерою' : 'цим складом';
+  /// Значення для параметра part у перекладах.
+  String get _partName => _usesLetters ? 'letter' : 'syllable';
 
-    final place = switch (position) {
-      SyllableSearchPosition.any => '',
-      SyllableSearchPosition.first => ' на початку',
-      SyllableSearchPosition.last => ' в кінці',
-      SyllableSearchPosition.middle => ' всередині слова',
-    };
+  PromptResolver _withPartPrompt(SelectionCountRange range) {
+    final part = _partName;
+    final target = optionElement == SelectionElement.image ? 'image' : 'word';
+    final place = position.name;
 
     if (range.isSingle) {
-      return 'Знайди ${isImage ? 'зображення' : 'слово'} з $withPart$place';
+      return (l) => l.promptOneWithPart(part, target, place);
     }
 
-    return 'Знайди всі ${isImage ? 'зображення' : 'слова'} з $withPart$place.'
-        '${range.allowsEmpty ? ' Їх може не бути.' : ''}';
+    final mayBeNone = range.allowsEmpty;
+
+    return (l) {
+      final text = l.promptAllWithPart(part, target, place);
+      return mayBeNone ? '$text ${l.promptMayBeNone}' : text;
+    };
   }
 
   _Selection _selectPartsOfWord(WordFilterResult start) {
@@ -1083,7 +1064,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     return SelectionTaskData<TaskContent>(
       prompt: _buildPrompt(
         selection.prompts[match.record.id]!,
-        promptText ?? _partsPromptText(range),
+        _partsPrompt(range),
       ),
       correctAnswers: [for (final p in correct) _partContent(p, withAudio)],
       wrongAnswers: [
@@ -1096,27 +1077,29 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     );
   }
 
-  String _partsPromptText(SelectionCountRange range) {
-    final letters = _usesLetters;
-    final one = letters ? 'літеру' : 'склад';
-    final many = letters ? 'літери' : 'склади';
+  PromptResolver _partsPrompt(SelectionCountRange range) {
+    final part = _partName;
 
     if (position == SyllableSearchPosition.first) {
-      return letters ? 'Яка літера перша?' : 'Який склад перший?';
+      return (l) => l.promptFirstPart(part);
     }
 
     if (position == SyllableSearchPosition.last) {
-      return letters ? 'Яка літера остання?' : 'Який склад останній?';
+      return (l) => l.promptLastPart(part);
     }
 
-    if (range.isSingle) return 'Вибери $one із цього слова';
+    if (range.isSingle) return (l) => l.promptOnePart(part);
 
     if (answerMode == SelectionAnswerMode.all) {
-      return 'Вибери всі $many цього слова';
+      return (l) => l.promptAllParts(part);
     }
 
-    return 'Вибери всі $many з цього слова.'
-        '${range.allowsEmpty ? ' Їх може не бути.' : ''}';
+    final mayBeNone = range.allowsEmpty;
+
+    return (l) {
+      final text = l.promptSomeParts(part);
+      return mayBeNone ? '$text ${l.promptMayBeNone}' : text;
+    };
   }
 }
 

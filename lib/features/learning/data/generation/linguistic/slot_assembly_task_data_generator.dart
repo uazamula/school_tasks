@@ -7,6 +7,7 @@ import '../../../domain/task_data/slot_assembly_task_data.dart';
 import '../../../domain/task_data/slot_assembly_ui_config.dart';
 import '../../../domain/task_data/task_data.dart';
 import '../../../domain/tasks/content/audio_content.dart';
+import '../../../domain/tasks/content/prompts.dart';
 import '../../../domain/tasks/content/target_content.dart';
 import '../../../domain/tasks/content/task_content.dart';
 import '../../../domain/tasks/content/task_prompt.dart';
@@ -82,7 +83,7 @@ class SlotAssemblyTaskDataGenerator extends TaskDataGenerator {
     this.distractorMode = SlotAssemblyDistractorMode.pool,
     this.targetEffect,
     this.targetFontSize,
-    this.promptContent = const [TextContent('Склади слово')],
+    this.promptContent = const [PromptTextContent(Prompts.buildWord)],
     this.unit = SlotAssemblyUnit.syllable,
     this.textCase,
     Map<String, String> letterAudio = const {},

@@ -933,6 +933,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The result will be saved.'**
   String get exitSaved;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @unlimitedMistakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited mistakes'**
+  String get unlimitedMistakes;
+
+  /// No description provided for @mistakesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistakes left: {count}'**
+  String mistakesLeft(Object count);
+
+  /// No description provided for @streakTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak: {current}, best: {best}'**
+  String streakTooltip(Object best, Object current);
+
+  /// No description provided for @promptBuildWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Build the word'**
+  String get promptBuildWord;
+
+  /// No description provided for @promptTypeWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the word'**
+  String get promptTypeWord;
+
+  /// No description provided for @promptHowMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'How much is it?'**
+  String get promptHowMuch;
+
+  /// No description provided for @promptCountItems.
+  ///
+  /// In en, this message translates to:
+  /// **'How many items are in the picture?'**
+  String get promptCountItems;
+
+  /// No description provided for @promptFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get promptFind;
+
+  /// No description provided for @promptFindAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Find all'**
+  String get promptFindAll;
+
+  /// No description provided for @promptFindAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Find any'**
+  String get promptFindAny;
+
+  /// No description provided for @promptListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen and find the right answer'**
+  String get promptListen;
+
+  /// No description provided for @promptImageToWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Which word matches the picture?'**
+  String get promptImageToWord;
+
+  /// No description provided for @promptWordToImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Which picture matches the word?'**
+  String get promptWordToImage;
+
+  /// No description provided for @promptWordToWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the matching word'**
+  String get promptWordToWord;
+
+  /// No description provided for @promptFindAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the right answer'**
+  String get promptFindAnswer;
+
+  /// No description provided for @promptFirstPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{part, select, letter{Which letter is first?} other{Which syllable is first?}}'**
+  String promptFirstPart(String part);
+
+  /// No description provided for @promptLastPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{part, select, letter{Which letter is last?} other{Which syllable is last?}}'**
+  String promptLastPart(String part);
+
+  /// No description provided for @promptOnePart.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a {part, select, letter{letter} other{syllable}} from this word'**
+  String promptOnePart(String part);
+
+  /// No description provided for @promptAllParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose all the {part, select, letter{letters} other{syllables}} of this word'**
+  String promptAllParts(String part);
+
+  /// No description provided for @promptSomeParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose all the {part, select, letter{letters} other{syllables}} from this word.'**
+  String promptSomeParts(String part);
+
+  /// No description provided for @promptOneWithPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the {target, select, image{picture} other{word}} with this {part, select, letter{letter} other{syllable}}{place, select, first{ at the start} last{ at the end} middle{ in the middle} other{}}'**
+  String promptOneWithPart(String part, String target, String place);
+
+  /// No description provided for @promptAllWithPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Find all {target, select, image{pictures} other{words}} with this {part, select, letter{letter} other{syllable}}{place, select, first{ at the start} last{ at the end} middle{ in the middle} other{}}.'**
+  String promptAllWithPart(String part, String target, String place);
+
+  /// No description provided for @promptMayBeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There may be none.'**
+  String get promptMayBeNone;
 }
 
 class _AppLocalizationsDelegate

@@ -489,4 +489,169 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exitSaved => 'Sonuç kaydedilecek.';
+
+  @override
+  String get confirm => 'Onayla';
+
+  @override
+  String get loading => 'Yükleniyor...';
+
+  @override
+  String get unlimitedMistakes => 'Sınırsız hata hakkı';
+
+  @override
+  String mistakesLeft(Object count) {
+    return 'Kalan hata hakkı: $count';
+  }
+
+  @override
+  String streakTooltip(Object best, Object current) {
+    return 'Mevcut seri: $current, en iyi: $best';
+  }
+
+  @override
+  String get promptBuildWord => 'Kelimeyi oluştur';
+
+  @override
+  String get promptTypeWord => 'Kelimeyi yaz';
+
+  @override
+  String get promptHowMuch => 'Kaç eder?';
+
+  @override
+  String get promptCountItems => 'Resimde kaç nesne var?';
+
+  @override
+  String get promptFind => 'Bul';
+
+  @override
+  String get promptFindAll => 'Hepsini bul';
+
+  @override
+  String get promptFindAny => 'Herhangi birini bul';
+
+  @override
+  String get promptListen => 'Dinle ve doğru cevabı bul';
+
+  @override
+  String get promptImageToWord => 'Hangi kelime resme uyuyor?';
+
+  @override
+  String get promptWordToImage => 'Hangi resim kelimeye uyuyor?';
+
+  @override
+  String get promptWordToWord => 'Eşleşen kelimeyi bul';
+
+  @override
+  String get promptFindAnswer => 'Doğru cevabı bul';
+
+  @override
+  String promptFirstPart(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'İlk harf hangisi?',
+      'other': 'İlk hece hangisi?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String promptLastPart(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'Son harf hangisi?',
+      'other': 'Son hece hangisi?',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String promptOnePart(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'harf',
+      'other': 'hece',
+    });
+    return 'Bu kelimeden bir $_temp0 seç';
+  }
+
+  @override
+  String promptAllParts(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'harflerini',
+      'other': 'hecelerini',
+    });
+    return 'Bu kelimenin tüm $_temp0 seç';
+  }
+
+  @override
+  String promptSomeParts(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'harfleri',
+      'other': 'heceleri',
+    });
+    return 'Bu kelimedeki tüm $_temp0 seç.';
+  }
+
+  @override
+  String promptOneWithPart(String part, String target, String place) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'Bu harfle',
+      'other': 'Bu heceyle',
+    });
+    String _temp1 = intl.Intl.selectLogic(part, {
+      'letter': 'Bu harfle',
+      'other': 'Bu heceyle',
+    });
+    String _temp2 = intl.Intl.selectLogic(part, {
+      'letter': 'bu harf',
+      'other': 'bu hece',
+    });
+    String _temp3 = intl.Intl.selectLogic(part, {
+      'letter': 'Bu harfi',
+      'other': 'Bu heceyi',
+    });
+    String _temp4 = intl.Intl.selectLogic(place, {
+      'first': '$_temp0 başlayan',
+      'last': '$_temp1 biten',
+      'middle': 'Ortasında $_temp2 olan',
+      'other': '$_temp3 içeren',
+    });
+    String _temp5 = intl.Intl.selectLogic(target, {
+      'image': 'resmi',
+      'other': 'kelimeyi',
+    });
+    return '$_temp4 $_temp5 bul';
+  }
+
+  @override
+  String promptAllWithPart(String part, String target, String place) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'letter': 'Bu harfle',
+      'other': 'Bu heceyle',
+    });
+    String _temp1 = intl.Intl.selectLogic(part, {
+      'letter': 'Bu harfle',
+      'other': 'Bu heceyle',
+    });
+    String _temp2 = intl.Intl.selectLogic(part, {
+      'letter': 'bu harf',
+      'other': 'bu hece',
+    });
+    String _temp3 = intl.Intl.selectLogic(part, {
+      'letter': 'Bu harfi',
+      'other': 'Bu heceyi',
+    });
+    String _temp4 = intl.Intl.selectLogic(place, {
+      'first': '$_temp0 başlayan',
+      'last': '$_temp1 biten',
+      'middle': 'Ortasında $_temp2 olan',
+      'other': '$_temp3 içeren',
+    });
+    String _temp5 = intl.Intl.selectLogic(target, {
+      'image': 'resimleri',
+      'other': 'kelimeleri',
+    });
+    return '$_temp4 tüm $_temp5 bul.';
+  }
+
+  @override
+  String get promptMayBeNone => 'Hiç olmayabilir.';
 }

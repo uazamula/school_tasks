@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/extensions/context_extension.dart';
 import '../../../../../core/theme/app_spacing.dart';
 import '../../../domain/tasks/content/audio_content.dart';
 import '../../../domain/tasks/content/math_content.dart';
@@ -223,4 +224,9 @@ class PromptContentBuilder {
       },
     );
   }
+
+  String _textOf(BuildContext context, TextContent content) =>
+      content is PromptTextContent
+      ? content.resolve(context.l10n)
+      : content.text;
 }

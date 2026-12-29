@@ -140,5 +140,44 @@
     "exitSavedStreakContinues": "The result will be saved and the streak will continue next time.",
     "exitStreakSaved": "The streak will be saved.",
     "exitSavedWithoutStreak": "The result will be saved, but the current streak will not.",
-    "exitSaved": "The result will be saved."
+    "exitSaved": "The result will be saved.",
+    "confirm": "Confirm",
+    "loading": "Loading...",
+    "unlimitedMistakes": "Unlimited mistakes",
+    "mistakesLeft": "Mistakes left: {count}",
+    "streakTooltip": "Current streak: {current}, best: {best}",
+    "promptBuildWord": "Build the word",
+    "promptTypeWord": "Type the word",
+    "promptHowMuch": "How much is it?",
+    "promptCountItems": "How many items are in the picture?",
+    "promptFind": "Find",
+    "promptFindAll": "Find all",
+    "promptFindAny": "Find any",
+    "promptListen": "Listen and find the right answer",
+    "promptImageToWord": "Which word matches the picture?",
+    "promptWordToImage": "Which picture matches the word?",
+    "promptWordToWord": "Find the matching word",
+    "promptFindAnswer": "Find the right answer",
+    "promptFirstPart": "{part, select, letter{Which letter is first?} other{Which syllable is first?}}",
+    "promptLastPart": "{part, select, letter{Which letter is last?} other{Which syllable is last?}}",
+    "promptOnePart": "Choose a {part, select, letter{letter} other{syllable}} from this word",
+    "promptAllParts": "Choose all the {part, select, letter{letters} other{syllables}} of this word",
+    "promptSomeParts": "Choose all the {part, select, letter{letters} other{syllables}} from this word.",
+    "promptOneWithPart": "Find the {target, select, image{picture} other{word}} with this {part, select, letter{letter} other{syllable}}{place, select, first{ at the start} last{ at the end} middle{ in the middle} other{}}",
+    "promptAllWithPart": "Find all {target, select, image{pictures} other{words}} with this {part, select, letter{letter} other{syllable}}{place, select, first{ at the start} last{ at the end} middle{ in the middle} other{}}.",
+    "promptMayBeNone": "There may be none.",
+    "@promptOneWithPart": {
+      "placeholders": {
+        "part": { "type": "String" },
+        "target": { "type": "String" },
+        "place": { "type": "String" }
+      }
+    },
+    "@promptAllWithPart": {
+      "placeholders": {
+        "part": { "type": "String" },
+        "target": { "type": "String" },
+        "place": { "type": "String" }
+      }
+    }
 }

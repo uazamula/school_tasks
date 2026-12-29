@@ -1,5 +1,7 @@
 import 'package:school_tasks/features/learning/domain/tasks/content/audio_content.dart';
 
+import '../../../../../l10n/app_localizations.dart';
+
 abstract class TaskContent {
   const TaskContent();
 
@@ -78,4 +80,13 @@ class EmojiContent extends TaskContent {
 
   @override
   int get hashCode => Object.hash(emoji, audio);
+}
+
+typedef PromptResolver = String Function(AppLocalizations l10n);
+
+/// Стандартний текст умови, що перекладається під час показу.
+final class PromptTextContent extends TextContent {
+  const PromptTextContent(this.resolve) : super('');
+
+  final PromptResolver resolve;
 }

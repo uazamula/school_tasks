@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/extensions/context_extension.dart';
 import '../../../domain/evaluation/streak_progress.dart';
 
 class StreakIndicator extends StatelessWidget {
@@ -12,7 +13,7 @@ class StreakIndicator extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Tooltip(
-      message: 'Поточна серія: ${progress.current}, найкраща: ${progress.best}',
+      message: context.l10n.streakTooltip(progress.current, progress.best),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

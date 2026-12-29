@@ -4,6 +4,7 @@ import '../../../domain/math/rational.dart';
 import '../../../domain/task_data/input_task_data.dart';
 import '../../../domain/task_data/selection_task_data.dart';
 import '../../../domain/task_data/task_data.dart';
+import '../../../domain/tasks/content/prompts.dart';
 import '../../../domain/tasks/content/target_content.dart';
 import '../../../domain/tasks/content/task_content.dart';
 import '../../../domain/tasks/content/task_prompt.dart';
@@ -123,14 +124,14 @@ class ArithmeticTaskDataGenerator extends TaskDataGenerator {
         imageForGrid != null) {
       return TaskPrompt(
         content: [
-          const TextContent('Скільки предметів на малюнку?'),
+          const PromptTextContent(Prompts.countItems),
           GridContent(rows: a, columns: b, item: ImageContent(imageForGrid!)),
         ],
       );
     }
 
     return TaskPrompt(
-      content: const [TextContent('Скільки буде?')],
+      content: const [PromptTextContent(Prompts.howMuch)],
       target: TargetContent(
         target: TextContent(expression(a, operation, b)),
         fontSize: targetFontSize,

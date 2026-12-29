@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/extensions/context_extension.dart';
+
 class FailureLimitIndicator extends StatelessWidget {
   const FailureLimitIndicator({
     super.key,
@@ -18,7 +20,7 @@ class FailureLimitIndicator extends StatelessWidget {
 
     if (limit == null) {
       return Tooltip(
-        message: 'Кількість помилок не обмежена',
+        message: context.l10n.unlimitedMistakes,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -34,7 +36,7 @@ class FailureLimitIndicator extends StatelessWidget {
 
     if (limit <= 3) {
       return Tooltip(
-        message: 'Помилок до завершення теми: $remaining',
+        message: context.l10n.mistakesLeft(remaining), // двічі
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(limit, (index) {
@@ -56,7 +58,7 @@ class FailureLimitIndicator extends StatelessWidget {
     }
 
     return Tooltip(
-      message: 'Помилок до завершення теми: $remaining',
+      message: context.l10n.mistakesLeft(remaining), // двічі
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

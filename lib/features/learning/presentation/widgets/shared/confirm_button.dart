@@ -20,7 +20,7 @@ class ConfirmButton extends ConsumerWidget {
     if (!kids) {
       return FilledButton(
         onPressed: onPressed,
-        child: const Text('Підтвердити'),
+        child: Text(context.l10n.confirm),
       );
     }
 
@@ -63,7 +63,7 @@ class _KidsConfirmButtonState extends State<_KidsConfirmButton> {
     return Semantics(
       button: true,
       enabled: _enabled,
-      label: 'Підтвердити',
+      label: context.l10n.confirm,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: _enabled ? (_) => _setPressed(true) : null,
