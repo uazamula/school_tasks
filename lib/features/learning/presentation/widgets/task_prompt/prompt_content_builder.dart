@@ -115,7 +115,7 @@ class PromptContentBuilder {
     if (content is TextContent) {
       if (textBuilder != null) return textBuilder(content, textStyle);
       final text = Text(
-        content.text,
+        _textOf(context, content),
         style: textStyle,
         textAlign: TextAlign.center,
         softWrap: true,
@@ -224,9 +224,7 @@ class PromptContentBuilder {
       },
     );
   }
-
-  String _textOf(BuildContext context, TextContent content) =>
-      content is PromptTextContent
-      ? content.resolve(context.l10n)
-      : content.text;
 }
+
+String _textOf(BuildContext context, TextContent content) =>
+    content is PromptTextContent ? content.resolve(context.l10n) : content.text;

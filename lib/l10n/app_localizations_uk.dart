@@ -495,65 +495,65 @@ class AppLocalizationsUk extends AppLocalizations {
   String get exitSaved => 'Результат буде збережено.';
 
   @override
-  String get confirm => 'Confirm';
+  String get confirm => 'Підтвердити';
 
   @override
-  String get loading => 'Loading...';
+  String get loading => 'Завантажуємо...';
 
   @override
-  String get unlimitedMistakes => 'Unlimited mistakes';
+  String get unlimitedMistakes => 'Кількість помилок не обмежена';
 
   @override
   String mistakesLeft(Object count) {
-    return 'Mistakes left: $count';
+    return 'Помилок до завершення теми: $count';
   }
 
   @override
   String streakTooltip(Object best, Object current) {
-    return 'Current streak: $current, best: $best';
+    return 'Поточна серія: $current, найкраща: $best';
   }
 
   @override
-  String get promptBuildWord => 'Build the word';
+  String get promptBuildWord => 'Склади слово';
 
   @override
-  String get promptTypeWord => 'Type the word';
+  String get promptTypeWord => 'Набери слово';
 
   @override
-  String get promptHowMuch => 'How much is it?';
+  String get promptHowMuch => 'Скільки буде?';
 
   @override
-  String get promptCountItems => 'How many items are in the picture?';
+  String get promptCountItems => 'Скільки предметів на малюнку?';
 
   @override
-  String get promptFind => 'Find';
+  String get promptFind => 'Знайди';
 
   @override
-  String get promptFindAll => 'Find all';
+  String get promptFindAll => 'Знайди всі';
 
   @override
-  String get promptFindAny => 'Find any';
+  String get promptFindAny => 'Знайди будь-який';
 
   @override
-  String get promptListen => 'Listen and find the right answer';
+  String get promptListen => 'Послухай і знайди правильну відповідь';
 
   @override
-  String get promptImageToWord => 'Which word matches the picture?';
+  String get promptImageToWord => 'Яке слово відповідає зображенню?';
 
   @override
-  String get promptWordToImage => 'Which picture matches the word?';
+  String get promptWordToImage => 'Яке зображення відповідає слову?';
 
   @override
-  String get promptWordToWord => 'Find the matching word';
+  String get promptWordToWord => 'Знайди відповідне слово';
 
   @override
-  String get promptFindAnswer => 'Find the right answer';
+  String get promptFindAnswer => 'Знайди правильну відповідь';
 
   @override
   String promptFirstPart(String part) {
     String _temp0 = intl.Intl.selectLogic(part, {
-      'letter': 'Which letter is first?',
-      'other': 'Which syllable is first?',
+      'letter': 'Яка літера перша?',
+      'other': 'Який склад перший?',
     });
     return '$_temp0';
   }
@@ -561,8 +561,8 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String promptLastPart(String part) {
     String _temp0 = intl.Intl.selectLogic(part, {
-      'letter': 'Which letter is last?',
-      'other': 'Which syllable is last?',
+      'letter': 'Яка літера остання?',
+      'other': 'Який склад останній?',
     });
     return '$_temp0';
   }
@@ -570,68 +570,68 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String promptOnePart(String part) {
     String _temp0 = intl.Intl.selectLogic(part, {
-      'letter': 'letter',
-      'other': 'syllable',
+      'letter': 'літеру',
+      'other': 'склад',
     });
-    return 'Choose a $_temp0 from this word';
+    return 'Вибери $_temp0 із цього слова';
   }
 
   @override
   String promptAllParts(String part) {
     String _temp0 = intl.Intl.selectLogic(part, {
-      'letter': 'letters',
-      'other': 'syllables',
+      'letter': 'літери',
+      'other': 'склади',
     });
-    return 'Choose all the $_temp0 of this word';
+    return 'Вибери всі $_temp0 цього слова';
   }
 
   @override
   String promptSomeParts(String part) {
     String _temp0 = intl.Intl.selectLogic(part, {
-      'letter': 'letters',
-      'other': 'syllables',
+      'letter': 'літери',
+      'other': 'склади',
     });
-    return 'Choose all the $_temp0 from this word.';
+    return 'Вибери всі $_temp0 з цього слова.';
   }
 
   @override
   String promptOneWithPart(String part, String target, String place) {
     String _temp0 = intl.Intl.selectLogic(target, {
-      'image': 'picture',
-      'other': 'word',
+      'image': 'зображення',
+      'other': 'слово',
     });
     String _temp1 = intl.Intl.selectLogic(part, {
-      'letter': 'letter',
-      'other': 'syllable',
+      'letter': 'цією літерою',
+      'other': 'цим складом',
     });
     String _temp2 = intl.Intl.selectLogic(place, {
-      'first': ' at the start',
-      'last': ' at the end',
-      'middle': ' in the middle',
+      'first': ' на початку',
+      'last': ' в кінці',
+      'middle': ' всередині слова',
       'other': '',
     });
-    return 'Find the $_temp0 with this $_temp1$_temp2';
+    return 'Знайди $_temp0 з $_temp1$_temp2';
   }
 
   @override
   String promptAllWithPart(String part, String target, String place) {
     String _temp0 = intl.Intl.selectLogic(target, {
-      'image': 'pictures',
-      'other': 'words',
+      'image': 'зображення',
+      'other': 'слова',
     });
     String _temp1 = intl.Intl.selectLogic(part, {
-      'letter': 'letter',
-      'other': 'syllable',
+      'letter': 'цією літерою',
+      'other': 'цим складом',
     });
     String _temp2 = intl.Intl.selectLogic(place, {
-      'first': ' at the start',
-      'last': ' at the end',
-      'middle': ' in the middle',
+      'first': ' на початку',
+      'last': ' в кінці',
+      'middle': ' всередині слова',
       'other': '',
     });
-    return 'Find all $_temp0 with this $_temp1$_temp2.';
+    return 'Знайди всі $_temp0 з $_temp1$_temp2.';
   }
 
   @override
-  String get promptMayBeNone => 'There may be none.';
+  String get promptMayBeNone => 'Їх може не бути.';
 }
