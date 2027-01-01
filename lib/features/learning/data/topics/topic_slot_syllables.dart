@@ -12,7 +12,6 @@ import 'package:school_tasks/features/learning/domain/evaluation/passing_criteri
 import 'package:school_tasks/features/learning/domain/layout/interaction_layout.dart';
 import 'package:school_tasks/features/learning/domain/layout/prompt_layout.dart';
 import 'package:school_tasks/features/learning/domain/tasks/interactions/slot_assembly_interaction_mode.dart';
-import 'package:school_tasks/features/learning/domain/tasks/learning_task_type.dart';
 import 'package:school_tasks/features/learning/domain/tasks/task_order_mode.dart';
 import 'package:school_tasks/features/learning/domain/topic/topic.dart';
 import 'package:school_tasks/features/learning/domain/layout/topic_area_order.dart';
@@ -26,10 +25,22 @@ import '../generation/linguistic/slot_assembly_task_data_generator.dart';
 import '../generation/task_data_generator.dart';
 
 abstract final class TopicSlotSyllables {
-  // 1. Просто додаєш потрібні теми в один рядок
   static final Topic topicLetterB = _topicData(
     id: 'slot_syllable_b',
-    syllablePattern: 'б*',
+    syllablePattern: 'б?',
+    position: SyllableSearchPosition.first,
+    wordLengthRange: IntRange(min: 2, max: 6),
+    help: 'починаються на цей склад',
+  );
+
+  static final Topic topic3LetterWord = _topicData(
+    id: 'slot_syllable_3l_word',
+    syllablePattern: '?',
+    position: SyllableSearchPosition.any,
+    wordLengthRange: IntRange(min: 3, max: 3),
+    wrongAnswerCount: 0,
+    showSlotHints: true,
+    requiresSequentialSelection: false,
     help: 'починаються на цей склад',
   );
 
@@ -38,13 +49,27 @@ abstract final class TopicSlotSyllables {
     required String id,
     required String syllablePattern,
     required String help,
+    required SyllableSearchPosition position,
+    required IntRange wordLengthRange,
+    int wrongAnswerCount = 4,
+    bool showSlotHints = false,
+    bool requiresSequentialSelection = true,
   }) {
     return Topic(
       id: id,
       //TODO зважай на загальну кількість завдань
       // taskTypeCounts: const {LearningTaskType.slotAssembly: 5},
       taskOrderMode: TaskOrderMode.random,
-      dataSource: GeneratedTaskDataSource([_dataGenerated(syllablePattern)]),
+      dataSource: GeneratedTaskDataSource([
+        _dataGenerated(
+          syllablePattern,
+          position,
+          wordLengthRange,
+          wrongAnswerCount,
+          showSlotHints,
+          requiresSequentialSelection,
+        ),
+      ]),
       help: 'Слова, які $help',
       evaluation: const EvaluationConfig(
         weights: {
@@ -77,31 +102,38 @@ abstract final class TopicSlotSyllables {
   }
 }
 
-TaskDataGenerator _dataGenerated(String syllablePattern) =>
-    SlotAssemblyTaskDataGenerator(
-      bank: ukWordBank,
-      taskCount: 5,
-      wrongAnswerCount: 4,
-      targetType: SlotAssemblyTargetType.imageWithAudio,
-      unit: SlotAssemblyUnit.syllable,
-      filter: WordFilter(
-        wordLength: IntRange(min: 2, max: 6),
-        syllablePattern: syllablePattern,
-        position: SyllableSearchPosition.first,
-      ),
-      readAloud: true,
-      targetFrame: TargetFrame.cube,
-      matchDistractorLength: true,
-      requiresSequentialSelection: true,
-      interactionMode: DragToSlotInteractionMode(dragScale: 1.0),
-      syllableAudio: syllableAudioUk,
-      textCase: MatchingTextCase.uppercase,
-      uiConfig: SlotAssemblyUiConfig(
-        slotMinWidth: 24,
-        slotMatchesBubble: true,
-        bubbleHeight: 66,
-        bubbleFontSizeFactor: 2.4,
-        slotWidthMode: SlotWidthMode.perCorrectAnswer,
-        bubbleExpandsHorizontally: true,
-      ),
-    );
+TaskDataGenerator _dataGenerated(
+  String syllablePattern,
+  SyllableSearchPosition position,
+  IntRange wordLengthRange,
+  int wrongAnswerCount,
+  bool showSlotHints,
+  bool requiresSequentialSelection,
+) => SlotAssemblyTaskDataGenerator(
+  bank: ukWordBank,
+  taskCount: 7,
+  wrongAnswerCount: wrongAnswerCount,
+  targetType: SlotAssemblyTargetType.imageWithAudio,
+  unit: SlotAssemblyUnit.syllable,
+  filter: WordFilter(
+    wordLength: wordLengthRange,
+    syllablePattern: syllablePattern,
+    position: position,
+  ),
+  readAloud: true,
+  targetFrame: TargetFrame.cube,
+  matchDistractorLength: true,
+  requiresSequentialSelection: requiresSequentialSelection,
+  interactionMode: DragToSlotInteractionMode(dragScale: 1.0),
+  syllableAudio: syllableAudioUk,
+  textCase: MatchingTextCase.uppercase,
+  uiConfig: SlotAssemblyUiConfig(
+    slotMinWidth: 24,
+    slotMatchesBubble: true,
+    bubbleHeight: 66,
+    bubbleFontSizeFactor: 2.4,
+    slotWidthMode: SlotWidthMode.perCorrectAnswer,
+    bubbleExpandsHorizontally: true,
+    showSlotHints: showSlotHints,
+  ),
+);

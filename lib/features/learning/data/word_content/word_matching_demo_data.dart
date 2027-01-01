@@ -9,7 +9,7 @@ final List<WordConcept> wordMatchingDemoConcepts = [
   WordConcept(id: 'anchor', image: 'assets/images/anchor.png'),
   WordConcept(id: 'ant', image: 'assets/images/ant.png'),
   WordConcept(id: 'apron', image: 'assets/images/apron.png'),
-  WordConcept(id: 'arc', image: 'assets/images/arc.png'),
+  WordConcept(id: 'arc', image: 'assets/images/arch.png'),
   WordConcept(id: 'arm', image: 'assets/images/arm.png'),
   WordConcept(id: 'axe', image: 'assets/images/axe.png'),
   WordConcept(id: 'bark', image: 'assets/images/bark.jpg'),

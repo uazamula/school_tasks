@@ -14,7 +14,7 @@ final List<WordConcept> syllableDemoConcepts = [
     tags: {ContentTag.animal},
   ),
   WordConcept(id: 'apron', image: 'assets/images/apron.png'),
-  WordConcept(id: 'arc', image: 'assets/images/arc.png'),
+  WordConcept(id: 'arc', image: 'assets/images/arch.png'),
   WordConcept(id: 'arm', image: 'assets/images/arm.png'),
   WordConcept(id: 'awl', image: 'assets/images/awl.png'),
   WordConcept(id: 'axe', image: 'assets/images/axe.png'),

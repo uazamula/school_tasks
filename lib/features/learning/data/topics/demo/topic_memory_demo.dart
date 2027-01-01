@@ -63,7 +63,7 @@ final List<MemoryPair> _demoPairs = [
   _pair('crown', 'crown.png:👑', 'корона', 'uk_korona'),
   _pair('ants', 'ants.png', 'мурахи', 'uk_murakhy'),
   _pair('apron', 'apron.png', 'фартух', 'uk_fartukh'),
-  _pair('arc', 'arc.png', 'арка', 'uk_arka'),
+  _pair('arc', 'arch.png', 'арка', 'uk_arka'),
   _pair('dew', 'dew.png', 'роса', 'uk_rosa'),
   _pair('frame', 'frame.jpg', 'рама', 'uk_rama'),
   _pair('owl', ':🦉', 'сова', 'uk_sova'),

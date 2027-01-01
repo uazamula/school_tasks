@@ -83,6 +83,11 @@ abstract final class LearningContent {
               titleKey: 'Memory letter start 🇺🇦',
               type: LearningNodeType.topic,
             ),
+            LearningNode(
+              id: 'slot_syllable_3l_word',
+              titleKey: 'Simplest words 🇺🇦',
+              type: LearningNodeType.topic,
+            ),
           ],
         ),
       ],
@@ -415,6 +420,7 @@ abstract final class LearningContent {
     'matching_letter_start': MatchingParts.topicLetterStart,
     'memory_endless_letter_start_image': MemoryEndlessParts.topicLetterStart,
     'word_input_easy': TopicWordInputGenerator.topicEasy,
+    'slot_syllable_3l_word': TopicSlotSyllables.topic3LetterWord,
   };
 
   static Topic getTopic(String topicId) {

@@ -1,4 +1,12 @@
 const Map<String, String> syllableAudioUk = {
+  'кен': 'uk_ken.mp3',
+  'кут': 'uk_kut.mp3',
+  'вай': 'uk_vaj.mp3',
+  'трам': 'uk_tram.mp3',
+  'лей': 'uk_lej.mp3',
+  'ца': 'uk_tsa.mp3',
+  'таж': 'uk_tazh.mp3',
+
   'б': 'uk_be.mp3',
   'в': 'uk_ve.mp3',
   'г': 'uk_he.mp3',

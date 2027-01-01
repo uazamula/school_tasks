@@ -63,7 +63,9 @@ abstract final class MemoryEndlessWords {
             peekDuration: const Duration(seconds: 5),
             cardAspectRatio: 1.25,
             cardStyle: const MemoryCardStyleConfig(
-              cover: MemoryCoverStyle(imagePath: 'assets/images/bark.jpg'),
+              cover: MemoryCoverStyle(
+                imagePath: 'assets/images/tasks/green_rad_gradient.png',
+              ),
             ),
           ),
         ),
