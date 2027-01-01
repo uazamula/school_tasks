@@ -520,6 +520,9 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     final relation = _relation;
     final queue = <Object>[];
 
+    // Ключ цілі → ще не використані правильні варіанти.
+    final correctQueues = <String, List<TaskContent>>{};
+
     return List<SelectionTaskData<TaskContent>>.generate(taskCount, (_) {
       if (queue.isEmpty) {
         queue
@@ -539,6 +542,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
         _Relation.wordsWithPart => _createWithPartTask(
           item as _PartTarget,
           selection,
+          correctQueues.putIfAbsent(_key(item.raw), () => []),
         ),
       };
     });
@@ -925,12 +929,41 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
     );
   }
 
+  /// Наступні [count] різних правильних варіантів із черги цілі. Варіант
+  /// повторюється лише після того, як використано всі інші.
+  /// [count] не може перевищувати довжину [all].
+  List<TaskContent> _takeCorrect(
+    List<TaskContent> queue,
+    List<TaskContent> all,
+    int count,
+  ) {
+    final result = <TaskContent>[];
+
+    while (result.length < count) {
+      var index = queue.indexWhere((c) => !result.contains(c));
+
+      if (index < 0) {
+        queue.addAll([...all]..shuffle(_random));
+        index = queue.indexWhere((c) => !result.contains(c));
+      }
+
+      result.add(queue.removeAt(index));
+    }
+
+    return result;
+  }
+
   SelectionTaskData<TaskContent> _createWithPartTask(
     _PartTarget target,
     _Selection selection,
+    List<TaskContent> correctQueue,
   ) {
     final range = _range;
-    final correct = [...target.correct]..shuffle(_random);
+    final correct = _takeCorrect(
+      correctQueue,
+      target.correct,
+      min(range.maxCorrect, min(target.correct.length, distractorPoolSize)),
+    );
     final wrong = [...target.wrong]..shuffle(_random);
 
     return SelectionTaskData<TaskContent>(
@@ -946,7 +979,7 @@ class SelectionTaskDataGenerator extends TaskDataGenerator {
           frame: targetFrame,
         ),
       ),
-      correctAnswers: correct.take(distractorPoolSize).toList(),
+      correctAnswers: correct,
       wrongAnswers: wrong.take(distractorPoolSize).toList(),
       countRange: range,
       requiresConfirmation: requiresConfirmation,

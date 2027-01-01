@@ -179,5 +179,11 @@
         "target": { "type": "String" },
         "place": { "type": "String" }
       }
+    },
+    "fallingHintUseShift": "Press it together with Shift",
+    "fallingHintReleaseShift": "Release Shift and check Caps Lock",
+    "fallingHintSwitchLayout": "Switch the keyboard layout to {language, select, uk{Ukrainian} en{English} tr{Turkish} other{{language}}}",
+    "@fallingHintSwitchLayout": {
+      "placeholders": { "language": { "type": "String" } }
     }
 }

@@ -630,4 +630,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promptMayBeNone => 'There may be none.';
+
+  @override
+  String get fallingHintUseShift => 'Press it together with Shift';
+
+  @override
+  String get fallingHintReleaseShift => 'Release Shift and check Caps Lock';
+
+  @override
+  String fallingHintSwitchLayout(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'uk': 'Ukrainian',
+      'en': 'English',
+      'tr': 'Turkish',
+      'other': '$language',
+    });
+    return 'Switch the keyboard layout to $_temp0';
+  }
 }

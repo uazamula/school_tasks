@@ -654,4 +654,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get promptMayBeNone => 'Hiç olmayabilir.';
+
+  @override
+  String get fallingHintUseShift => 'Shift tuşuyla birlikte bas';
+
+  @override
+  String get fallingHintReleaseShift =>
+      'Shift tuşunu bırak ve Caps Lock tuşunu kontrol et';
+
+  @override
+  String fallingHintSwitchLayout(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'uk': 'Ukraynaca',
+      'en': 'İngilizce',
+      'tr': 'Türkçe',
+      'other': '$language',
+    });
+    return 'Klavye düzenini $_temp0 olarak değiştir';
+  }
 }

@@ -634,4 +634,21 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get promptMayBeNone => 'Їх може не бути.';
+
+  @override
+  String get fallingHintUseShift => 'Натисни разом із Shift';
+
+  @override
+  String get fallingHintReleaseShift => 'Відпусти Shift і перевір Caps Lock';
+
+  @override
+  String fallingHintSwitchLayout(String language) {
+    String _temp0 = intl.Intl.selectLogic(language, {
+      'uk': 'українську',
+      'en': 'англійську',
+      'tr': 'турецьку',
+      'other': '$language',
+    });
+    return 'Перемкни розкладку клавіатури на $_temp0';
+  }
 }

@@ -162,5 +162,8 @@
     "promptSomeParts": "Bu kelimedeki tüm {part, select, letter{harfleri} other{heceleri}} seç.",
     "promptOneWithPart": "{place, select, first{{part, select, letter{Bu harfle} other{Bu heceyle}} başlayan} last{{part, select, letter{Bu harfle} other{Bu heceyle}} biten} middle{Ortasında {part, select, letter{bu harf} other{bu hece}} olan} other{{part, select, letter{Bu harfi} other{Bu heceyi}} içeren}} {target, select, image{resmi} other{kelimeyi}} bul",
     "promptAllWithPart": "{place, select, first{{part, select, letter{Bu harfle} other{Bu heceyle}} başlayan} last{{part, select, letter{Bu harfle} other{Bu heceyle}} biten} middle{Ortasında {part, select, letter{bu harf} other{bu hece}} olan} other{{part, select, letter{Bu harfi} other{Bu heceyi}} içeren}} tüm {target, select, image{resimleri} other{kelimeleri}} bul.",
-    "promptMayBeNone": "Hiç olmayabilir."
+    "promptMayBeNone": "Hiç olmayabilir.",
+    "fallingHintUseShift": "Shift tuşuyla birlikte bas",
+    "fallingHintReleaseShift": "Shift tuşunu bırak ve Caps Lock tuşunu kontrol et",
+    "fallingHintSwitchLayout": "Klavye düzenini {language, select, uk{Ukraynaca} en{İngilizce} tr{Türkçe} other{{language}}} olarak değiştir"
 }

@@ -1083,6 +1083,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There may be none.'**
   String get promptMayBeNone;
+
+  /// No description provided for @fallingHintUseShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Press it together with Shift'**
+  String get fallingHintUseShift;
+
+  /// No description provided for @fallingHintReleaseShift.
+  ///
+  /// In en, this message translates to:
+  /// **'Release Shift and check Caps Lock'**
+  String get fallingHintReleaseShift;
+
+  /// No description provided for @fallingHintSwitchLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch the keyboard layout to {language, select, uk{Ukrainian} en{English} tr{Turkish} other{{language}}}'**
+  String fallingHintSwitchLayout(String language);
 }
 
 class _AppLocalizationsDelegate

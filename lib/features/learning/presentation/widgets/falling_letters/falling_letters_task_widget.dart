@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../../core/extensions/context_extension.dart';
 import '../../../data/generation/linguistic/matching_text_case.dart';
 import '../../../domain/evaluation/accuracy_result.dart';
 import '../../../domain/results/task_result.dart';
@@ -12,7 +13,6 @@ import '../../../domain/tasks/falling_letters_task.dart';
 import '../../../domain/tasks/keyboard/falling_letters_game.dart';
 import '../../../domain/tasks/keyboard/falling_schedule.dart';
 import '../../../domain/tasks/keyboard/key_matcher.dart';
-import '../../../domain/word_content/language.dart';
 import '../slot_assembly/bubble_color_palette.dart';
 import '../slot_assembly/falling_option_bubble.dart';
 import 'falling_letters_painters.dart';
@@ -435,15 +435,17 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
 
         _showHint(
           target != target.toLowerCase()
-              ? 'Натисни разом із Shift'
-              : 'Відпусти Shift і перевір Caps Lock',
+              ? context.l10n.fallingHintUseShift
+              : context.l10n.fallingHintReleaseShift,
         );
         return true;
 
       case KeyPressKind.foreign:
         // Літера з іншої абетки: імовірно, не та розкладка клавіатури.
         if (char.toLowerCase() != char.toUpperCase()) {
-          _showHint('Перемкни розкладку клавіатури на $_layoutName');
+          _showHint(
+            context.l10n.fallingHintSwitchLayout(widget.task.language.name),
+          );
         }
         return false;
 
@@ -497,12 +499,6 @@ class _FallingLettersTaskWidgetState extends State<FallingLettersTaskWidget>
       ),
     );
   }
-
-  String get _layoutName => switch (widget.task.language) {
-    Language.uk => 'українську',
-    Language.en => 'англійську',
-    Language.tr => 'турецьку',
-  };
 
   Duration _durationOf(_LetterEffect effect) =>
       effect.isPop ? _popDuration : _missDuration;

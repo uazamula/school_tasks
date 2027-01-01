@@ -163,5 +163,8 @@
     "promptSomeParts": "Вибери всі {part, select, letter{літери} other{склади}} з цього слова.",
     "promptOneWithPart": "Знайди {target, select, image{зображення} other{слово}} з {part, select, letter{цією літерою} other{цим складом}}{place, select, first{ на початку} last{ в кінці} middle{ всередині слова} other{}}",
     "promptAllWithPart": "Знайди всі {target, select, image{зображення} other{слова}} з {part, select, letter{цією літерою} other{цим складом}}{place, select, first{ на початку} last{ в кінці} middle{ всередині слова} other{}}.",
-    "promptMayBeNone": "Їх може не бути."
+    "promptMayBeNone": "Їх може не бути.",
+    "fallingHintUseShift": "Натисни разом із Shift",
+    "fallingHintReleaseShift": "Відпусти Shift і перевір Caps Lock",
+    "fallingHintSwitchLayout": "Перемкни розкладку клавіатури на {language, select, uk{українську} en{англійську} tr{турецьку} other{{language}}}"
 }
