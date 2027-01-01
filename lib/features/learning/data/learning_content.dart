@@ -41,18 +41,53 @@ abstract final class LearningContent {
       children: [
         LearningNode(
           id: 'letters_at_start',
-          titleKey: 'Letters At Start',
+          titleKey: 'Голосні на початку',
           type: LearningNodeType.section,
+          style: LearningNodeStyle(
+            tileTone: TileTone.blue,
+            resultTone: TileTone.green,
+          ),
           children: [
             LearningNode(
-              id: 'aieou_start_selection',
-              titleKey: 'Letter AOEIU_ 🇺🇦',
+              id: 'a_start_selection',
+              titleKey: 'Letter A 🇺🇦',
               type: LearningNodeType.topic,
-              style: LearningNodeStyle(
-                tileTone: TileTone.blue,
-                resultTone: TileTone.orange,
-              ),
+              titleContent: [TextContent('А'), EmojiContent('🍍')],
             ),
+            LearningNode(
+              id: 'e_start_selection',
+              titleKey: 'Letter Е 🇺🇦',
+              type: LearningNodeType.topic,
+              titleContent: [
+                TextContent('Е'),
+                ImageContent('assets/images/excavator.png'),
+              ],
+            ),
+            LearningNode(
+              id: 'i_start_selection',
+              titleKey: 'Letter І 🇺🇦',
+              type: LearningNodeType.topic,
+              titleContent: [TextContent('І'), EmojiContent('🦃')],
+            ),
+            LearningNode(
+              id: 'o_start_selection',
+              titleKey: 'Letter О 🇺🇦',
+              type: LearningNodeType.topic,
+              titleContent: [TextContent('О'), EmojiContent('🥒')],
+            ),
+            LearningNode(
+              id: 'u_start_selection',
+              titleKey: 'Letter У 🇺🇦',
+              type: LearningNodeType.topic,
+              titleContent: [TextContent('У'), EmojiContent('🌪')],
+            ),
+          ],
+        ),
+        LearningNode(
+          id: 'letters_inside',
+          titleKey: 'Голосні всередині',
+          type: LearningNodeType.section,
+          children: [
             LearningNode(
               id: 'aieou_middle_selection',
               titleKey: 'Letter _AOEIU_ 🇺🇦',
@@ -409,7 +444,12 @@ abstract final class LearningContent {
     'memory_endless_en': MemoryEndlessEn.topic,
     'keyboard_words_uk': TopicTypeWords.topic,
     'slot_assembly_demo': SlotAssemblyDemo.topic,
-    'aieou_start_selection': TopicLettersImageSelection.topicAEIOUStart,
+    'a_start_selection': TopicLettersImageSelection.topicAStart,
+    'e_start_selection': TopicLettersImageSelection.topicEStart,
+    'i_start_selection': TopicLettersImageSelection.topicIStart,
+    'o_start_selection': TopicLettersImageSelection.topicOStart,
+    'u_start_selection': TopicLettersImageSelection.topicUStart,
+
     'aieou_middle_selection': TopicLettersImageSelection.topicAEIOUMiddle,
     'aieou_last_selection': TopicLettersImageSelection.topicAEIOULast,
     'aieouy_pos_selection': TopicLettersPositionSelection.topicAEIOUYPosSel,

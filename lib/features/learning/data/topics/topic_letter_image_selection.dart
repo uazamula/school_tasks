@@ -21,11 +21,39 @@ import '../word_content/word_bank_data.dart';
 
 abstract final class TopicLettersImageSelection {
   // 1. Просто додаєш потрібні теми в один рядок
-  static final Topic topicAEIOUStart = _topicData(
-    id: 'aieou_start_selection',
-    source: {'А', 'Е', 'І', 'О', 'У'},
+  static final Topic topicAStart = _topicData(
+    id: 'a_start_selection',
+    source: {'А'},
     help: 'починаються на цю букву',
     position: SyllableSearchPosition.first,
+  );
+  static final Topic topicEStart = _topicData(
+    id: 'e_start_selection',
+    source: {'Е'},
+    help: 'починаються на цю букву',
+    position: SyllableSearchPosition.first,
+    taskCount: 4,
+    maxCountCorrect: 1,
+  );
+  static final Topic topicIStart = _topicData(
+    id: 'i_start_selection',
+    source: {'І'},
+    help: 'починаються на цю букву',
+    position: SyllableSearchPosition.first,
+  );
+  static final Topic topicOStart = _topicData(
+    id: 'o_start_selection',
+    source: {'О'},
+    help: 'починаються на цю букву',
+    position: SyllableSearchPosition.first,
+  );
+  static final Topic topicUStart = _topicData(
+    id: 'u_start_selection',
+    source: {'У'},
+    help: 'починаються на цю букву',
+    position: SyllableSearchPosition.first,
+    taskCount: 4,
+    maxCountCorrect: 1,
   );
 
   static final Topic topicAEIOUMiddle = _topicData(
@@ -48,13 +76,15 @@ abstract final class TopicLettersImageSelection {
     required Set<String> source,
     required SyllableSearchPosition position,
     required String help,
+    int taskCount = 7,
+    int maxCountCorrect = 2,
   }) {
     return Topic(
       id: id,
       //TODO зважай на загальну кількість завдань при TaskOrderMode.deterministic
-      taskTypeCounts: {LearningTaskType.selection: 3},
+      taskTypeCounts: {LearningTaskType.selection: 5},
       taskOrderMode: TaskOrderMode.deterministic,
-      dataSource: _dataGenerated(source, position),
+      dataSource: _dataGenerated(source, position, taskCount, maxCountCorrect),
       help: 'Слова, які $help',
       evaluation: const EvaluationConfig(
         weights: {
@@ -75,12 +105,14 @@ abstract final class TopicLettersImageSelection {
 TaskDataSource _dataGenerated(
   Set<String> letter,
   SyllableSearchPosition position,
+  int taskCount,
+  int maxCountCorrect,
 ) => CompositeTaskDataSource([
   FixedTaskDataSource(const []),
   GeneratedTaskDataSource([
     SelectionTaskDataGenerator(
       bank: ukWordBank,
-      taskCount: 3,
+      taskCount: taskCount,
       promptElement: SelectionElement.letter,
       targetParts: letter,
       textCase: MatchingTextCase.uppercase,
@@ -93,10 +125,10 @@ TaskDataSource _dataGenerated(
       requiresConfirmation: true,
       distractorMode: SelectionDistractorMode.similar,
       printDiagnostics: false,
-      countRange: const SelectionCountRange(
+      countRange: SelectionCountRange(
         optionCount: 4,
         minCorrect: 1,
-        maxCorrect: 2,
+        maxCorrect: maxCountCorrect,
       ),
     ),
   ]),
