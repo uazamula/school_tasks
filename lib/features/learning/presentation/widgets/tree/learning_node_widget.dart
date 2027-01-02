@@ -122,7 +122,7 @@ class LearningNodeWidget extends StatelessWidget {
             expanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_right,
           ),
           const SizedBox(width: AppSpacing.xs),
-          child,
+          Flexible(child: child),
         ],
       ),
     );

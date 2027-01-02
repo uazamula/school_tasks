@@ -3,6 +3,7 @@ import 'package:school_tasks/features/learning/data/topics/demo/topic_addition_w
 import 'package:school_tasks/features/learning/data/topics/demo/topic_coding.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_english_words.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_fractions.dart';
+import 'package:school_tasks/features/learning/data/topics/letter_start.dart';
 import 'package:school_tasks/features/learning/data/topics/topic_image_letter_selection.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_keyboard_trainer.dart';
 import 'package:school_tasks/features/learning/data/topics/demo/topic_languages_demo.dart';
@@ -33,71 +34,47 @@ import 'package:school_tasks/features/learning/domain/topic/topic.dart';
 import '../domain/topic/learning_node_style.dart';
 
 abstract final class LearningContent {
-  static const List<LearningNode> items = [
+  static List<LearningNode> items = [
     LearningNode(
       id: 'letters',
-      titleKey: 'Letters',
+      titleKey: 'ЛІТЕРИ',
       type: LearningNodeType.knowledgeLevel,
       children: [
         LearningNode(
-          id: 'letters_at_start',
+          id: 'vowels_at_start',
           titleKey: 'Голосні на початку',
           type: LearningNodeType.section,
           style: LearningNodeStyle(
             tileTone: TileTone.blue,
             resultTone: TileTone.green,
           ),
-          children: [
-            LearningNode(
-              id: 'a_start_selection',
-              titleKey: 'Letter A 🇺🇦',
-              type: LearningNodeType.topic,
-              titleContent: [TextContent('А'), EmojiContent('🍍')],
-            ),
-            LearningNode(
-              id: 'e_start_selection',
-              titleKey: 'Letter Е 🇺🇦',
-              type: LearningNodeType.topic,
-              titleContent: [
-                TextContent('Е'),
-                ImageContent('assets/images/excavator.png'),
-              ],
-            ),
-            LearningNode(
-              id: 'i_start_selection',
-              titleKey: 'Letter І 🇺🇦',
-              type: LearningNodeType.topic,
-              titleContent: [TextContent('І'), EmojiContent('🦃')],
-            ),
-            LearningNode(
-              id: 'o_start_selection',
-              titleKey: 'Letter О 🇺🇦',
-              type: LearningNodeType.topic,
-              titleContent: [TextContent('О'), EmojiContent('🥒')],
-            ),
-            LearningNode(
-              id: 'u_start_selection',
-              titleKey: 'Letter У 🇺🇦',
-              type: LearningNodeType.topic,
-              titleContent: [TextContent('У'), EmojiContent('🌪')],
-            ),
-          ],
+          children: [for (final item in LetterStart.vowels) item.node],
+        ),
+        LearningNode(
+          id: 'letters_at_start',
+          titleKey: 'Літери на початку',
+          type: LearningNodeType.section,
+          style: LearningNodeStyle(
+            tileTone: TileTone.teal,
+            resultTone: TileTone.pink,
+          ),
+          children: [for (final item in LetterStart.others) item.node],
         ),
         LearningNode(
           id: 'letters_inside',
           titleKey: 'Голосні всередині',
           type: LearningNodeType.section,
           children: [
-            LearningNode(
-              id: 'aieou_middle_selection',
-              titleKey: 'Letter _AOEIU_ 🇺🇦',
-              type: LearningNodeType.topic,
-            ),
-            LearningNode(
-              id: 'aieou_last_selection',
-              titleKey: 'Letter _AOEIU 🇺🇦',
-              type: LearningNodeType.topic,
-            ),
+            // LearningNode(
+            //   id: 'aieou_middle_selection',
+            //   titleKey: 'Letter _AOEIU_ 🇺🇦',
+            //   type: LearningNodeType.topic,
+            // ),
+            // LearningNode(
+            //   id: 'aieou_last_selection',
+            //   titleKey: 'Letter _AOEIU 🇺🇦',
+            //   type: LearningNodeType.topic,
+            // ),
             LearningNode(
               id: 'aieouy_pos_selection',
               titleKey: 'PosSel letters 🇺🇦',
@@ -444,14 +421,11 @@ abstract final class LearningContent {
     'memory_endless_en': MemoryEndlessEn.topic,
     'keyboard_words_uk': TopicTypeWords.topic,
     'slot_assembly_demo': SlotAssemblyDemo.topic,
-    'a_start_selection': TopicLettersImageSelection.topicAStart,
-    'e_start_selection': TopicLettersImageSelection.topicEStart,
-    'i_start_selection': TopicLettersImageSelection.topicIStart,
-    'o_start_selection': TopicLettersImageSelection.topicOStart,
-    'u_start_selection': TopicLettersImageSelection.topicUStart,
+    for (final item in LetterStart.all)
+      item.id: TopicLettersImageSelection.create(item),
 
-    'aieou_middle_selection': TopicLettersImageSelection.topicAEIOUMiddle,
-    'aieou_last_selection': TopicLettersImageSelection.topicAEIOULast,
+    // 'aieou_middle_selection': TopicLettersImageSelection.topicAEIOUMiddle,
+    // 'aieou_last_selection': TopicLettersImageSelection.topicAEIOULast,
     'aieouy_pos_selection': TopicLettersPositionSelection.topicAEIOUYPosSel,
     'img_prompt_letters_start_sel': TopicImageLetterSelection.topicLettersStart,
     'slot_syllable_b': TopicSlotSyllables.topicLetterB,

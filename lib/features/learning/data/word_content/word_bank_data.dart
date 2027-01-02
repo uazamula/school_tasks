@@ -63,7 +63,7 @@ final ukWords = [
   wordUk('crab', ':🦀', 'uk_krab', 'краб', 'краб'),
   wordUk('crane_1', 'crane_bird', 'uk_zhuravel', 'журавель', 'жу-ра-вель'),
   wordUk('crocodile', ':🐊', 'uk_krokodyl', 'крокодил', 'кро-ко-дил'),
-  wordUk('crow', null, 'uk_gava', 'ґава', 'ґа-ва'),
+  wordUk('crow', 'crow', 'uk_gava', 'ґава', 'ґа-ва'),
   wordUk('crown', 'crown', 'uk_korona', 'корона', 'ко-ро-на'),
   wordUk('cuckoo', 'cuckoo', 'uk_zozulja', 'зозуля', 'зо-зу-ля'),
   wordUk('cucumber', ':🥒', 'uk_ohirok', 'огірок', 'о-гі-рок'),

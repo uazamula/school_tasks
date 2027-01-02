@@ -2,8 +2,6 @@ import '../../domain/attempts/mistake_retry_config.dart';
 import '../../domain/evaluation/evaluation_config.dart';
 import '../../domain/evaluation/evaluation_criterion_type.dart';
 import '../../domain/evaluation/passing_criteria.dart';
-import '../../domain/sources/composite_task_data_source.dart';
-import '../../domain/sources/fixed_task_data_source.dart';
 import '../../domain/sources/task_data_source.dart';
 import '../../domain/task_data/selection_count_range.dart';
 import '../../domain/tasks/learning_task_type.dart';
@@ -18,73 +16,21 @@ import '../generation/linguistic/matching_text_case.dart';
 import '../generation/selection_task_data_generator.dart';
 import '../word_content/syllable_audio_uk.dart';
 import '../word_content/word_bank_data.dart';
+import 'letter_start.dart';
 
 abstract final class TopicLettersImageSelection {
-  // 1. Просто додаєш потрібні теми в один рядок
-  static final Topic topicAStart = _topicData(
-    id: 'a_start_selection',
-    source: {'А'},
-    help: 'починаються на цю букву',
-    position: SyllableSearchPosition.first,
-  );
-  static final Topic topicEStart = _topicData(
-    id: 'e_start_selection',
-    source: {'Е'},
-    help: 'починаються на цю букву',
-    position: SyllableSearchPosition.first,
-    taskCount: 4,
-    maxCountCorrect: 1,
-  );
-  static final Topic topicIStart = _topicData(
-    id: 'i_start_selection',
-    source: {'І'},
-    help: 'починаються на цю букву',
-    position: SyllableSearchPosition.first,
-  );
-  static final Topic topicOStart = _topicData(
-    id: 'o_start_selection',
-    source: {'О'},
-    help: 'починаються на цю букву',
-    position: SyllableSearchPosition.first,
-  );
-  static final Topic topicUStart = _topicData(
-    id: 'u_start_selection',
-    source: {'У'},
-    help: 'починаються на цю букву',
-    position: SyllableSearchPosition.first,
-    taskCount: 4,
-    maxCountCorrect: 1,
-  );
-
-  static final Topic topicAEIOUMiddle = _topicData(
-    id: 'aieou_middle_selection',
-    source: {'А', 'Е', 'І', 'О', 'У', 'И'},
-    help: 'мають цю букву в середині слова',
-    position: SyllableSearchPosition.middle,
-  );
-
-  static final Topic topicAEIOULast = _topicData(
-    id: 'aieou_last_selection',
-    source: {'А', 'Е', 'І', 'О', 'У', 'И'},
-    help: 'мають цю букву в кінці слова',
-    position: SyllableSearchPosition.last,
-  );
-
-  // 2. Спільний шаблон для всіх тем цього класу
-  static Topic _topicData({
-    required String id,
-    required Set<String> source,
-    required SyllableSearchPosition position,
-    required String help,
-    int taskCount = 7,
-    int maxCountCorrect = 2,
+  /// Спільний шаблон для всіх тем цього класу.
+  static Topic create(
+    LetterStart item, {
+    SyllableSearchPosition position = SyllableSearchPosition.first,
+    String help = 'починаються на цю букву',
   }) {
     return Topic(
-      id: id,
+      id: item.id,
       //TODO зважай на загальну кількість завдань при TaskOrderMode.deterministic
       taskTypeCounts: {LearningTaskType.selection: 5},
       taskOrderMode: TaskOrderMode.deterministic,
-      dataSource: _dataGenerated(source, position, taskCount, maxCountCorrect),
+      dataSource: _dataGenerated(item, position),
       help: 'Слова, які $help',
       evaluation: const EvaluationConfig(
         weights: {
@@ -100,21 +46,16 @@ abstract final class TopicLettersImageSelection {
       mistakeRetry: const MistakeRetryConfig(maxRounds: 3),
     );
   }
-}
 
-TaskDataSource _dataGenerated(
-  Set<String> letter,
-  SyllableSearchPosition position,
-  int taskCount,
-  int maxCountCorrect,
-) => CompositeTaskDataSource([
-  FixedTaskDataSource(const []),
-  GeneratedTaskDataSource([
+  static TaskDataSource _dataGenerated(
+    LetterStart item,
+    SyllableSearchPosition position,
+  ) => GeneratedTaskDataSource([
     SelectionTaskDataGenerator(
       bank: ukWordBank,
-      taskCount: taskCount,
+      taskCount: item.tasks,
       promptElement: SelectionElement.letter,
-      targetParts: letter,
+      targetParts: {item.letter},
       textCase: MatchingTextCase.uppercase,
       syllableAudio: syllableAudioUk,
       promptAudio: SelectionAudio.syllable,
@@ -128,8 +69,22 @@ TaskDataSource _dataGenerated(
       countRange: SelectionCountRange(
         optionCount: 4,
         minCorrect: 1,
-        maxCorrect: maxCountCorrect,
+        maxCorrect: item.maxCorrect,
       ),
     ),
-  ]),
-]);
+  ]);
+}
+
+// static final Topic topicAEIOUMiddle = _topicData(
+//   id: 'aieou_middle_selection',
+//   source: {'А', 'Е', 'І', 'О', 'У', 'И'},
+//   help: 'мають цю букву в середині слова',
+//   position: SyllableSearchPosition.middle,
+// );
+//
+// static final Topic topicAEIOULast = _topicData(
+//   id: 'aieou_last_selection',
+//   source: {'А', 'Е', 'І', 'О', 'У', 'И'},
+//   help: 'мають цю букву в кінці слова',
+//   position: SyllableSearchPosition.last,
+// );
