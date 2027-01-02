@@ -24,14 +24,12 @@ import '../generation/selection_task_data_generator.dart';
 import '../generation/task_data_generator.dart';
 
 abstract final class TopicImageLetterSelection {
-  // 1. Просто додаєш потрібні теми в один рядок
   static final Topic topicLettersStart = _topicData(
     id: 'img_prompt_letters_start_sel',
     letters: 'АЕІОУ',
     help: 'починаються на цю букву',
   );
 
-  // 2. Спільний шаблон для всіх тем цього класу
   static Topic _topicData({
     required String id,
     required String letters,
@@ -39,7 +37,6 @@ abstract final class TopicImageLetterSelection {
   }) {
     return Topic(
       id: id,
-      //TODO зважай на загальну кількість завдань
       taskTypeCounts: const {LearningTaskType.selection: 10},
       taskOrderMode: TaskOrderMode.random,
       dataSource: GeneratedTaskDataSource([
@@ -94,5 +91,5 @@ TaskDataGenerator _dataGenerated(String letter) => SelectionTaskDataGenerator(
   targetFrame: TargetFrame.cube,
   textCase: MatchingTextCase.uppercase,
   distractorMode: SelectionDistractorMode.similar,
-  countRange: SelectionCountRange(optionCount: 4, minCorrect: 1, maxCorrect: 3),
+  countRange: SelectionCountRange(optionCount: 4, minCorrect: 1, maxCorrect: 1),
 );

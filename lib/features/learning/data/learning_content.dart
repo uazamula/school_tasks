@@ -32,6 +32,7 @@ import 'package:school_tasks/features/learning/domain/tasks/content/task_content
 import 'package:school_tasks/features/learning/domain/topic/topic.dart';
 
 import '../domain/topic/learning_node_style.dart';
+import 'topics/letter_topic.dart';
 
 abstract final class LearningContent {
   static List<LearningNode> items = [
@@ -48,7 +49,7 @@ abstract final class LearningContent {
             tileTone: TileTone.blue,
             resultTone: TileTone.green,
           ),
-          children: [for (final item in LetterStart.vowels) item.node],
+          children: [for (final item in LetterTopic.startVowels) item.node],
         ),
         LearningNode(
           id: 'letters_at_start',
@@ -58,7 +59,27 @@ abstract final class LearningContent {
             tileTone: TileTone.teal,
             resultTone: TileTone.pink,
           ),
-          children: [for (final item in LetterStart.others) item.node],
+          children: [for (final item in LetterTopic.startOthers) item.node],
+        ),
+        LearningNode(
+          id: 'letters_at_end',
+          titleKey: 'Літери в кінці слова',
+          type: LearningNodeType.section,
+          style: LearningNodeStyle(
+            tileTone: TileTone.green,
+            resultTone: TileTone.blue,
+          ),
+          children: [for (final item in LetterTopic.atEnd) item.node],
+        ),
+        LearningNode(
+          id: 'letters_in_middle',
+          titleKey: 'Літери в середині слова',
+          type: LearningNodeType.section,
+          style: LearningNodeStyle(
+            tileTone: TileTone.pink,
+            resultTone: TileTone.teal,
+          ),
+          children: [for (final item in LetterTopic.inMiddle) item.node],
         ),
         LearningNode(
           id: 'letters_inside',
@@ -421,7 +442,7 @@ abstract final class LearningContent {
     'memory_endless_en': MemoryEndlessEn.topic,
     'keyboard_words_uk': TopicTypeWords.topic,
     'slot_assembly_demo': SlotAssemblyDemo.topic,
-    for (final item in LetterStart.all)
+    for (final item in LetterTopic.all)
       item.id: TopicLettersImageSelection.create(item),
 
     // 'aieou_middle_selection': TopicLettersImageSelection.topicAEIOUMiddle,

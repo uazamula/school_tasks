@@ -16,22 +16,17 @@ import '../generation/linguistic/matching_text_case.dart';
 import '../generation/selection_task_data_generator.dart';
 import '../word_content/syllable_audio_uk.dart';
 import '../word_content/word_bank_data.dart';
-import 'letter_start.dart';
+import 'letter_topic.dart';
 
 abstract final class TopicLettersImageSelection {
   /// Спільний шаблон для всіх тем цього класу.
-  static Topic create(
-    LetterStart item, {
-    SyllableSearchPosition position = SyllableSearchPosition.first,
-    String help = 'починаються на цю букву',
-  }) {
+  static Topic create(LetterTopic item, {String? help}) {
     return Topic(
       id: item.id,
-      //TODO зважай на загальну кількість завдань при TaskOrderMode.deterministic
       taskTypeCounts: {LearningTaskType.selection: 5},
       taskOrderMode: TaskOrderMode.deterministic,
-      dataSource: _dataGenerated(item, position),
-      help: 'Слова, які $help',
+      dataSource: _dataGenerated(item),
+      help: help ?? _defaultHelp(item.position),
       evaluation: const EvaluationConfig(
         weights: {
           EvaluationCriterionType.accuracy: 1,
@@ -47,32 +42,39 @@ abstract final class TopicLettersImageSelection {
     );
   }
 
-  static TaskDataSource _dataGenerated(
-    LetterStart item,
-    SyllableSearchPosition position,
-  ) => GeneratedTaskDataSource([
-    SelectionTaskDataGenerator(
-      bank: ukWordBank,
-      taskCount: item.tasks,
-      promptElement: SelectionElement.letter,
-      targetParts: {item.letter},
-      textCase: MatchingTextCase.uppercase,
-      syllableAudio: syllableAudioUk,
-      promptAudio: SelectionAudio.syllable,
-      position: position,
-      allowSameWordDistractors: false,
-      optionElement: SelectionElement.image,
-      optionAudio: SelectionAudio.word,
-      requiresConfirmation: true,
-      distractorMode: SelectionDistractorMode.similar,
-      printDiagnostics: false,
-      countRange: SelectionCountRange(
-        optionCount: 4,
-        minCorrect: 1,
-        maxCorrect: item.maxCorrect,
-      ),
-    ),
-  ]);
+  static TaskDataSource _dataGenerated(LetterTopic item) =>
+      GeneratedTaskDataSource([
+        SelectionTaskDataGenerator(
+          bank: ukWordBank,
+          taskCount: item.tasks,
+          promptElement: SelectionElement.letter,
+          targetParts: {item.letter},
+          textCase: MatchingTextCase.uppercase,
+          syllableAudio: syllableAudioUk,
+          promptAudio: item.audio
+              ? SelectionAudio.syllable
+              : SelectionAudio.none,
+          position: item.position,
+          allowSameWordDistractors: false,
+          optionElement: SelectionElement.image,
+          optionAudio: SelectionAudio.word,
+          requiresConfirmation: true,
+          distractorMode: SelectionDistractorMode.similar,
+          printDiagnostics: false,
+          countRange: SelectionCountRange(
+            optionCount: 4,
+            minCorrect: 1,
+            maxCorrect: item.maxCorrect,
+          ),
+        ),
+      ]);
+
+  static String _defaultHelp(SyllableSearchPosition position) =>
+      switch (position) {
+        SyllableSearchPosition.last => 'Слова, які закінчуються на цю букву',
+        SyllableSearchPosition.middle => 'Слова з цією буквою в середині',
+        _ => 'Слова, які починаються на цю букву',
+      };
 }
 
 // static final Topic topicAEIOUMiddle = _topicData(
